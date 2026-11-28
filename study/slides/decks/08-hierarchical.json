@@ -1,0 +1,34 @@
+{
+  "id": "08-hierarchical",
+  "title": "Hierarchical VAEs",
+  "slides": [
+    {
+      "title": "Why two latents?",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>ELBO\u2013KL identity; chain rule for three variables.</p></aside>\\[p(x,z_1,z_2)=p(z_2)p(z_1\\mid z_2)p(x\\mid z_1),\\quad x\\perp z_2\\mid z_1.\\]<aside class=\"box intuition\"><p class=\"box-title\">Coarse then fine</p><p>\\(z_2\\) picks a style family; \\(z_1\\) fills in strokes; pixels depend on \\(z_1\\) only.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak \u00a75.5.2 (book)",
+          "href": "https://github.com/jmtomczak/intro_dgm"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hierarchical ELBO",
+      "html": "<p>Treat \\((z_1,z_2)\\) as one latent; expand the joint:</p>\\[\\mathcal{L}_H=\\mathbb{E}[\\log p(x\\mid z_1)]-\\mathrm{KL}(q(z_2\\mid x)\\| p(z_2))-\\mathbb{E}_{q(z_2\\mid x)}[\\mathrm{KL}(q(z_1\\mid z_2,x)\\| p(z_1\\mid z_2))].\\]<aside class=\"box intuition\"><p class=\"box-title\">Why the outer expectation?</p><p>The fine-code KL is a function of the random coarse code, so it must be averaged.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

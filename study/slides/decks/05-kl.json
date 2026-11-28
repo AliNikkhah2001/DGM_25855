@@ -1,0 +1,52 @@
+{
+  "id": "05-kl",
+  "title": "KL divergence",
+  "slides": [
+    {
+      "title": "KL as expected surprise",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Expectations; Jensen for log; densities.</p></aside>\\[\\mathrm{KL}(p\\|q)=\\mathbb{E}_{x\\sim p}\\Big[\\log\\frac{p(x)}{q(x)}\\Big].\\]<aside class=\"box intuition\"><p class=\"box-title\">Read the order carefully</p><p>Average under \\(p\\): \"if truth is \\(p\\), how costly is using \\(q\\)?\" In a VAE you see \\(\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\)\u2014encoder first, prior second.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Nonnegativity and equality",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Properties</p><ol><li>\\(\\mathrm{KL}\\ge 0\\)</li><li>Zero iff the densities agree almost everywhere</li><li>Not symmetric</li><li>Not a metric</li><li>Can be infinite when supports disagree</li></ol></aside><p>Proof sketch: \\(-\\mathrm{KL}=\\mathbb{E}_p[\\log(q/p)]\\le\\log\\mathbb{E}_p[q/p]=0\\) by Jensen.</p>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Diagonal Gaussian KL (the VAE formula)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Closed form</p>\\[\\mathrm{KL}(q\\|\\mathcal{N}(0,I))=\\frac12\\sum_j\\big(\\mu_j^2+\\sigma_j^2-1-\\log\\sigma_j^2\\big).\\]</aside><aside class=\"box intuition\"><p class=\"box-title\">Three pieces per coordinate</p><ul><li>Mean penalty \\(\\mu^2\\)</li><li>Variance bowl \\(\\sigma^2-1-\\log\\sigma^2\\) (minimum 0 at \\(\\sigma=1\\))</li><li>Overall factor \\(1/2\\)</li></ul></aside><p>Homework 2 problem 1.3 asks for the general diagonal\u2013diagonal case, then this specialization.</p>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

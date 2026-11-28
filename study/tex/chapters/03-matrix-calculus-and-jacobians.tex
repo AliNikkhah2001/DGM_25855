@@ -1,15 +1,27 @@
 \chapter{Matrix calculus and Jacobians}
 \label{ch:calc}
 
-Generative models differentiate scalars with respect to vectors and matrices. This chapter fixes the conventions and derives the four derivatives the homeworks need: a linear form, a quadratic form, a log-determinant, and a Jacobian determinant.
+Generative models differentiate scalars with respect to vectors and matrices, and they track how densities change under invertible maps. This chapter teaches those two skills from pictures and one-dimensional warm-ups, then lifts them to the formulas Homework~2 needs for flows and Glow.
 
-\section{Layout}
+\section{What you need before this chapter}
 
-A scalar $L(\theta)$ has a gradient $\nabla_\theta L$ that is a column vector of the same shape as $\theta$. The differential is the inner product
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item Single-variable calculus: derivative of $x\mapsto x^2$, chain rule $(f\circ g)'=f'(g)\,g'$, and $\frac{d}{dx}\log x=1/x$.
+\item Matrices: matrix--vector product $Wv$, determinant of a $2\times 2$ matrix, and the rule $\det(AB)=\det(A)\det(B)$.
+\item Triangular matrices: the determinant equals the product of the diagonal entries.
+\item Chapter~\ref{ch:prob}: a density integrates to one; probability of an event is preserved under renaming the outcome.
+\item Lecture~5, slides~3--17, for the course's change-of-variables story.
+\end{enumerate}
+\end{defbox}
+
+\section{Layout: gradients of scalars}
+
+A scalar loss $L(\theta)$ has a gradient $\nabla_\theta L$ of the same shape as $\theta$. The differential is the inner product
 \[
 dL=\langle \nabla_\theta L,\, d\theta\rangle.
 \]
-If $\theta$ is a matrix, the inner product is the Frobenius product $\langle A,B\rangle=\tr(A^\top B)$. This is the layout used below. It matches the chain rule in coordinates.
+If $\theta$ is a matrix, the inner product is the Frobenius product $\langle A,B\rangle=\tr(A^\top B)$.
 
 \begin{resultbox}[Linear and quadratic forms]
 Let $a\in\R^d$ be constant and let $A\in\R^{d\times d}$ be constant. Then
@@ -45,7 +57,39 @@ A short derivation of the log-determinant: $\det(A+dA)=\det(A)\det(I+A^{-1}dA)$,
 d\log\lvert\det A\rvert=\tr(A^{-1}\,dA)=\langle A^{-\top},\, dA\rangle.
 \]
 
-\section{Jacobians and the change-of-variables factor}
+\section{Change of variables: from a stretch on the line to a flow}
+
+\label{sec:cov}
+
+\subsection{Prerequisites for this section}
+Densities from Chapter~\ref{ch:prob}, the chain rule, and $\det(AB)=\det A\det B$.
+
+\subsection{One-dimensional warm-up}
+Let $U\sim\mathrm{Uniform}[0,1]$, so its density is $p_U(u)=1$ on $[0,1]$. Stretch it by two: $Y=2U$. Then $Y$ lives on $[0,2]$. Probability is preserved,
+\[
+\mathbb P(Y\in[0,1])=\mathbb P(U\in[0,1/2])=\tfrac12,
+\]
+but the density of $Y$ must be $1/2$ on $[0,2]$, not $1$. Stretching by two halves the height. In symbols,
+\[
+p_Y(y)=p_U(u)\,\Bigl|\frac{du}{dy}\Bigr|=1\cdot\frac12.
+\]
+The absolute derivative is the one-dimensional Jacobian factor.
+
+\subsection{The same idea in $D$ dimensions}
+Let $f:\R^D\to\R^D$ be a smooth bijection with smooth inverse, and write $y=f(u)$. Tiny cubes of volume $du$ are mapped to parallelepipeds of volume $|\det J_f(u)|\,du$. Probability is conserved, so density times volume is conserved:
+\[
+p_Y(y)\,|\det J_f(u)|\,du = p_U(u)\,du.
+\]
+Cancel $du$ and rearrange.
+
+\begin{intbox}[Building blocks of the flow formula]
+\begin{enumerate}[label=\arabic*.]
+\item Probability of an event does not change when you rename the outcome.
+\item Volume scaling under a linear map $A$ is $|\det A|$.
+\item Locally, a smooth map looks linear, with matrix $J_f(u)$.
+\item Therefore the density picks up the factor $|\det J_f|^{-1}$ (or $|\det J_{f^{-1}}|$ in the other orientation).
+\end{enumerate}
+\end{intbox}
 
 Let $f:\R^D\to\R^D$ be continuously differentiable and invertible, with differentiable inverse, and with $J_f(u)$ invertible at the points we use. If $u$ has density $p_0$ and $y=f(u)$, then $y$ has density
 \begin{equation}
@@ -62,12 +106,24 @@ In logarithms, with $u=f^{-1}(y)$,
 A reflection $f(u)=-u$ preserves probability but has Jacobian $-1$. Densities are nonnegative, so the volume factor is the absolute value of the determinant. On a triangular matrix the determinant is the product of the diagonal entries, which is why coupling layers are easy.
 \end{intbox}
 
+\subsection{Worked example: the shear used in Homework~2}
+Let $f(u_1,u_2)=(u_1,\,u_2+u_1^2)$. Then
+\[
+J_f(u)=\begin{pmatrix}1&0\\ 2u_1&1\end{pmatrix},\qquad \det J_f=1.
+\]
+The map preserves volume. If $u\sim\N(0,I_2)$, the density of $y=f(u)$ equals the standard normal density evaluated at the preimage $(y_1,y_2-y_1^2)$. The coordinates of that preimage are dependent, so the law of $u=f^{-1}(y)$ is \emph{not} a diagonal Gaussian. That single example is why a flow prior and a standard prior can be generative-equivalent while their diagonal-Gaussian variational families are not.
+
 \begin{resultbox}[Triangular determinant]
+\label{sec:triangular}
 If $L$ is lower triangular with ones on the diagonal, $\det L=1$. If $U$ is strictly upper triangular, then $U+\diag(s)$ is upper triangular with diagonal $s$, and $\det(U+\diag(s))=\prod_i s_i$. A permutation matrix $P$ has $\det P=\pm 1$. Hence if $W=PL(U+\diag(s))$,
 \[
 \log\lvert\det W\rvert=\sum_{i=1}^{C}\log\lvert s_i\rvert.
 \]
 \end{resultbox}
+
+\begin{intbox}[Why Glow cares]
+Evaluating $\det W$ for a dense $C\times C$ matrix costs $O(C^3)$. The LU parameterization turns the log-determinant into a sum of $C$ scalar logs. Multiplied by the number of spatial sites $HW$, that is the log-determinant of Glow's $1\times 1$ convolution.
+\end{intbox}
 
 \begin{practbox}[A $2\times 2$ Jacobian]
 Let $f(u_1,u_2)=(u_1,\, u_2+u_1^2)$. Compute $J_f$, its determinant, and the density of $y=f(u)$ when $u\sim\N(0,I_2)$.

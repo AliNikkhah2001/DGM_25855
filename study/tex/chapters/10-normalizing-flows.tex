@@ -1,26 +1,55 @@
 \chapter{Normalizing flows}
 \label{ch:flow}
 
+A normalizing flow builds a flexible density by pushing a simple base density through a stack of invertible maps. Unlike a VAE, there is no ELBO: the change-of-variables formula gives an exact log-likelihood. This chapter teaches why the maps must be special, how coupling layers work, what happens when a flow is used as a VAE prior, how discrete pixels force dequantization, and why Glow's $1\times 1$ convolution has a cheap determinant.
+
+\section{What you need before this chapter}
+
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item Chapter~\ref{ch:calc}, especially change of variables~\eqref{eq:cov} and triangular determinants.
+\item Chapter~\ref{ch:prob}: density versus probability mass.
+\item Chapter~\ref{ch:vae}: ELBO as reconstruction minus KL (for the flow-prior section).
+\item Chapter~\ref{ch:mc}: importance sampling + Jensen (for dequantization).
+\item Lecture~5, slides~3--34 (change of variables), ~52--64 (RealNVP), ~65--73 (MAF).
+\item Outside reading named on the study map: Flow++ (dequantization); Glow (invertible $1\times 1$ convolution).
+\end{enumerate}
+\end{defbox}
+
 \section{Change of variables as a model}
 
-Choose a simple base $u\sim p_0=\N(0,I)$ and a stack of invertible maps $y=f(u)$. Equation~\eqref{eq:cov} gives the exact density of $y$. There is no ELBO. Training maximizes the log-density of the data, which is a base log-density plus a sum of log-absolute-determinants, one per layer. Lecture~5, slides~3--34, builds this from equivalent events up to the chain rule for Jacobians:
+\subsection{Intuition}
+Start with $u\sim\N(0,I)$, an easy density. Apply a bijection $y=f(u)$ that can warp space arbitrarily (in principle). The density of $y$ is completely determined by~\eqref{eq:cov}: base log-density minus the log absolute Jacobian determinant. Stack many cheap bijections; the log-determinants add:
 \[
 \log\lvert\det J_{f_K\circ\cdots\circ f_1}\rvert
 =\sum_{k=1}^K\log\lvert\det J_{f_k}\rvert.
 \]
+Training maximizes $\log p(y)$ on data. No encoder, no ELBO.
 
 \begin{intbox}
 A flow spends its capacity on maps whose Jacobian determinant is cheap. A generic neural network is invertible only by accident, and its determinant costs $O(D^3)$. Coupling layers, autoregressive maps, and $1\times 1$ convolutions are the designs that keep the determinant in closed form.
 \end{intbox}
 
 \section{Affine coupling}
+\label{sec:coupling}
 
-Split $h=(h_A,h_B)$ with dimensions $d_A+d_B=D$. RealNVP, Lecture~5 slides~52--64, sets
+\subsection{Prerequisites}
+Change of variables; triangular determinants; elementwise (Hadamard) products.
+
+\subsection{The design idea}
+Split coordinates $h=(h_A,h_B)$. Leave $h_A$ untouched. Use a neural net that looks only at $h_A$ to predict a scale and a shift for $h_B$. RealNVP (Lecture~5, slides~52--64) sets
 \begin{align*}
 y_A&=h_A,\\
 y_B&=h_B\odot\exp\bigl(s(h_A)\bigr)+t(h_A).
 \end{align*}
-The functions $s$ and $t$ are ordinary neural networks. They need not be invertible.
+The nets $s,t$ need not be invertible---they never have to be inverted as functions of their parameters. Only the overall map on $(h_A,h_B)$ must be invertible.
+
+\subsection{Why the Jacobian is easy}
+Order coordinates $(A,B)$. Differentiating gives a block-triangular Jacobian
+\[
+J=\begin{pmatrix}I&0\\ \ast& \diag(e^{s(h_A)})\end{pmatrix}.
+\]
+The determinant is the product of the diagonal scale factors. The internal Jacobians of $s$ and $t$ never appear.
 
 \begin{resultbox}[Homework 2, problem 4.1]
 The map is invertible:
@@ -28,18 +57,12 @@ The map is invertible:
 h_A&=y_A,\\
 h_B&=\bigl(y_B-t(y_A)\bigr)\odot\exp\bigl(-s(y_A)\bigr).
 \end{align*}
-Order the coordinates as $(A,B)$. The Jacobian is block triangular,
-\[
-J=\begin{pmatrix}I&0\\ \ast& \diag(e^{s(h_A)})\end{pmatrix},
-\]
-so $\log\lvert\det J\rvert=\sum_{j=1}^{d_B}s_j(h_A)$. Therefore
+Hence
 \[
 \log p(y)=\log p_0(f^{-1}(y))-\sum_{j=1}^{d_B}s_j(y_A).
 \]
 The networks $s$ and $t$ do not appear in the determinant. Only the scale values do. That is why a large network is allowed.
 \end{resultbox}
-
-NICE is the special case $s\equiv 0$, an additive coupling. Then $\det J=1$. A separate diagonal rescaling layer carries the change of volume. Alternating which half is updated, and inserting a permutation of channels between couplings, lets every coordinate be transformed.
 
 \begin{practbox}[Invert a $2$-D coupling by hand]
 Let $s(h_1)=\log 2$ and $t(h_1)=h_1$. Forward-map $(h_1,h_2)=(1,3)$. Then invert the result.
@@ -48,23 +71,26 @@ Let $s(h_1)=\log 2$ and $t(h_1)=h_1$. Forward-map $(h_1,h_2)=(1,3)$. Then invert
 $y_1=1$ and $y_2=3\cdot e^{\log 2}+1=7$. The inverse reads $h_1=y_1=1$ and $h_2=(7-1)\cdot e^{-\log 2}=3$. The log-absolute-determinant of the forward map is $\log 2$.
 \end{solbox}
 
-\section{A flow as a VAE prior}
+NICE is the special case $s\equiv 0$, an additive coupling. Then $\det J=1$. A separate diagonal rescaling layer carries the change of volume. Alternating which half is updated, and inserting a permutation of channels between couplings, lets every coordinate be transformed.
 
-Keep a decoder $p_\theta(x\given z)$ and replace the prior by a flow. Draw $u\sim\N(0,I)$, set $z=f_\psi(u)$, and let $p_\psi$ be the induced density of $z$. The ELBO is still reconstruction minus a KL,
-\[
-\mathcal L_{\theta,\psi}(x)
-=\E_{q(z\given x)}[\log p_\theta(x\given z)]
--\KL\bigl(q(z\given x)\Vert p_\psi(z)\bigr),
-\]
-and the change of variables writes the prior log-density as
+\section{A flow as a VAE prior}
+\label{sec:flow-prior}
+
+\subsection{Prerequisites}
+VAE ELBO; change of variables.
+
+\subsection{The idea}
+Keep the decoder $p_\theta(x\given z)$, but let the prior on $z$ be the pushforward of $\N(0,I)$ through a flow $f_\psi$. The ELBO is still reconstruction minus KL; only the prior density formula changes:
 \[
 \log p_\psi(z)=\log p_0(f^{-1}(z))-\log\lvert\det J_f(f^{-1}(z))\rvert.
 \]
-Equivalently, define a decoder on the base space by $\tilde p(x\given u)=p(x\given f(u))$. Integrating $u$ against $p_0$ gives the same marginal $p(x)$ as integrating $z$ against $p_\psi$. If $z\sim q(z\given x)$ and $u=f^{-1}(z)$, the induced density is
+
+\subsection{Equivalent generative model in base space}
+Define $\tilde p(x\given u)=p(x\given f(u))$. Integrating $u\sim p_0$ gives the same marginal as integrating $z\sim p_\psi$. If $z\sim q(z\given x)$ and $u=f^{-1}(z)$, then
 \[
 r(u\given x)=q(f(u)\given x)\,\lvert\det J_f(u)\rvert,
 \]
-and $\KL(q\Vert p_\psi)=\KL(r\Vert p_0)$. The two ELBOs agree when the variational densities are exact images of each other.
+and $\KL(q\Vert p_\psi)=\KL(r\Vert p_0)$. The ELBOs match when $q$ and $r$ are exact images of each other.
 
 \begin{pitbox}[Where the equivalence dies]
 Restrict both variational families to diagonal Gaussians. Take $f(u_1,u_2)=(u_1,u_2+u_1^2)$ and $q(z)=\N(0,I_2)$. Section~\ref{ch:calc} showed that $\det J_f=1$ and that the induced density of $u=f^{-1}(z)$ is
@@ -79,48 +105,17 @@ up to the constant of the standard normal. This is not a diagonal Gaussian: the 
 An autoregressive map with $y_d=\mu_d(y_{<d})+\sigma_d(y_{<d})\,\varepsilon_d$ is triangular. Its log-determinant is $\sum_d\log\sigma_d$. MADE masks evaluate every $\mu_d$ and $\sigma_d$ in one pass. Likelihood is parallel. Sampling remains sequential, because $y_d$ needs $y_{<d}$. That is Lecture~5, slides~65--73, and it is part~III of the flow notebook: a two-dimensional MAF on Lab chroma. An inverse autoregressive flow swaps the cost. Sampling becomes parallel and likelihood becomes sequential. The notebook asks for a MAF, not an IAF.
 
 \section{From a density to a pixel probability}
+\label{sec:dequant}
 
-A flow defines a density on $\R^D$. An image $x\in\Z^D$ is discrete. Assign to $x$ the bin $B_x=x+[0,1)^D$. These bins partition $\R^D$ up to boundaries of measure zero. If $y$ has density $p_\theta$ and $x=\lfloor y\rfloor$, then
+\subsection{Prerequisites}
+Density versus mass (Chapter~\ref{ch:prob}); importance sampling and Jensen; change of variables for the learned dequantizer.
+
+\subsection{The problem in one picture}
+A flow outputs a continuous density on $\R^D$. A digital image is an integer vector $x\in\Z^D$. The integer $x$ ``owns'' the unit cube $B_x=x+[0,1)^D$. The probability of that image is the \emph{area} of the density over the cube, not the height at the corner:
 \[
 P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du.
 \]
-Each value is nonnegative, and the sum over $x\in\Z^D$ equals $\int_{\R^D}p_\theta=1$. So $P_\theta$ is a probability mass function. The number $p_\theta(x)$ is a density evaluated at the corner of the bin. It is not $P_\theta(x)$.
-
-The integral has no closed form for a neural flow. Choose a dequantizer $q(u\given x)$ supported on the unit bin, strictly positive inside it. Importance sampling writes
-\[
-P_\theta(x)=\E_{q(u\given x)}\Bigl[\frac{p_\theta(x+u)}{q(u\given x)}\Bigr].
-\]
-Jensen produces the variational dequantization bound
-\begin{equation}
-\label{eq:dq}
-\log P_\theta(x)
-\ge
-\E_{q}\Bigl[\log\frac{p_\theta(x+u)}{q(u\given x)}\Bigr]
-=\E_q[\log p_\theta(x+u)]+H\bigl(q(\cdot\given x)\bigr).
-\end{equation}
-The first term wants $x+u$ where the flow density is high. The entropy stops $q$ from collapsing to a point, which would throw away the integral.
-
-Define the normalized restriction of the model to the bin,
-\[
-r_\theta(u\given x)=\frac{p_\theta(x+u)}{P_\theta(x)},\qquad u\in[0,1)^D.
-\]
-The same KL algebra as~\eqref{eq:elbokl} gives
-\[
-\log P_\theta(x)-\mathcal L_{\mathrm{DQ}}
-=\KL\bigl(q(u\given x)\Vert r_\theta(u\given x)\bigr).
-\]
-The bound is tight if and only if $q=r_\theta(\cdot\given x)$.
-
-Uniform dequantization sets $q=1$ on the bin. The bound becomes $\int_{[0,1)^D}\log p_\theta(x+u)\,du$, and it is tight if and only if $p_\theta(x+u)$ is constant on the bin. A conditional flow $u=g_\phi(\varepsilon;x)$, with $\varepsilon\sim p_0$ and $g_\phi(\cdot;x)$ a bijection onto $(0,1)^D$, substitutes the change-of-variables formula into~\eqref{eq:dq}:
-\[
-\mathcal L_{\mathrm{DQ}}
-=\E_{\varepsilon}\Bigl[
-\log p_\theta\bigl(x+g_\phi(\varepsilon;x)\bigr)
-+\log\lvert\det J_{g}(\varepsilon;x)\rvert
--\log p_0(\varepsilon)
-\Bigr].
-\]
-A learned $g$ can match a non-uniform $r$, so the KL gap can be smaller than the uniform gap.
+Those cubes partition $\R^D$ up to boundaries, so the masses form a valid pmf.
 
 \begin{center}
 \begin{tikzpicture}[x=1.15cm,y=1cm]
@@ -136,24 +131,48 @@ A learned $g$ can match a non-uniform $r$, so the KL gap can be smaller than the
 \textcolor{muted}{\small The probability of an integer is the area of the density over the unit bin, not the height of the density.}
 \end{center}
 
-\section{Invertible $1\times 1$ convolutions}
-
-RealNVP mixes channels with a fixed permutation. Glow learns the mix. For a tensor $X\in\R^{C\times H\times W}$,
+\subsection{Variational dequantization}
+The bin integral is intractable for a neural flow. Introduce a dequantizer $q(u\given x)$ on the unit cube and write, by importance sampling,
 \[
-Y_{:,i,j}=W X_{:,i,j},\qquad W\in\R^{C\times C},
+P_\theta(x)=\E_{q(u\given x)}\Bigl[\frac{p_\theta(x+u)}{q(u\given x)}\Bigr].
 \]
-with the same $W$ at every spatial site.
+Jensen (same move as the ELBO) produces
+\begin{equation}
+\label{eq:dq}
+\log P_\theta(x)
+\ge
+\E_{q}\Bigl[\log\frac{p_\theta(x+u)}{q(u\given x)}\Bigr]
+=\E_q[\log p_\theta(x+u)]+H\bigl(q(\cdot\given x)\bigr).
+\end{equation}
+The likelihood term wants $x+u$ in a high-density region. The entropy stops $q$ from collapsing to a point.
+
+The gap equals $\KL(q\Vert r_\theta)$ where $r_\theta(u\given x)=p_\theta(x+u)/P_\theta(x)$ is the model renormalized inside the bin. Uniform dequantization ($q\equiv 1$) is tight only when the density is flat on the bin. A conditional flow $u=g_\phi(\varepsilon;x)$ can match a non-uniform $r_\theta$, which is why Flow++ can beat uniform dequantization.
+
+\section{Invertible $1\times 1$ convolutions}
+\label{sec:glow}
+
+\subsection{Prerequisites}
+Block-diagonal Jacobians; triangular determinant lemma (\S\ref{sec:triangular}); Glow paper section on invertible $1\times 1$ convolutions.
+
+\subsection{The idea}
+RealNVP mixes channels with a fixed permutation. Glow replaces that by a learned linear mix shared across spatial sites:
+\[
+Y_{:,i,j}=W X_{:,i,j},\qquad W\in\R^{C\times C}.
+\]
+Invertible iff $\det W\neq 0$. The full Jacobian is block diagonal with $HW$ copies of $W$, so
+$\log|\det J|=HW\log|\det W|$.
+Parameterize $W=PL(U+\diag(s))$ to make $\log|\det W|=\sum_i\log|s_i|$.
 
 \begin{resultbox}[Homework 2, problem 5]
 The map is invertible if and only if $\det W\neq 0$, and the inverse applies $W^{-1}$ at each site. Vectorize the tensor in an order that keeps the $C$ channels of each pixel together. The full Jacobian is block diagonal with $HW$ blocks, each equal to $W$. Hence
 \[
 \log\lvert\det J\rvert=HW\log\lvert\det W\rvert.
 \]
-With the parameterization $W=PL\bigl(U+\diag(s)\bigr)$ of the previous determinant lemma,
+With the parameterization $W=PL\bigl(U+\diag(s)\bigr)$,
 \[
 \log\lvert\det J\rvert=HW\sum_{i=1}^{C}\log\lvert s_i\rvert.
 \]
-The cost of the log-determinant is linear in the number of channels, not cubic, and it does not grow with a matrix factorization at every pixel.
+The cost of the log-determinant is linear in the number of channels, not cubic.
 \end{resultbox}
 
 \begin{practbox}[One pixel, two channels]
@@ -183,27 +202,35 @@ where
 \end{align*}
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 3.1]
-The ordinary VAE identity reconstruction minus KL still holds with prior $p_\psi$. Change of variables~\eqref{eq:cov} gives
+\begin{solsteps}
+\step The VAE ELBO still reads reconstruction minus KL, now against the flow prior $p_\psi$:
+\[
+\mathcal L_{\theta,\psi}(x)
+=\E_{q_\phi(z\given x)}[\log p_\theta(x\given z)]
+-\KL\bigl(q_\phi(z\given x)\Vert p_\psi(z)\bigr).
+\]
+\why{sec:rec-kl}{reconstruction minus KL}
+\why{sec:flow-prior}{flow prior in a VAE}
+
+\step Change of variables (Lecture~5, slides~3--17) for $z=f_\psi(u)$ with $u\sim p_0$:
 \[
 \log p_\psi(z)
 =\log p_0\bigl(f_\psi^{-1}(z)\bigr)
 -\log\lvert\det J_{f_\psi}\bigl(f_\psi^{-1}(z)\bigr)\rvert.
 \]
-Therefore
+\why{sec:cov}{change of variables}
+
+\step Substitute into the KL expectation:
 \begin{align*}
 \KL(q_\phi\Vert p_\psi)
-&=\E_{q_\phi}\bigl[\log q_\phi(z\given x)-\log p_\psi(z)\bigr]\\
 &=\E_{q_\phi}\Bigl[
 \log q_\phi(z\given x)
 -\log p_0(f_\psi^{-1}(z))
 +\log\lvert\det J_{f_\psi}(f_\psi^{-1}(z))\rvert
-\Bigr],
+\Bigr].
 \end{align*}
-and
-\[
-\mathcal L_{\theta,\psi}(x)
-=\E_{q_\phi}[\log p_\theta(x\given z)]-\KL(q_\phi\Vert p_\psi).
-\]
+\why{ch:info}{definition of KL}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 3.2]
@@ -222,32 +249,35 @@ Now restrict both variational families to diagonal Gaussians. Take
 $f(u_1,u_2)=(u_1,u_2+u_1^2)$ and $q(z\given x)=\N(0,I_2)$. Find the induced density $r(u\given x)$ and prove it is not diagonal Gaussian. Explain why ELBO optimization can break the equivalence under this restriction even though the generative models agree.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 3.2]
-Change variables $z=f_\psi(u)$ in the marginal: $dz=\lvert\det J_{f_\psi}(u)\rvert\,du$ and
-$p_\psi(z)\,dz=p_0(u)\,du$, so
+\begin{solsteps}
+\step Change variables $z=f_\psi(u)$ in the marginal likelihood. Probability is preserved as $p_\psi(z)\,dz=p_0(u)\,du$, so
 \[
 p_{\theta,\psi}(x)
-=\int p_\theta(x\given z)\,p_\psi(z)\,dz
 =\int p_\theta(x\given f_\psi(u))\,p_0(u)\,du.
 \]
-If $z\sim q_\phi(z\given x)$ and $u=f_\psi^{-1}(z)$, the change-of-variables formula for the pushforward of $q_\phi$ under $f_\psi^{-1}$ is
+\why{sec:cov}{change of variables}
+\why{sec:flow-prior}{equivalent generative models}
+
+\step For $z\sim q_\phi(z\given x)$ and $u=f_\psi^{-1}(z)$, the induced density is
 \[
 r_{\phi,\psi}(u\given x)
 =q_\phi\bigl(f_\psi(u)\given x\bigr)\,\lvert\det J_{f_\psi}(u)\rvert.
 \]
-Then
-\begin{align*}
-\KL(q_\phi\Vert p_\psi)
-&=\E_{q_\phi}\bigl[\log q_\phi-\log p_\psi\bigr]
-=\E_{r}\bigl[\log r-\log p_0\bigr]
-=\KL(r\Vert p_0),
-\end{align*}
-because the Jacobian factors in $\log q_\phi(f(u))$ and $\log p_\psi(f(u))$ cancel against those in $\log r$ and $\log p_0$. Reconstruction expectations also match under $z=f(u)$, so the ELBOs agree whenever the variational densities are exact images of each other.
+\why{sec:cov}{density of the inverse map}
 
-For the counter-example, $\det J_f=1$ (Chapter~\ref{ch:calc}), and
+\step Jacobian factors cancel in $\E[\log q-\log p_\psi]$ versus $\E[\log r-\log p_0]$, so $\KL(q_\phi\Vert p_\psi)=\KL(r\Vert p_0)$. Reconstruction matches under $z=f(u)$, hence the ELBOs agree when $q$ and $r$ are exact images.
+\why{sec:flow-prior}{KL equivalence under reparameterization}
+
+\step Counter-example: $f(u_1,u_2)=(u_1,u_2+u_1^2)$ has $\det J_f=1$, and with $q(z)=\N(0,I_2)$
 \[
-r(u\given x)\propto\exp\Bigl(-\tfrac12 u_1^2-\tfrac12(u_2+u_1^2)^2\Bigr).
+r(u)\propto\exp\Bigl(-\tfrac12 u_1^2-\tfrac12(u_2+u_1^2)^2\Bigr).
 \]
-The coordinates are dependent, so $r$ is not a product of univariate Gaussians. No diagonal-Gaussian encoder in $u$-space represents $r$. Optimizing over diagonal Gaussians in $z$ and in $u$ are therefore different problems, even though the generative models are the same.
+\why{ch:calc}{shear Jacobian practice}
+
+\step The coordinates of $r$ are dependent, so $r$ is not a diagonal Gaussian. Restricted to diagonal-Gaussian encoders, the $z$- and $u$-space optimization problems differ even though the generative models agree (Tomczak §5.4.1.8).
+\why{sec:flow-prior}{where equivalence breaks}
+\why{sec:diagkl}{what ``diagonal Gaussian'' means}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 4.1]
@@ -265,16 +295,27 @@ Let $h\sim p_0$ and $y=f_\theta(h)$. Prove that $f_\theta$ is invertible and tha
 Give the inverse. Explain why the determinant stays tractable when $s_\theta$ and $t_\theta$ are neural networks.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 4.1]
-The inverse is
-\begin{align*}
-h_A&=y_A,\\
-h_B&=\bigl(y_B-t_\theta(y_A)\bigr)\odot\exp\bigl(-s_\theta(y_A)\bigr).
-\end{align*}
-Ordering coordinates as $(A,B)$, the Jacobian is block triangular,
+\begin{solsteps}
+\step Invert: $h_A=y_A$ and
+$h_B=(y_B-t_\theta(y_A))\odot\exp(-s_\theta(y_A))$
+(Lecture~5, RealNVP slides~52--64).
+\why{sec:coupling}{affine coupling inverse}
+
+\step Order coordinates $(A,B)$. The Jacobian is block triangular,
 \[
 J=\begin{pmatrix}I&0\\ \ast&\diag\bigl(e^{s_\theta(h_A)}\bigr)\end{pmatrix},
 \]
-so $\log\lvert\det J\rvert=\sum_{j=1}^{d_B}s_{\theta,j}(h_A)=\sum_{j=1}^{d_B}s_{\theta,j}(y_A)$. Change of variables~\eqref{eq:cov} then yields the claimed density formula. The networks $s_\theta$ and $t_\theta$ enter the map, but only the scale outputs appear in $\det J$; their internal Jacobians never appear. That is why large networks are allowed.
+so $\log\lvert\det J\rvert=\sum_{j=1}^{d_B}s_{\theta,j}(y_A)$.
+\why{sec:triangular}{triangular determinants}
+\why{ch:calc}{Jacobian structure}
+
+\step Change of variables gives
+$\log p_\theta(y)=\log p_0(f_\theta^{-1}(y))-\sum_j s_{\theta,j}(y_A)$.
+\why{sec:cov}{change of variables}
+
+\step Networks $s_\theta,t_\theta$ may be arbitrary (differentiable) nets: only their scale outputs enter $\det J$, never their internal Jacobians. That keeps the determinant $O(d_B)$.
+\why{sec:coupling}{why nets stay tractable}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 4.2]
@@ -285,15 +326,20 @@ P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du,
 that $P_\theta(x)\ge 0$ and $\sum_{x\in\Z^D}P_\theta(x)=1$, and explain the distinction between the density value $p_\theta(x)$ and the mass $P_\theta(x)$.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 4.2]
-The event $\{\lfloor y\rfloor=x\}$ is exactly $y\in B_x=x+[0,1)^D$, so
+\begin{solsteps}
+\step The event $\{\lfloor y\rfloor=x\}$ is $y\in B_x=x+[0,1)^D$, so
 \[
 P_\theta(x)=\int_{B_x}p_\theta(y)\,dy=\int_{[0,1)^D}p_\theta(x+u)\,du.
 \]
-Nonnegativity follows from $p_\theta\ge 0$. The bins partition $\R^D$ up to boundaries of measure zero, hence
-\[
-\sum_{x\in\Z^D}P_\theta(x)=\int_{\R^D}p_\theta(y)\,dy=1.
-\]
-Thus $P_\theta$ is a pmf on $\Z^D$. The number $p_\theta(x)$ is a density evaluated at a corner of the bin; it is not equal to the integral $P_\theta(x)$.
+\why{sec:dequant}{quantization bins}
+\why{ch:prob}{probability as integral of a density}
+
+\step $P_\theta(x)\ge 0$ because $p_\theta\ge 0$. The bins partition $\R^D$ up to measure-zero boundaries, so $\sum_x P_\theta(x)=\int p_\theta=1$. Thus $P_\theta$ is a pmf.
+\why{ch:prob}{density vs mass}
+
+\step Distinction: $p_\theta(x)$ is a density value at a corner; $P_\theta(x)$ is the area of that density over the unit bin (Flow++; Tomczak §4.1.3.3).
+\why{sec:dequant}{density vs discrete probability}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 4.3]
@@ -312,17 +358,27 @@ With differential entropy $H(q_\phi(\cdot\given x))=-\E_{q_\phi}[\log q_\phi(u\g
 and identify the roles of the two terms.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 4.3]
-Importance sampling writes
+\begin{solsteps}
+\step Importance sampling on the bin:
 \[
 P_\theta(x)
 =\E_{q_\phi(u\given x)}\Bigl[\frac{p_\theta(x+u)}{q_\phi(u\given x)}\Bigr].
 \]
-Apply $\log$ and Jensen to obtain~\eqref{eq:dq}, i.e.\ $\log P_\theta(x)\ge\mathcal L_{\mathrm{DQ}}$. Expanding the logarithm separates
-\[
-\mathcal L_{\mathrm{DQ}}
-=\E_{q_\phi}[\log p_\theta(x+u)]+H\bigl(q_\phi(\cdot\given x)\bigr).
-\]
-The likelihood term pushes mass $x+u$ toward high flow density. The entropy prevents $q_\phi$ from collapsing to a Dirac mass, which would discard the integral over the bin.
+\why{ch:mc}{importance sampling}
+\why{sec:dequant}{dequantization setup}
+
+\step Apply $\log$ and Jensen (same move as the ELBO):
+$\log P_\theta(x)\ge\mathcal L_{\mathrm{DQ}}(\theta,\phi;x)$.
+\why{sec:jensen}{Jensen for log}
+\why{sec:elbo}{same pattern as ELBO}
+
+\step Expand the log:
+$\mathcal L_{\mathrm{DQ}}=\E_{q_\phi}[\log p_\theta(x+u)]+H(q_\phi(\cdot\given x))$.
+\why{sec:dequant}{likelihood + entropy form}
+
+\step Roles: the likelihood term wants $x+u$ in high-density regions; the entropy stops $q_\phi$ from collapsing to a point (which would ignore the integral over the bin).
+\why{sec:dequant}{why entropy appears}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 4.4]
@@ -348,19 +404,37 @@ If instead $u=g_\phi(\varepsilon;x)$ with $\varepsilon\sim p_0$ and $g_\phi(\cdo
 and explain why a learned flow dequantizer can beat the uniform bound.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 4.4]
-Expand
+\begin{solsteps}
+\step Expand $\KL(q_\phi\Vert r_\theta)$ with $r_\theta(u\given x)=p_\theta(x+u)/P_\theta(x)$:
+\[
+\log P_\theta(x)-\mathcal L_{\mathrm{DQ}}=\KL\bigl(q_\phi(u\given x)\Vert r_\theta(u\given x)\bigr).
+\]
+\why{sec:elbokl}{gap equals a KL}
+\why{sec:dequant}{normalized bin density r}
+
+\step The bound is tight iff $q_\phi=r_\theta(\cdot\given x)$.
+\why{sec:kl-props}{KL zero iff agreement}
+
+\step Uniform $q_U\equiv 1$ on the bin has $H(q_U)=0$, so
+$\mathcal L_U=\int_{[0,1)^D}\log p_\theta(x+u)\,du$. Tightness requires $r_\theta=q_U$, i.e.\ $p_\theta(x+u)$ constant a.e.\ on the bin.
+\why{sec:dequant}{uniform dequantization}
+
+\step For $u=g_\phi(\varepsilon;x)$ with $\varepsilon\sim p_0$, change of variables substitutes
+$\log q_\phi=\log p_0(\varepsilon)-\log\lvert\det J_g\rvert$ into $\mathcal L_{\mathrm{DQ}}$, giving
 \begin{align*}
-\KL(q_\phi\Vert r_\theta)
-&=\E_{q_\phi}\bigl[\log q_\phi-\log p_\theta(x+u)+\log P_\theta(x)\bigr]\\
-&=\log P_\theta(x)-\mathcal L_{\mathrm{DQ}},
+\mathcal L_{\mathrm{DQ}}
+&=\E_{\varepsilon}\Bigl[
+\log p_\theta(x+g_\phi(\varepsilon;x))
++\log\lvert\det J_{g}(\varepsilon;x)\rvert
+-\log p_0(\varepsilon)
+\Bigr].
 \end{align*}
-as in~\eqref{eq:elbokl}. The gap vanishes if and only if $q_\phi=r_\theta(\cdot\given x)$.
+\why{sec:cov}{change of variables}
+\why{sec:dequant}{flow dequantizer objective}
 
-Under $q_U=1$ on the bin one has $H(q_U)=0$, so
-$\mathcal L_U=\int_{[0,1)^D}\log p_\theta(x+u)\,du$. Tightness requires $q_U=r_\theta$, i.e.\ $p_\theta(x+u)$ constant a.e.\ on the bin.
-
-For a conditional flow dequantizer, change of variables substitutes
-$\log q_\phi(u\given x)=\log p_0(\varepsilon)-\log\lvert\det J_g(\varepsilon;x)\rvert$ with $u=g_\phi(\varepsilon;x)$ into~\eqref{eq:dq}, producing the displayed expectation. A learned $g_\phi$ can approximate a non-uniform $r_\theta$, so the KL gap can be smaller than under uniform $q_U$.
+\step A learned $g_\phi$ can match a non-uniform $r_\theta$, so the KL gap can be strictly smaller than under uniform dequantization (Flow++, ICML 2019).
+\why{sec:dequant}{why learned dequantization is tighter}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 5.1]
@@ -371,13 +445,17 @@ Let $X\in\R^{C\times H\times W}$ and $Y_{:,i,j}=W X_{:,i,j}$ with the same $W\in
 \end{enumerate}
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 5.1]
-(a) At each site the map is left-multiplication by $W$. It is bijective on $\R^C$ if and only if $W$ is invertible, i.e.\ $\det W\neq 0$, and the inverse applies $W^{-1}$ at every $(i,j)$. The global map is therefore invertible exactly under that condition.
+\begin{solsteps}
+\step (a) At each spatial site the map is $v\mapsto Wv$ on $\R^C$. This is bijective iff $\det W\neq 0$, with inverse $W^{-1}$. Applying the same inverse at every $(i,j)$ inverts the full tensor map (Glow, NeurIPS 2018).
+\why{sec:glow}{invertible 1x1 convolution}
+\why{ch:calc}{linear maps and determinants}
 
-(b) Vectorize so that the $C$ channels of each pixel stay together. The map acts independently on each of the $HW$ spatial sites, so $J$ is block diagonal with $HW$ copies of $W$. Hence
-\[
-\det J=(\det W)^{HW},\qquad
-\log\lvert\det J\rvert=HW\log\lvert\det W\rvert.
-\]
+\step (b) Vectorize so channels of each pixel stay contiguous. The map acts independently on $HW$ sites, so $J$ is block diagonal with $HW$ copies of $W$.
+\why{sec:glow}{block-diagonal Jacobian}
+
+\step Therefore $\det J=(\det W)^{HW}$ and $\log\lvert\det J\rvert=HW\log\lvert\det W\rvert$.
+\why{sec:triangular}{determinant of a product / block diagonal}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 5.2]
@@ -391,14 +469,18 @@ and hence
 \]
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 5.2]
-Use the triangular determinant lemma from Chapter~\ref{ch:calc}: $\det L=1$, $\det P=\pm 1$, and
-$\det(U+\diag(s))=\prod_i s_i$. Multiplicativity of the determinant yields
-\[
-\log\lvert\det W\rvert=\sum_{i=1}^{C}\log\lvert s_i\rvert.
-\]
-Combined with part~5.1,
-\[
-\log\lvert\det J\rvert=HW\sum_{i=1}^{C}\log\lvert s_i\rvert.
-\]
-The log-determinant is linear in the number of channels and needs no cubic factorization per pixel.
+\begin{solsteps}
+\step Factor $W=PL(U+\diag(s))$. Use $\det L=1$, $\det P=\pm 1$, and
+$\det(U+\diag(s))=\prod_i s_i$.
+\why{sec:triangular}{triangular determinant lemma}
+
+\step Multiplicativity $\det(AB)=\det A\det B$ gives
+$\log\lvert\det W\rvert=\sum_{i=1}^{C}\log\lvert s_i\rvert$.
+\why{ch:calc}{det(AB)=det(A)det(B)}
+
+\step Combine with problem~5.1:
+$\log\lvert\det J\rvert=HW\sum_i\log\lvert s_i\rvert$.
+Cost is linear in $C$, with no cubic factorization per pixel.
+\why{sec:glow}{LU log-determinant in Glow}
+\end{solsteps}
 \end{hwsolbox}

@@ -1,0 +1,98 @@
+{
+  "id": "09-flows",
+  "title": "Normalizing flows",
+  "slides": [
+    {
+      "title": "Change of variables as a model",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Determinant as volume; chain rule; density vs mass.</p></aside>\\[\\log p(y)=\\log p_0(f^{-1}(y))-\\log|\\det J_f(f^{-1}(y))|.\\]<aside class=\"box intuition\"><p class=\"box-title\">No ELBO</p><p>Exact likelihood if every layer is invertible with a tractable Jacobian determinant.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Affine coupling (RealNVP)",
+      "html": "\\[y_A=h_A,\\qquad y_B=h_B\\odot\\exp(s(h_A))+t(h_A).\\]<aside class=\"box result\"><p class=\"box-title\">Tractable log-det</p><p>Jacobian is triangular; \\(\\log|\\det J|=\\sum_j s_j(h_A)\\). Nets \\(s,t\\) never enter the determinant.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "RealNVP arXiv",
+          "href": "https://arxiv.org/abs/1605.08803"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Flow prior inside a VAE",
+      "html": "<p>Replace \\(p(z)\\) by a flow pushforward of \\(\\mathcal{N}(0,I)\\). ELBO stays reconstruction minus KL; only \\(\\log p(z)\\) changes.</p><aside class=\"box watch\"><p class=\"box-title\">Diagonal-Gaussian trap</p><p>Generative models in \\(z\\)-space and \\(u\\)-space can be equivalent while restricted variational families are not (Homework 2 problem 3.2 shear counterexample).</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Dequantization for discrete data",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 160\" xmlns=\"http://www.w3.org/2000/svg\">\n      <line x1=\"30\" y1=\"130\" x2=\"390\" y2=\"130\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n      <rect x=\"150\" y=\"40\" width=\"60\" height=\"90\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n      <path d=\"M40 120 C 100 20, 180 20, 220 70 S 320 140, 380 90\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"3\"/>\n      <text x=\"155\" y=\"30\" font-size=\"12\" fill=\"#8d3b2e\">P(x)=area</text>\n    </svg><div class=\"cap\">Integer pixels own unit bins; probability is area under the density.</div></figure>\\[\\log P_\\theta(x)\\ge\\mathbb{E}_{q(u\\mid x)}\\Big[\\log\\frac{p_\\theta(x+u)}{q(u\\mid x)}\\Big].\\]<p>Uniform dequantization is tight only for flat density on the bin; Flow++ learns \\(q\\).</p>",
+      "sources": [
+        {
+          "label": "Flow++ (local)",
+          "href": "./sources/papers/flowpp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Flow++ arXiv:1902.00275",
+          "href": "https://arxiv.org/abs/1902.00275"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Glow 1\u00d71 convolution",
+      "html": "\\[Y_{:,i,j}=W X_{:,i,j},\\qquad \\log|\\det J|=HW\\log|\\det W|.\\]<p>With LU parameterization the log-det collapses to \\(HW\\sum_i\\log|s_i|\\).</p>",
+      "sources": [
+        {
+          "label": "Glow (local)",
+          "href": "./sources/papers/glow.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

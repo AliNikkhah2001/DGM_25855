@@ -1,0 +1,101 @@
+{
+  "id": "07-vae",
+  "title": "VAEs, ELBO, reparameterization",
+  "slides": [
+    {
+      "title": "Latent-variable story",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Bayes; Jensen; KL; Gaussians; Monte Carlo.</p></aside>\\[p_\\theta(x,z)=p_\\theta(x\\mid z)p_\\theta(z),\\qquad p_\\theta(x)=\\int p_\\theta(x\\mid z)p_\\theta(z)\\,dz.\\]<aside class=\"box intuition\"><p class=\"box-title\">Digit \"3\"</p><p>Many images share a hidden style code \\(z\\). Generation: sample \\(z\\), decode to \\(x\\). Learning needs \\(\\log p_\\theta(x)\\), which is intractable for neural decoders.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/"
+        }
+      ]
+    },
+    {
+      "title": "ELBO \u2014 Path A (Jensen)",
+      "html": "\\[p_\\theta(x)=\\mathbb{E}_{q}\\Big[\\frac{p_\\theta(x,z)}{q(z)}\\Big]\\implies\\log p_\\theta(x)\\ge\\mathbb{E}_q\\Big[\\log\\frac{p_\\theta(x,z)}{q(z)}\\Big]=:\\mathcal{L}.\\]<aside class=\"box intuition\"><p class=\"box-title\">What you traded</p><p>Gained a Monte-Carlo-friendly objective. Lost equality with the true likelihood unless \\(q\\) is perfect.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "ELBO \u2014 Path B (KL identity)",
+      "html": "\\[\\log p_\\theta(x)=\\mathcal{L}+\\mathrm{KL}\\big(q(z)\\| p_\\theta(z\\mid x)\\big).\\]<aside class=\"box result\"><p class=\"box-title\">Gap diagnosis</p><p>The missing likelihood mass is exactly the KL from approximate to true posterior. Equality iff \\(q=p_\\theta(z\\mid x)\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Reconstruction minus KL",
+      "html": "\\[\\mathcal{L}=\\mathbb{E}_q[\\log p_\\theta(x\\mid z)]-\\mathrm{KL}(q(z)\\| p(z)).\\]<ul><li><strong>Reconstruction</strong> \u2014 make the decoder explain \\(x\\) from sampled \\(z\\)</li><li><strong>Regularization</strong> \u2014 keep the encoder near the prior so generation works</li></ul><aside class=\"box watch\"><p class=\"box-title\">Posterior collapse</p><p>If the decoder ignores \\(z\\), Bayes forces posterior = prior. Matching \\(q\\) to the prior makes the bound tight and useless.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "VAE tutorial (Kingma & Welling FnT)",
+          "href": "https://arxiv.org/abs/1906.02691"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Reparameterization trick",
+      "html": "\\[\\varepsilon\\sim\\mathcal{N}(0,I),\\qquad z=\\mu_\\phi(x)+\\sigma_\\phi(x)\\odot\\varepsilon.\\]<aside class=\"box intuition\"><p class=\"box-title\">Move randomness outside the parameters</p><p>Noise has no parameters. Parameters enter a differentiable map. Gradients flow through \\(z\\), never through a score \\(\\nabla_\\phi\\log q\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Conditional VAE",
+      "html": "<p>Insert a condition \\(u\\) (e.g. digit label) everywhere:</p>\\[p_\\theta(x,z\\mid u)=p_\\theta(x\\mid z,u)p_\\theta(z\\mid u).\\]<p>Homework 2 problem 1 is exactly the unconditional ELBO with \\(u\\) written into every density.</p>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Sohn et al. CVAE (NeurIPS 2015)",
+          "href": "https://papers.nips.cc/paper/5775-learning-structured-output-representation-using-deep-conditional-generative-models"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

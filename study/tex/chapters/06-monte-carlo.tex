@@ -1,7 +1,23 @@
 \chapter{Monte Carlo}
 \label{ch:mc}
 
+Many quantities in generative modelling are expectations that have no closed form: a reconstruction term, an importance weight, a dequantization integral. Monte Carlo replaces the integral by an average of random samples. This chapter teaches what that replacement buys you and what it costs.
+
+\section{What you need before this chapter}
+
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item Chapter~\ref{ch:prob}: expectation $\E_p[f]$ as an integral (or sum).
+\item Independence: if $X_1,\ldots,X_N$ are i.i.d., then $\E[\sum X_i]=\sum\E[X_i]$ and $\mathrm{Var}(\sum X_i)=\sum\mathrm{Var}(X_i)$.
+\item Optional: Chebyshev's inequality $\mathbb P(|X-\E X|\ge\varepsilon)\le\mathrm{Var}(X)/\varepsilon^2$.
+\item Lecture~2, slides~34--35.
+\end{enumerate}
+\end{defbox}
+
 \section{The sample average}
+
+\subsection{The idea}
+You want $\E_p[f]$. You cannot integrate. So you draw $x^{(1)},\ldots,x^{(N)}$ independently from $p$ and average the function values. That average is a random number. Its expectation (over the draws) equals the integral you wanted---that is what \emph{unbiased} means. One draw is usually a poor approximation; many draws concentrate around the truth at rate $1/\sqrt{N}$.
 
 \begin{defbox}
 If $x^{(1)},\ldots,x^{(N)}$ are drawn independently from $p$, the Monte Carlo estimator of $\E_p[f]$ is
@@ -11,8 +27,12 @@ If $x^{(1)},\ldots,x^{(N)}$ are drawn independently from $p$, the Monte Carlo es
 It is unbiased. If $\mathrm{Var}_p(f)=\sigma_f^2<\infty$, then $\mathrm{Var}(\hat f_N)=\sigma_f^2/N$.
 \end{defbox}
 
+\begin{intbox}[A picture]
+Imagine estimating the average height of trees in a forest by measuring $N$ random trees. Unbiasedness says that if you repeated the whole survey infinitely often, the surveys' averages would centre on the true mean height. It does \emph{not} say that your particular survey of $N=1$ tree is accurate.
+\end{intbox}
+
 \begin{intbox}
-Unbiased means the average of the estimator, over datasets of samples, equals the integral. It does not mean one sample is exact. The error typically shrinks like $1/\sqrt{N}$, because the standard deviation is $\sigma_f/\sqrt{N}$. Lecture~2, slides~34--35, and Homework~1, problem~2, turn that variance into a sample size through Chebyshev or a Chernoff bound. Chebyshev uses only the variance. A Chernoff bound uses the moment generating function and can demand fewer samples while remaining a guarantee.
+The error typically shrinks like $1/\sqrt{N}$, because the standard deviation is $\sigma_f/\sqrt{N}$. Lecture~2, slides~34--35, and Homework~1, problem~2, turn that variance into a sample size through Chebyshev or a Chernoff bound. Chebyshev uses only the variance. A Chernoff bound uses the moment generating function and can demand fewer samples while remaining a guarantee.
 \end{intbox}
 
 \begin{resultbox}[Chebyshev sample size]
@@ -27,11 +47,25 @@ A Chernoff bound replaces the variance by the moment generating function. For a 
 
 \section{Importance sampling}
 
+\subsection{Prerequisites}
+Monte Carlo averages, and the identity $p(x)\,dx = q(x)\,(p(x)/q(x))\,dx$ wherever $q>0$.
+
+\subsection{The idea}
+Sometimes you cannot sample from $p$, but you can sample from a convenient $q$. Rewrite the integral by inserting $q/q$:
+\[
+\E_p[f]=\int f(x)p(x)\,dx=\int f(x)\frac{p(x)}{q(x)}\,q(x)\,dx=\E_q\Bigl[f(x)\frac{p(x)}{q(x)}\Bigr].
+\]
+You draw from $q$ and reweight each sample by $p/q$. The estimator stays unbiased for any valid $q$. The price is variance: if $q$ is tiny where $|f|p$ is large, the weights explode on rare draws.
+
 When draws from $p$ are unavailable, draw $x\sim q$ instead and correct the weight:
 \[
 \E_p[f]=\E_q\Bigl[f(x)\frac{p(x)}{q(x)}\Bigr],
 \]
 provided $q$ is positive wherever $p f$ is nonzero. The weight $p/q$ is the importance weight. The estimator is unbiased for any such $q$. Its variance is small when $q$ is large where $\lvert f\rvert p$ is large, and it is huge when $q$ is tiny on that set.
+
+\begin{intbox}[Same move as the ELBO, different goal]
+Writing $p(x)=\E_q[p(x,z)/q(z)]$ is importance sampling for the marginal. The ELBO then applies Jensen instead of averaging the weights. You trade an unbiased but possibly wild estimator for a biased-low but trainable bound. Lecture~4, slides~23--29, contrasts the two.
+\end{intbox}
 
 \begin{resultbox}[Second-moment criterion]
 The one-sample variance $\mathrm{Var}_q(fp/q)$ is finite if and only if $\E_q[(fp/q)^2]<\infty$. Among nonnegative integrands, the zero-variance proposal is $q^\star(x)\propto f(x)p(x)$, which requires the unknown integral as a normalizer and is therefore not a practical proposal.

@@ -1,0 +1,59 @@
+% Reusable Homework theory Q&A template for the DGM study platform.
+% Copy the patterns below into study/tex/chapters/NN-topic.tex, then:
+%   1. Add teaching labels with \label{sec:...} near definitions/results.
+%   2. Register new anchors in study/tools/build_guide.py (ANCHORS).
+%   3. \input the chapter from study/dgm-theory-guide.tex (if new).
+%   4. From study/: pdflatex dgm-theory-guide.tex (twice).
+%   5. From course root: python3 study/tools/build_guide.py
+% Open study/guide/ over HTTP (not file://). Click amber "why:" chips to jump
+% to the teaching section that justifies that step.
+%
+% Box classes (PDF + HTML):
+%   defbox / resultbox / intbox / practbox / solbox / pitbox
+%   hwqbox (amber question) / hwsolbox (plum answer)
+%   solsteps + \step + \why{label}{short name}
+
+\section{Homework N problems}
+
+\begin{hwqbox}[Homework N, problem X.Y]
+% Paste the question. Keep display math in \[ \] or align*.
+State the claim to prove.
+\[
+\text{(key display equation)}
+\]
+\end{hwqbox}
+\begin{hwsolbox}[Homework N, problem X.Y]
+\begin{solsteps}
+\step First move: write the definition or identity you start from.
+\[
+\text{(equation)}
+\]
+\why{ch:prob}{joint / conditional / marginal}
+\why{sec:jensen}{Jensen for log}
+
+\step Second move: apply the named theorem or rearrange.
+\[
+\text{(equation)}
+\]
+\why{sec:elbokl}{ELBO--KL identity}
+\why{sec:kl-props}{KL non-negative}
+% Keep \why second arguments plain text (no $, _, ^) so PDF and HTML stay clean.
+
+\step Conclude equality cases / specialization / interpretation.
+\why{ch:vae}{full chapter if needed}
+\end{solsteps}
+\end{hwsolbox}
+
+% --- Teaching anchors used by \why{...}{...} ---
+% Prefer stable sec:* labels on the result/definition being taught:
+%
+%   \begin{resultbox}[Name]
+%   \label{sec:my-topic}
+%   ...
+%   \end{resultbox}
+%
+% Chapter labels (ch:prob, ch:vae, ...) already exist. Add new sec:* keys to
+% ANCHORS in build_guide.py so the HTML fragment id matches.
+%
+% Slide / paper citations belong in the step prose, e.g.
+%   (Lecture 4, slides 38--39; Kingma \& Welling, ICLR 2014).

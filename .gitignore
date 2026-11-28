@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 hw1/chw1/data/
 hw1/chw1/runs/
+study/dgm-theory-guide.aux
+study/dgm-theory-guide.log
+study/dgm-theory-guide.out
+study/dgm-theory-guide.toc
+hw2/simulation/vae_homework_2026_fashion/

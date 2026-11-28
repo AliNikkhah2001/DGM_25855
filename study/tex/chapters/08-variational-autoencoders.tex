@@ -1,14 +1,25 @@
 \chapter{Variational autoencoders}
 \label{ch:vae}
 
-\section{The model}
+A variational autoencoder is a latent-variable model trained by maximizing a tractable lower bound on the log-likelihood. This chapter builds that bound from the probability tools you already have, then explains the reconstruction/KL split, posterior collapse, and the reparameterization trick that makes gradients cheap.
 
-A latent-variable model says that each observation $x$ was produced by a hidden $z$:
-\[
-p_\theta(x,z)=p_\theta(x\given z)\,p_\theta(z),\qquad
-p_\theta(x)=\int p_\theta(x\given z)\,p_\theta(z)\,dz.
-\]
-Generation draws $z$ from the prior and then $x$ from the decoder. The integral is the obstacle. It is the marginal likelihood.
+\section{What you need before this chapter}
+
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item Chapter~\ref{ch:prob}: joints, Bayes, expectation, Jensen for $\log$.
+\item Chapter~\ref{ch:info}: KL definition, $\KL\ge 0$ with equality iff the densities agree, and the diagonal-Gaussian closed form~\eqref{eq:diagkl}--\eqref{eq:stdkl}.
+\item Chapter~\ref{ch:mc}: Monte Carlo averages; the idea that an expectation can be replaced by a sample mean.
+\item Chapter~\ref{ch:gauss}: an affine map of a Gaussian is Gaussian ($z=\mu+\sigma\varepsilon$ with $\varepsilon\sim\N(0,1)$).
+\item Lecture~4, slides~12--40 (model and ELBO), ~56--64 (reparameterization), ~77--84 (reconstruction minus KL).
+\end{enumerate}
+If Jensen or Bayes feels shaky, stop and reread Chapter~\ref{ch:prob} before continuing. The ELBO is not a new object---it is those tools applied to a latent-variable joint.
+\end{defbox}
+
+\section{The model: a story with a hidden cause}
+
+\subsection{Intuition}
+Many images of the digit ``3'' look different, yet share a hidden structure. A latent-variable model says: first sample a small code $z$ from a prior, then decode it into an image $x$. Different codes explain different styles; the decoder is a conditional distribution $p_\theta(x\given z)$.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -24,19 +35,39 @@ Generation draws $z$ from the prior and then $x$ from the decoder. The integral 
 \end{tikzpicture}
 \end{center}
 
-For a conditional model the sheet adds a variable $u$, for example a digit label:
+Formally,
+\[
+p_\theta(x,z)=p_\theta(x\given z)\,p_\theta(z),\qquad
+p_\theta(x)=\int p_\theta(x\given z)\,p_\theta(z)\,dz.
+\]
+Generation is easy: sample $z$, then $x$. Learning by maximum likelihood is hard: the integral has no closed form for a neural decoder.
+
+\begin{intbox}[Building blocks]
+\begin{enumerate}[label=\arabic*.]
+\item Joint = decoder $\times$ prior (chain rule).
+\item Marginal likelihood = integral of the joint (the obstacle).
+\item Posterior $p_\theta(z\given x)=p_\theta(x,z)/p_\theta(x)$ is Bayes; also intractable, because it needs the same integral.
+\end{enumerate}
+\end{intbox}
+
+For a conditional model (CVAE) the sheet adds a variable $u$, for example a digit label:
 \[
 p_\theta(x,z\given u)=p_\theta(x\given z,u)\,p_\theta(z\given u).
 \]
-Every derivation below is the unconditional one with $u$ written next to $x$. The pictures gain arrows from $u$ into the prior and into the decoder.
+Every derivation below is the unconditional one with $u$ written next to $x$. Mentally add arrows from $u$ into the prior and into the decoder.
 
 \section{Two derivations of the ELBO}
+\label{sec:elbo}
 
-Fix a density $q(z)$ that does not depend on $\theta$, positive wherever the posterior is. The marginal is an expectation under $q$:
+\subsection{Prerequisites for this section}
+Jensen for $\log$ (\S\ref{sec:jensen}), expectation, and the importance-sampling rewrite of a marginal.
+
+\subsection{Path A: importance sampling + Jensen}
+Fix any density $q(z)$ that is positive wherever the posterior is. Rewrite the marginal as an expectation under $q$:
 \[
 p_\theta(x)=\E_{z\sim q}\Bigl[\frac{p_\theta(x,z)}{q(z)}\Bigr].
 \]
-Apply $\log$ and Jensen. The logarithm is concave, so
+This is just multiplying and dividing by $q$. Apply $\log$ and Jensen:
 \begin{equation}
 \label{eq:elboj}
 \log p_\theta(x)
@@ -44,9 +75,15 @@ Apply $\log$ and Jensen. The logarithm is concave, so
 \E_{z\sim q}\Bigl[\log\frac{p_\theta(x,z)}{q(z)}\Bigr]
 =:\mathcal L(x;\theta,q).
 \end{equation}
-The right-hand side is the evidence lower bound.
+The right-hand side is the \emph{evidence lower bound} (ELBO). You replaced an intractable log-of-integral by an integral-of-log, which you can Monte Carlo.
 
-The second derivation starts from the KL between $q$ and the true posterior $p_\theta(z\given x)=p_\theta(x,z)/p_\theta(x)$:
+\begin{intbox}[What you gained and what you lost]
+Gained: a quantity you can estimate with samples from $q$, and differentiate if $q$ is reparameterizable. Lost: the bound is $\le\log p_\theta(x)$. Maximizing the ELBO maximizes a lower bound, not necessarily the likelihood itself. The next path tells you exactly how much you lost.
+\end{intbox}
+
+\subsection{Path B: the KL identity}
+\label{sec:elbokl}
+Start from the definition of KL between $q$ and the true posterior $p_\theta(z\given x)=p_\theta(x,z)/p_\theta(x)$:
 \begin{align*}
 \KL(q(z)\Vert p_\theta(z\given x))
 &=\E_q\bigl[\log q(z)-\log p_\theta(x,z)+\log p_\theta(x)\bigr]\\
@@ -57,21 +94,35 @@ Rearrangement is the identity on Lecture~4, slides~38--39,
 \label{eq:elbokl}
 \log p_\theta(x)=\mathcal L(x;\theta,q)+\KL\bigl(q(z)\Vert p_\theta(z\given x)\bigr).
 \end{equation}
-Nonnegativity of KL gives $\mathcal L\le\log p_\theta(x)$. The gap is zero if and only if $q(z)=p_\theta(z\given x)$ almost everywhere.
+Because KL is nonnegative, $\mathcal L\le\log p_\theta(x)$. The gap is exactly that KL. Equality holds if and only if $q(z)=p_\theta(z\given x)$ almost everywhere.
+
+\begin{intbox}[Toy numbers]
+Suppose $\log p(x)=0$ (so $p(x)=1$ in some units) and $\KL(q\Vert p(z\given x))=0.3$. Then the ELBO equals $-0.3$. Improving $q$ so the KL drops to $0.05$ raises the ELBO to $-0.05$ without changing the true likelihood. That is what amortized inference is optimizing when $\theta$ is held fixed.
+\end{intbox}
 
 \begin{intbox}
 Jensen moves the log inside and produces a bound. The KL identity explains the gap. When you write Homework~2, problem~1.1, do both, and insert $u$ into $p(x,z\given u)$ and $q(z\given x,u)$. Equality is the sentence ``KL is zero only when the densities agree.''
 \end{intbox}
 
 \section{Reconstruction minus KL}
+\label{sec:rec-kl}
 
-Expand $p(x,z)=p(x\given z)p(z)$ inside the ELBO:
+\subsection{Prerequisites}
+The ELBO~\eqref{eq:elboj}, the chain rule $p(x,z)=p(x\given z)p(z)$, and the definition of KL.
+
+\subsection{Expanding the joint inside the bound}
 \begin{align*}
 \mathcal L
 &=\E_q[\log p_\theta(x\given z)+\log p_\theta(z)-\log q(z)]\\
 &=\E_q[\log p_\theta(x\given z)]-\KL\bigl(q(z)\Vert p_\theta(z)\bigr).
 \end{align*}
-The first term rewards a decoder that regenerates $x$ from the latent the encoder proposed. The second term penalizes an encoder that wanders away from the prior. For the conditional model,
+Two terms, two jobs:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Reconstruction.} $\E_q[\log p_\theta(x\given z)]$ asks the decoder to explain the observed $x$ from the latent the encoder proposed. In the notebook this is a Bernoulli cross-entropy on pixels.
+\item \textbf{Regularization.} $-\KL(q\Vert p)$ keeps the encoder from drifting arbitrarily far from the prior. Without it, $q$ could put mass on exotic latents that a random prior sample never hits, and generation would break.
+\end{enumerate}
+
+For the conditional model,
 \begin{equation}
 \label{eq:rec}
 \mathcal L(\theta,\phi;x,u)
@@ -80,25 +131,54 @@ The first term rewards a decoder that regenerates $x$ from the latent the encode
 \end{equation}
 
 \begin{pitbox}[Posterior collapse]
-Suppose $q(z\given x,u)=p(z\given u)$. The KL term in~\eqref{eq:rec} is zero. The gap that remains is
+\label{sec:collapse}
+\subsection{Prerequisites}
+Bayes, Jensen's gap, and~\eqref{eq:rec}.
+
+\subsection{The failure mode, told as a story}
+Suppose the encoder gives up and copies the prior: $q(z\given x,u)=p(z\given u)$. Then the KL term in~\eqref{eq:rec} is zero. The ELBO--likelihood gap that remains is
 \[
 \log p(x\given u)-\mathcal L
 =\log\E_{p(z\given u)}[p(x\given z,u)]
--\E_{p(z\given u)}[\log p(x\given z,u)].
+-\E_{p(z\given u)}[\log p(x\given z,u)],
 \]
-That is Jensen's gap for the random variable $p(x\given z,u)$ as $z$ varies. It is strictly positive unless $p(x\given z,u)$ does not depend on $z$.
+which is Jensen's gap for the random variable $p(x\given z,u)$ as $z$ varies. It is strictly positive unless $p(x\given z,u)$ does not depend on $z$.
 
-If the decoder ignores $z$, so that $p(x\given z,u)=p(x\given u)$, Bayes' rule gives $p(z\given x,u)=p(z\given u)$. Matching the encoder to the prior then makes both the KL and the gap vanish. The latent carries no information about $x$. That is posterior collapse. The bound is tight and useless.
+Now suppose the decoder also ignores $z$, so $p(x\given z,u)=p(x\given u)$. Bayes immediately gives $p(z\given x,u)=p(z\given u)$: the true posterior equals the prior. Matching $q$ to that prior makes both the regularization KL and the ELBO gap vanish. The bound is tight, yet $z$ carries no information about $x$. That is posterior collapse: a useless latent that the math is happy with.
+
+Murphy, chapter~21, and Tomczak §5.3.6 discuss the same failure and the practical tricks (KL annealing, free bits, richer decoders) used to fight it.
 \end{pitbox}
 
 \section{The reparameterization trick}
+\label{sec:reparam}
 
-The KL in~\eqref{eq:stdkl} has a gradient in closed form. The reconstruction term does not. A score-function estimator differentiates through $\log q$ and has high variance. The reparameterization writes the sample as a deterministic function of the parameters and of noise that does not depend on them:
+\subsection{Prerequisites}
+\begin{enumerate}[label=\arabic*.]
+\item Affine images of Gaussians (Chapter~\ref{ch:gauss}).
+\item Monte Carlo (Chapter~\ref{ch:mc}).
+\item Chain rule for gradients (Chapter~\ref{ch:calc}).
+\item Lecture~4, slides~60--64.
+\end{enumerate}
+
+\subsection{Why a naive gradient fails}
+The KL in~\eqref{eq:stdkl} has a closed-form gradient. The reconstruction term $\E_{q_\phi}[\log p_\theta(x\given z)]$ does not. A score-function (REINFORCE) estimator differentiates through $\log q_\phi$ and typically has high variance.
+
+\subsection{The trick}
+Write the sample as a deterministic function of the parameters and of noise that does not depend on them:
 \[
 \varepsilon\sim\N(0,I),\qquad
 z=\mu_\phi(x)+\sigma_\phi(x)\odot\varepsilon,
 \]
 where $\sigma=\exp(\tfrac12\log\sigma^2)$ if the network emits a log-variance. Because $\varepsilon$ is standard normal, $z$ is exactly $\N(\mu,\diag(\sigma^2))$.
+
+\begin{intbox}[Building blocks]
+\begin{enumerate}[label=\arabic*.]
+\item Sample noise from a fixed distribution (no parameters).
+\item Push noise through a differentiable map that \emph{does} depend on $\phi$.
+\item Evaluate the reconstruction at the resulting $z$.
+\item Backpropagate through the map; never through a score $\nabla_\phi\log q$.
+\end{enumerate}
+\end{intbox}
 
 A Monte Carlo reconstruction objective with one sample is
 \[
@@ -114,7 +194,6 @@ The chain rule is
 +\varepsilon\odot\frac{\partial\sigma}{\partial\phi}
 \Bigr).
 \]
-Differentiate through the sample, not through a density score. Lecture~4, slides~60--64, is this argument.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -129,6 +208,9 @@ Differentiate through the sample, not through a density score. Lecture~4, slides
 \node[below=2mm of z, text=teal, font=\small] {parameters enter only here};
 \end{tikzpicture}
 \end{center}
+
+\subsection{Worked mini-example}
+Let $\varepsilon\sim\N(0,1)$, $\mu=2$, $\sigma=3$, so $z=2+3\varepsilon\sim\N(2,9)$. Then $\partial z/\partial\mu=1$ and $\partial z/\partial\sigma=\varepsilon$. If a loss $L(z)$ depends on $z$, the gradient w.r.t.\ $\sigma$ is $L'(z)\,\varepsilon$: large noise samples pull the scale parameter harder.
 
 For images in the notebook the decoder outputs Bernoulli logits, one per pixel. The reconstruction term is a binary cross-entropy with logits, summed over pixels and averaged over the batch. Do not apply a sigmoid before that loss. The sigmoid sits inside the stable implementation of the cross-entropy. With $\beta=1$ the training objective per image is that cross-entropy plus the KL in~\eqref{eq:stdkl}.
 
@@ -151,6 +233,14 @@ p_\theta(z\given u)=\N(\mu_p,\diag(\sigma_p^2)),
 the KL factors across coordinates. Chapter~\ref{ch:info} derived the one-dimensional identity by expanding $\E_q[\log q-\log p]$ and using
 $\E_q[(z-\mu_q)^2]=\sigma_q^2$ together with
 $\E_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$. Summing over dimensions recovers~\eqref{eq:diagkl}. Against the standard prior $p_\theta(z\given u)=\N(0,I)$ the same algebra collapses to~\eqref{eq:stdkl}. Those two closed forms are what problem~1.3 asks for; the reconstruction gradient still needs the reparameterization above.
+
+\begin{intbox}[Checklist before the homework boxes]
+\begin{enumerate}[label=\arabic*.]
+\item Can you derive the ELBO two ways (Jensen; KL identity) with a condition $u$ inserted?
+\item Can you name the two terms in reconstruction$-$KL and what fails under collapse?
+\item Can you write $z=\mu+\sigma\odot\varepsilon$ and backprop through it?
+\end{enumerate}
+\end{intbox}
 
 \section{Homework 2 problems}
 
@@ -179,21 +269,27 @@ Conclude that $\mathcal L\le\log p_\theta(x\given u)$, with equality if and only
 $q_\phi(z\given x,u)=p_\theta(z\given x,u)$ almost everywhere.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 1.1]
-Write the marginal as an expectation under $q_\phi$:
+\begin{solsteps}
+\step Write the conditional marginal as an importance identity under $q_\phi$:
 \[
 p_\theta(x\given u)
 =\E_{q_\phi(z\given x,u)}\Bigl[\frac{p_\theta(x,z\given u)}{q_\phi(z\given x,u)}\Bigr].
 \]
-Apply $\log$ and Jensen (concave logarithm), exactly as in~\eqref{eq:elboj} with $u$ carried through:
+\why{ch:prob}{joint / conditional / marginal}
+
+\step Apply $\log$ and Jensen's inequality for the concave logarithm (Lecture~4, slide~34; same move as~\eqref{eq:elboj} with $u$ inserted everywhere):
 \[
 \log p_\theta(x\given u)
 \ge
 \E_{q_\phi}\Bigl[\log\frac{p_\theta(x,z\given u)}{q_\phi(z\given x,u)}\Bigr]
 =\mathcal L(\theta,\phi;x,u).
 \]
+\why{sec:jensen}{Jensen for log}
+\why{sec:elbo}{ELBO via Jensen}
 
-For the second proof expand the KL against the true posterior
-$p_\theta(z\given x,u)=p_\theta(x,z\given u)/p_\theta(x\given u)$:
+\step For an independent proof, expand
+$\KL\bigl(q_\phi(z\given x,u)\Vert p_\theta(z\given x,u)\bigr)$
+with Bayes $p_\theta(z\given x,u)=p_\theta(x,z\given u)/p_\theta(x\given u)$:
 \begin{align*}
 \KL\bigl(q_\phi\Vert p_\theta(z\given x,u)\bigr)
 &=\E_{q_\phi}\bigl[
@@ -203,8 +299,17 @@ $p_\theta(z\given x,u)=p_\theta(x,z\given u)/p_\theta(x\given u)$:
 \bigr]\\
 &=\log p_\theta(x\given u)-\mathcal L(\theta,\phi;x,u).
 \end{align*}
-Rearrangement is the conditional form of~\eqref{eq:elbokl}. Nonnegativity of KL yields
-$\mathcal L\le\log p_\theta(x\given u)$. Equality holds if and only if the two densities agree almost everywhere, which is the second property of KL in Chapter~\ref{ch:info}.
+\why{sec:bayes}{Bayes rule}
+\why{sec:elbokl}{ELBO--KL identity}
+
+\step Rearrange to
+$\log p_\theta(x\given u)=\mathcal L+\KL(q_\phi\Vert p_\theta(z\given x,u))$.
+Nonnegativity of KL gives $\mathcal L\le\log p_\theta(x\given u)$.
+\why{sec:kl-props}{KL non-negative}
+
+\step Equality holds if and only if $\KL=0$, i.e.\ $q_\phi(z\given x,u)=p_\theta(z\given x,u)$ almost everywhere (L2, slide~37).
+\why{sec:kl-props}{KL zero iff densities agree}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 1.2]
@@ -228,30 +333,38 @@ Now suppose the decoder ignores the latent, $p_\theta(x\given z,u)=p_\theta(x\gi
 $p_\theta(z\given x,u)=p_\theta(z\given u)$. Show that if the variational posterior also matches the conditional prior, both the regularization term and the ELBO gap vanish, and explain posterior collapse.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 1.2]
-Expand $p_\theta(x,z\given u)=p_\theta(x\given z,u)\,p_\theta(z\given u)$ inside the ELBO:
+\begin{solsteps}
+\step Factor the joint $p_\theta(x,z\given u)=p_\theta(x\given z,u)\,p_\theta(z\given u)$ inside the ELBO expectation:
 \begin{align*}
 \mathcal L
 &=\E_{q_\phi}[\log p_\theta(x\given z,u)+\log p_\theta(z\given u)-\log q_\phi(z\given x,u)]\\
 &=\E_{q_\phi}[\log p_\theta(x\given z,u)]
--\KL\bigl(q_\phi(z\given x,u)\Vert p_\theta(z\given u)\bigr),
+-\KL\bigl(q_\phi(z\given x,u)\Vert p_\theta(z\given u)\bigr).
 \end{align*}
-which is~\eqref{eq:rec}. The first term is a reconstruction score: it rewards a decoder that regenerates $x$ from the encoder's $z$ (and from $u$). The second term is a regularizer: it keeps $q_\phi(\,\cdot\given x,u)$ near the conditional prior.
+\why{sec:rec-kl}{reconstruction minus KL}
+\why{ch:prob}{chain rule for joints}
 
-If $q_\phi=p_\theta(z\given u)$, the KL is zero. The gap identity~\eqref{eq:elbokl} then reads
-\begin{align*}
-\log p_\theta(x\given u)-\mathcal L
-&=\log\E_{p(z\given u)}[p(x\given z,u)]
--\E_{p(z\given u)}[\log p(x\given z,u)],
-\end{align*}
-dropping $\theta$ for brevity. The right-hand side is Jensen's gap for the random variable $p(x\given z,u)$ as $z\sim p(z\given u)$. Strict concavity of $\log$ makes the gap strictly positive unless $p(x\given z,u)$ is almost surely constant in $z$.
+\step Role of each term: the reconstruction $\E[\log p_\theta(x\given z,u)]$ rewards regenerating $x$ from $(z,u)$; the KL regularizer keeps the encoder near the conditional prior $p_\theta(z\given u)$ (Lecture~4, slides~77--84).
+\why{sec:rec-kl}{what each ELBO term does}
 
-If $p(x\given z,u)=p(x\given u)$, Bayes' rule gives
+\step If $q_\phi(z\given x,u)=p_\theta(z\given u)$, the regularization KL vanishes. The gap identity then becomes Jensen's gap
 \[
-p(z\given x,u)
-=\frac{p(x\given z,u)\,p(z\given u)}{p(x\given u)}
-=p(z\given u).
+\log p_\theta(x\given u)-\mathcal L
+=\log\E_{p(z\given u)}[p(x\given z,u)]
+-\E_{p(z\given u)}[\log p(x\given z,u)].
 \]
-Matching $q_\phi$ to that prior zeros the regularization KL. The true posterior equals the prior, so the gap KL in~\eqref{eq:elbokl} is also zero. The bound is tight, yet $z$ carries no information about $x$: that is posterior collapse.
+\why{sec:elbokl}{gap equals a KL}
+\why{sec:jensen}{Jensen gap}
+
+\step Strict concavity of $\log$ makes that gap strictly positive unless $p_\theta(x\given z,u)$ is a.s.\ constant in $z$.
+\why{sec:jensen}{equality in Jensen}
+
+\step If the decoder ignores $z$, so $p_\theta(x\given z,u)=p_\theta(x\given u)$, Bayes gives $p_\theta(z\given x,u)=p_\theta(z\given u)$.
+\why{sec:bayes}{Bayes with z-independent likelihood}
+
+\step Matching $q_\phi$ to that prior zeros both the regularization KL and the ELBO--posterior KL. The bound is tight while $z$ carries no information about $x$: posterior collapse (Murphy ch.~21; Tomczak §5.3.6).
+\why{sec:collapse}{posterior collapse}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 1.3]
@@ -266,41 +379,62 @@ for a general diagonal Gaussian prior, and specialize to
 $p_\theta(z\given u)=\N(0,I)$.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 1.3]
-Independence across coordinates splits the KL into a sum of scalar KLs. The diagonal-Gaussian identity of Chapter~\ref{ch:info} is
-\begin{equation*}
+\begin{solsteps}
+\step Diagonal covariances make coordinates independent under both Gaussians, so
+$\KL(q\Vert p)=\sum_{j=1}^{d}\KL(q_j\Vert p_j)$.
+\why{ch:info}{KL additivity for product measures}
+
+\step In one dimension expand $\E_q[\log q-\log p]$ using
+$\E_q[(z-\mu_q)^2]=\sigma_q^2$ and
+$\E_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$ (Homework~1 Gaussian KL template).
+\why{sec:diagkl}{1-D Gaussian KL algebra}
+\why{ch:gauss}{Gaussian moments}
+
+\step Summing over $j=1,\ldots,d$ yields the closed form
+\[
 \KL(q\Vert p)
 =\frac12\sum_{j=1}^{d}
 \Biggl(
 \log\frac{\sigma_{p,j}^2}{\sigma_{q,j}^2}
 -1
 +\frac{\sigma_{q,j}^2+(\mu_{q,j}-\mu_{p,j})^2}{\sigma_{p,j}^2}
-\Biggr),
-\end{equation*}
-which is~\eqref{eq:diagkl}. Setting $\mu_p=0$ and $\sigma_{p,j}^2=1$ for every $j$ collapses the formula to
+\Biggr).
+\]
+\why{sec:diagkl}{diagonal Gaussian KL}
+
+\step Specialize to $p=\N(0,I)$ by $\mu_{p,j}=0$, $\sigma_{p,j}^2=1$:
 \[
 \KL\bigl(q\Vert\N(0,I)\bigr)
 =\frac12\sum_{j=1}^{d}\bigl(\mu_{q,j}^2+\sigma_{q,j}^2-1-\log\sigma_{q,j}^2\bigr),
 \]
-which is~\eqref{eq:stdkl}.
+which is the formula coded in VAE notebook I.2b.
+\why{sec:diagkl}{standard-normal specialization}
+\end{solsteps}
 \end{hwsolbox}
 
 \begin{hwqbox}[Homework 2, problem 1.4]
 The KL in problem~1.3 has a closed form, but the reconstruction term generally does not. Construct a Monte Carlo estimator of the reconstruction gradient with respect to $\phi$ using the reparameterization trick. Give the deterministic map of $\varepsilon\sim\N(0,I)$, justify that it produces the desired Gaussian, and state the noise-based reconstruction objective together with its chain-rule gradient.
 \end{hwqbox}
 \begin{hwsolbox}[Homework 2, problem 1.4]
-Draw $\varepsilon\sim\N(0,I)$ independent of $\phi$, and set
+\begin{solsteps}
+\step Draw noise $\varepsilon\sim\N(0,I)$ independent of $\phi$, and define the deterministic map
 \[
 z=g_\phi(\varepsilon;x,u)=\mu_q(x,u)+\sigma_q(x,u)\odot\varepsilon,
 \]
-where $\sigma_q=\exp(\tfrac12\log\sigma_q^2)$ if the encoder emits a log-variance. Affine transformation of a standard normal yields
-$z\sim\N(\mu_q,\diag(\sigma_q^2))=q_\phi(z\given x,u)$.
+with $\sigma_q=\exp(\tfrac12\log\sigma_q^2)$ if the encoder emits a log-variance (Lecture~4, slides~61--63).
+\why{sec:reparam}{reparameterization map}
 
-A single-sample reconstruction objective (conditioning on $u$ as in the CVAE) is
+\step Affine images of Gaussians are Gaussian: $\E[z]=\mu_q$ and $\mathrm{Cov}(z)=\diag(\sigma_q^2)$, so $z\sim q_\phi(z\given x,u)$.
+\why{ch:gauss}{affine image of a Gaussian}
+
+\step Single-sample reconstruction objective:
 \[
 \widehat{\mathcal L}_{\mathrm{rec}}(\phi)
 =\log p_\theta\bigl(x\given g_\phi(\varepsilon;x,u),\,u\bigr).
 \]
-The chain rule differentiates through the sample,
+\why{ch:mc}{Monte Carlo for an expectation}
+
+\step Chain rule through the sample (not through a score $\nabla_\phi\log q$):
 \[
 \nabla_\phi\widehat{\mathcal L}_{\mathrm{rec}}
 =\frac{\partial\log p_\theta}{\partial z}
@@ -309,5 +443,11 @@ The chain rule differentiates through the sample,
 +\varepsilon\odot\frac{\partial\sigma_q}{\partial\phi}
 \Bigr).
 \]
-The estimator is unbiased for $\nabla_\phi\E_{q_\phi}[\log p_\theta(x\given z,u)]$ because $\varepsilon$ does not depend on $\phi$; the gradient never passes through a score $\nabla_\phi\log q_\phi$.
+\why{sec:reparam}{reparameterized gradient}
+\why{ch:calc}{chain rule / Jacobians}
+
+\step Because $\varepsilon$ does not depend on $\phi$, the estimator is unbiased for
+$\nabla_\phi\E_{q_\phi}[\log p_\theta(x\given z,u)]$. Keep the KL of problem~1.3 in closed form; do not Monte Carlo it.
+\why{sec:diagkl}{closed-form KL companion}
+\end{solsteps}
 \end{hwsolbox}

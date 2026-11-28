@@ -1,0 +1,45 @@
+{
+  "id": "00-session",
+  "title": "How this session works",
+  "slides": [
+    {
+      "title": "Interactive theory session",
+      "html": "<p class=\"lede\">A bottom-up path from calculus and linear algebra to the mathematics of Homework 1 and Homework 2.</p><aside class=\"box prereq\"><p class=\"box-title\">How to navigate</p><ul><li>Use <strong>Next / Prev</strong>, arrow keys, or Space.</li><li><strong>T</strong> opens the table of contents; <strong>S</strong> opens sources; <strong>F</strong> fullscreen.</li><li>Teal / navy / plum chips under a slide open papers, local PDFs, and videos.</li><li>Modules are ordered bottom-up: finish prerequisites before VAE and flow modules.</li></ul></aside><aside class=\"box intuition\"><p class=\"box-title\">Design of the curriculum</p><p>Each module starts with prerequisites, builds intuition with a picture or tiny example, then states the formal result. Homework proofs are rearrangements of these blocks\u2014not new inventions.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Map of modules",
+      "html": "<ol><li><strong>Foundations:</strong> calculus, linear algebra, convexity</li><li><strong>Probability & information:</strong> densities, Bayes, Jensen, KL, Gaussians, Monte Carlo</li><li><strong>Generative models:</strong> latent variables, ELBO, reparameterization, CVAE, hierarchical VAEs</li><li><strong>Flows:</strong> change of variables, coupling, dequantization, Glow</li><li><strong>Homework bridge:</strong> how each HW2 problem uses the blocks above</li></ol><aside class=\"box sources\"><p class=\"box-title\">Where heavier reading lives</p><p>Open papers are mirrored under <code>study/slides/sources/papers/</code>. Books (Tomczak, Murphy, Bishop) are linked externally\u2014buy or use library access; this platform does not redistribute copyrighted books.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/"
+        }
+      ]
+    }
+  ]
+}

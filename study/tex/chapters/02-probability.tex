@@ -1,34 +1,123 @@
 \chapter{Probability}
 \label{ch:prob}
 
-\section{Events, variables, and densities}
+This chapter is not a list of formulas. It builds the three moves that every later proof reuses: how a joint splits into conditionals, how Bayes turns a generative story into an inference story, and why moving a logarithm inside an expectation creates a gap. Read it before the VAE chapter even if the symbols look familiar.
 
-\begin{defbox}[Density and mass]
-A discrete random variable $X$ has a probability mass function $p(x)\ge 0$ with $\sum_x p(x)=1$. A continuous random variable on $\R^d$ has a density $p(x)\ge 0$ with $\int p(x)\,dx=1$. The density is not a probability. $p(x)$ can exceed $1$. The probability of a set $A$ is $\int_A p(x)\,dx$.
+\section{What you need before this chapter}
+
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item High-school calculus: integrals of nonnegative functions, and the idea that $\int_A f$ is an area when $f\ge 0$.
+\item Sums over a finite set, and the rule $\sum_x p(x)=1$ for a list of nonnegative numbers.
+\item Functions of one variable: $\log$ is defined on $(0,\infty)$, is increasing, and is \emph{concave} (its graph bends down; the chord lies below the curve).
+\item Optional but useful: Lecture~2, slides~12--35, and the MIT RES.6-012 probability playlist linked on the course site.
+\end{enumerate}
+You do \emph{not} need measure theory. Densities here are ordinary functions on $\R^d$.
 \end{defbox}
 
-\begin{intbox}
-Think of a density as height and a probability as area. A very narrow bump can be very tall and still have area one. This is why, later, the flow density $p_\theta(x)$ at an integer pixel is not the probability of that pixel.
+\section{Density versus probability: the first picture}
+
+Imagine a continuous height on the real line. The curve $p(x)$ can be taller than $1$. That is allowed, because $p(x)$ is not a probability of the point $x$. The probability of an interval $[a,b]$ is the \emph{area}
+\[
+\mathbb P(X\in[a,b])=\int_a^b p(x)\,dx.
+\]
+A very thin spike can be extremely tall and still have total area one.
+
+\begin{defbox}[Density and mass]
+A discrete random variable $X$ has a probability mass function $p(x)\ge 0$ with $\sum_x p(x)=1$. A continuous random variable on $\R^d$ has a density $p(x)\ge 0$ with $\int p(x)\,dx=1$. The density is not a probability. The probability of a set $A$ is $\int_A p(x)\,dx$.
+\end{defbox}
+
+\begin{intbox}[Why this matters for flows]
+When a normalizing flow reports $p_\theta(x)$ at an integer pixel, that number is a density height at a corner of a unit cube. The probability of that pixel is the \emph{integral} of the density over the cube $x+[0,1)^D$. Confusing the two is the whole point of dequantization in Homework~2, problem~4.2.
 \end{intbox}
 
-The joint density $p(x,z)$ describes the pair. The marginal of $x$ sums or integrates the other variable out,
+\begin{practbox}[A tall density that is still valid]
+Let $p(x)=10$ on $[0,0.1]$ and $0$ elsewhere. Is this a density? What is $\mathbb P(X\in[0,0.05])$?
+\end{practbox}
+\begin{solbox}
+Yes: $\int p=10\cdot 0.1=1$. The probability of $[0,0.05]$ is $10\cdot 0.05=0.5$, not $10$.
+\end{solbox}
+
+\section{Joints, marginals, and the chain rule}
+
+\subsection{Prerequisites for this section}
+You need the density-versus-mass distinction above. You also need the idea of a pair $(x,z)$: two numbers (or vectors) drawn together.
+
+\subsection{The story}
+A generative model never starts from ``the posterior of $z$ given $x$.'' It starts from a \emph{story}: first draw a latent, then draw an observation. That story is a factorization of a joint.
+
+\begin{intbox}[Building block]
+The joint $p(x,z)$ is the full description of the pair. Everything else---marginals, conditionals, Bayes---is a derived view of the same joint.
+\end{intbox}
+
+The marginal of $x$ erases $z$ by integrating it out:
 \[
 p(x)=\int p(x,z)\,dz.
 \]
-The conditional is the joint divided by the marginal, when the marginal is positive:
+Think of stacking every horizontal slice of the joint and looking at the total mass above each $x$.
+
+The conditional answers a different question: given that we already saw $x$, how is $z$ distributed?
 \[
-p(z\given x)=\frac{p(x,z)}{p(x)},\qquad p(x,z)=p(x\given z)\,p(z).
+p(z\given x)=\frac{p(x,z)}{p(x)}\qquad\text{when }p(x)>0.
 \]
-The second display is the chain rule. It is the only legal way to build a joint from conditionals on a directed graph: each node is conditioned on its parents, and the graph is acyclic.
+Rearrangement is the \emph{chain rule}:
+\[
+p(x,z)=p(x\given z)\,p(z)=p(z\given x)\,p(x).
+\]
+Both factorizations describe the same joint. The first is the generative direction (prior, then decoder). The second is the inferential direction (data, then posterior).
+
+\begin{center}
+\begin{tikzpicture}[
+  lat/.style={circle, draw=burgundy, thick, minimum size=9mm, fill=burgundysoft},
+  obs/.style={circle, draw=navy, thick, minimum size=9mm, fill=navysoft},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=slate}
+]
+\node[lat] (z) {$z$};
+\node[obs, below=12mm of z] (x) {$x$};
+\draw[arr] (z) -- node[right, font=\small, text=muted] {$p(x\given z)$} (x);
+\node[right=10mm of z, text=muted, font=\small] {draw prior $p(z)$ first};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Worked example: two coins in a bag}
+A bag has two coins. Coin $A$ is fair: $p(H\given A)=1/2$. Coin $B$ is biased: $p(H\given B)=3/4$. You pick a coin uniformly, $p(A)=p(B)=1/2$, then flip once.
+
+The joint of $(\text{coin},\text{flip})$ is
+\begin{align*}
+p(A,H)&=\tfrac12\cdot\tfrac12=\tfrac14,&
+p(B,H)&=\tfrac12\cdot\tfrac34=\tfrac38,\\
+p(A,T)&=\tfrac12\cdot\tfrac12=\tfrac14,&
+p(B,T)&=\tfrac12\cdot\tfrac14=\tfrac18.
+\end{align*}
+The marginal of heads is $p(H)=1/4+3/8=5/8$. The posterior that you held coin $B$ given heads is
+\[
+p(B\given H)=\frac{p(B,H)}{p(H)}=\frac{3/8}{5/8}=\frac35.
+\]
+That is Bayes on a four-cell table. Latent-variable models do the same thing with integrals instead of four cells.
 
 \begin{resultbox}[Bayes]
+\label{sec:bayes}
 \[
 p(z\given x)=\frac{p(x\given z)\,p(z)}{p(x)}.
 \]
-The denominator is the marginal likelihood. In a latent-variable model it is the integral that the ELBO avoids computing.
+The denominator $p(x)=\int p(x\given z)p(z)\,dz$ is the marginal likelihood. In a deep latent-variable model that integral has no closed form. The ELBO exists to avoid computing it while still optimizing something related to $\log p(x)$.
 \end{resultbox}
 
-\section{Expectation, variance, and Jensen}
+\begin{intbox}[How Homework~2 uses this]
+Problem~1.1 writes every density with a condition $u$ (a label). The algebra is identical: replace $p(x,z)$ by $p(x,z\given u)$. Problem~1.2 uses Bayes once more: if the decoder ignores $z$, the posterior collapses back to the prior.
+\end{intbox}
+
+\section{Expectation as a weighted average}
+
+\subsection{Prerequisites}
+Integrals (or finite sums) and the chain rule above.
+
+\subsection{The idea}
+An expectation is a weighted average of a function, with weights given by the density:
+\[
+\E_{x\sim p}[f(x)]=\int f(x)\,p(x)\,dx.
+\]
+If $x$ is discrete, replace the integral by a sum. Linearity always holds: $\E[af+bg]=a\E[f]+b\E[g]$, even when the coordinates of $x$ are dependent.
 
 \begin{defbox}[Expectation]
 For a function $f$ and a density $p$,
@@ -38,19 +127,44 @@ For a function $f$ and a density $p$,
 when the integral exists. Linearity holds even if the coordinates of $x$ are dependent: $\E[a^\top x]=a^\top\E[x]$.
 \end{defbox}
 
-Variance is $\mathrm{Var}(f)=\E[f^2]-(\E f)^2$. For a sum of independent random variables the variances add. They do not add when the variables share randomness. That fact is the whole of the importance-sampling variance story: a bad proposal makes $f\,p/q$ wildly dependent on the draw.
+Variance is $\mathrm{Var}(f)=\E[f^2]-(\E f)^2$. Independent summands have additive variances. Dependent summands do not. That single sentence is why a bad importance-sampling proposal can have huge variance: the weight $p/q$ is strongly tied to the same draw that evaluates $f$.
+
+\section{Jensen's inequality: why a gap appears}
+
+\subsection{Prerequisites}
+\begin{enumerate}[label=\arabic*.]
+\item Expectation as a weighted average.
+\item Concavity of $\log$: for any $a,b>0$ and $t\in[0,1]$,
+\[
+\log\bigl(ta+(1-t)b\bigr)\ge t\log a+(1-t)\log b.
+\]
+Geometrically, the graph of $\log$ lies above its chords. (Convex functions do the opposite; $-\log$ is convex.)
+\end{enumerate}
+
+\subsection{Intuition before the theorem}
+Take two positive numbers, $1$ and $e$. Their arithmetic mean is $(1+e)/2\approx 1.859$. The log of that mean is about $0.62$. The mean of the logs is $(\log 1+\log e)/2=0.5$. Logging after averaging gives a larger number than averaging after logging. The difference is the \emph{Jensen gap}. It is zero only when the two numbers agree.
 
 \begin{resultbox}[Jensen]
+\label{sec:jensen}
 If $\psi$ is concave and the expectations exist, then $\psi(\E[X])\ge \E[\psi(X)]$. The logarithm is concave, so
 \[
-\log \E[X]\ge \E[\log X].
+\log \E[X]\ge \E[\log X]
 \]
-Equality holds when $X$ is almost surely constant, or more generally when $\psi$ is affine on the range of $X$.
+for positive $X$. Equality holds when $X$ is almost surely constant (or, more generally, when $\psi$ is affine on the range of $X$).
 \end{resultbox}
 
-\begin{intbox}
-Jensen is the reason a lower bound appears every time a logarithm moves inside an expectation. Lecture~4, slide~34, writes exactly this for $\psi=\log$. Homework~2 uses it twice: once for the ELBO, and once for variational dequantization.
-\end{intbox}
+\subsection{Building the ELBO move from Jensen alone}
+Suppose you can write a positive quantity as an expectation,
+\[
+p(x)=\E_{z\sim q}\Bigl[\frac{p(x,z)}{q(z)}\Bigr].
+\]
+Apply $\log$, then Jensen:
+\[
+\log p(x)=\log\E_{q}\Bigl[\frac{p(x,z)}{q(z)}\Bigr]
+\ge
+\E_{q}\Bigl[\log\frac{p(x,z)}{q(z)}\Bigr].
+\]
+The right-hand side is the ELBO. You did not need variational calculus---only ``write as expectation, then Jensen.'' Lecture~4, slide~34, is exactly this for $\psi=\log$. Homework~2 uses the same move again for variational dequantization in problem~4.3.
 
 \begin{practbox}[A one-line Jensen gap]
 Let $Z\in\{0,1\}$ with equal probability, and let $f(0)=1$, $f(1)=e$. Compare $\log\E[f(Z)]$ with $\E[\log f(Z)]$.
@@ -58,3 +172,12 @@ Let $Z\in\{0,1\}$ with equal probability, and let $f(0)=1$, $f(1)=e$. Compare $\
 \begin{solbox}
 $\E[f]=(1+e)/2$, so $\log\E[f]=\log(1+e)-\log 2$. And $\E[\log f]=\tfrac12\log 1+\tfrac12\log e=\tfrac12$. The gap is $\log(1+e)-\log 2-\tfrac12>0$ because $f$ is not constant.
 \end{solbox}
+
+\begin{intbox}[Checklist before you leave this chapter]
+\begin{enumerate}[label=\arabic*.]
+\item Can you explain, in one sentence, why a density can exceed $1$?
+\item Can you turn a generative factorization $p(z)p(x\given z)$ into a posterior via Bayes?
+\item Can you state Jensen for $\log$ and give a two-point numerical example of the gap?
+\end{enumerate}
+If yes, the ELBO proofs in Chapter~\ref{ch:vae} are rearrangements of these three moves, not new mathematics.
+\end{intbox}

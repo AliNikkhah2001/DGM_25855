@@ -1,0 +1,75 @@
+{
+  "id": "10-hw-bridge",
+  "title": "Homework bridge",
+  "slides": [
+    {
+      "title": "Homework 2 theory \u2192 modules",
+      "html": "<ol><li><strong>1.1\u20131.2</strong> CVAE ELBO, collapse \u2192 modules Probability, KL, VAE</li><li><strong>1.3\u20131.4</strong> Gaussian KL, reparameterization \u2192 Gaussians & Monte Carlo, VAE</li><li><strong>2.x</strong> Hierarchical ELBO \u2192 Hierarchical VAEs</li><li><strong>3.x</strong> Flow prior \u2192 Flows + VAE</li><li><strong>4.x</strong> Coupling & dequantization \u2192 Flows</li><li><strong>5.x</strong> Glow \u2192 Linear algebra + Flows</li></ol><aside class=\"box sources\"><p class=\"box-title\">Worked proofs</p><p>Open the theory guide for boxed questions with numbered solutions and why-chips that jump to tutorials.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 PDF",
+          "href": "../../hw2/theory/DGM-HW2.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Homework 1 reminders still in play",
+      "html": "<ul><li>Gaussian KL algebra (problem 1) \u2192 reused in VAE regularization</li><li>Monte Carlo / importance sampling (problem 2) \u2192 reconstruction estimates, dequantization</li><li>MADE masks / autoregression (problems 3\u20134) \u2192 MAF in the flow notebook</li></ul>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Suggested study loop",
+      "html": "<ol><li>Watch the linked intuition video for a module (optional but high leverage)</li><li>Work the slides until you can explain each box aloud without looking</li><li>Skim the linked paper section (ELBO / RealNVP / Flow++ / Glow)</li><li>Attempt the matching HW proof; use why-chips in the theory guide when stuck</li><li>Only then open the coding notebooks</li></ol>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/"
+        },
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        },
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 <section class="chapter" id="the-gaussian-family">
 <h2>The Gaussian family</h2>
+<p><span class="tex-target" id="the-gaussian-family"></span></p>
 <h3>Affine images</h3>
 <aside class="box result"><p class="box-title">Result: Homework 1, the basic transform</p><p>If \(x\sim\mathcal{N}(\mu,\Sigma)\) and \(y=Ax+b\), then
 \[y\sim\mathcal{N}(A\mu+b,  A\Sigma A^\top),\]
@@ -16,21 +17,21 @@ Jointly Gaussian random vectors are independent if and only if they are uncorrel
 <h3>Product of Gaussian densities</h3>
 <p>For \(\Sigma\succ 0\),
 \[\mathcal{N}(x\mid\mu,\Sigma)=(2\pi)^{-d/2}(\det\Sigma)^{-1/2}\exp\left(-\frac12(x-\mu)^\top\Sigma^{-1}(x-\mu)\right).\]
-The product of two such densities, as a function of \(x\), has precision equal to the sum of the precisions.
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Gaussian product identity&lt;/p&gt;&lt;p&gt;\[\mathcal{N}(x\mid a,A) \mathcal{N}(x\mid b,B)=\mathcal{N}(a\mid b,A+B) \mathcal{N}(x\mid c,C),\]
+The product of two such densities, as a function of \(x\), has precision equal to the sum of the precisions.</p>
+<aside class="box result"><p class="box-title">Result: Gaussian product identity</p><p>\[\mathcal{N}(x\mid a,A) \mathcal{N}(x\mid b,B)=\mathcal{N}(a\mid b,A+B) \mathcal{N}(x\mid c,C),\]
 where
 \[C=(A^{-1}+B^{-1})^{-1},\qquad
 c=C(A^{-1}a+B^{-1}b),\]
 or, equivalently, the parallel-sum forms
 \[C=A(A+B)^{-1}B,\qquad
-c=B(A+B)^{-1}a+A(A+B)^{-1}b.\]&lt;/p&gt;&lt;/aside&gt;
-Integrating the product in \(x\) produces the constant \(Z=\mathcal{N}(a\mid b,A+B)\), because the remaining Gaussian integrates to one. If \(U\sim\mathcal{N}(a,A)\) and \(V\sim\mathcal{N}(b,B)\) are independent, that constant is the density of \(U-V\) at \(0\).</p>
+c=B(A+B)^{-1}a+A(A+B)^{-1}b.\]</p></aside>
+<p>Integrating the product in \(x\) produces the constant \(Z=\mathcal{N}(a\mid b,A+B)\), because the remaining Gaussian integrates to one. If \(U\sim\mathcal{N}(a,A)\) and \(V\sim\mathcal{N}(b,B)\) are independent, that constant is the density of \(U-V\) at \(0\).</p>
 <p>Homework 1 asks this identity because it is Bayes' rule for a Gaussian likelihood and a Gaussian prior: posterior precision equals prior precision plus likelihood precision.</p>
 <h3>Conditionals without block inversion</h3>
 <p>For a joint Gaussian, the conditional of one block given another is Gaussian. Its mean is linear in the observation, and its covariance does not depend on the observation. That is why a linear-Gaussian encoder can be written in closed form, and why a neural encoder is the nonlinear replacement of that conditional mean and variance.</p>
-<p>One can avoid inverting the full joint covariance. Set \(K=\Sigma_{yx}\Sigma_{xx}^{-1}\) (assuming \(\Sigma_{xx}\succ 0\)) and form the residual \(r=y-\mu_y-K(x-\mu_x)\). Then \(\mathrm{Cov}(r,x)=0\). Joint Gaussianity upgrades uncorrelated to independent, so
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Gaussian conditional&lt;/p&gt;&lt;p&gt;\[y\mid x=x_0\sim\mathcal{N}\left(\mu_y+K(x_0-\mu_x), \Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}\right).\]&lt;/p&gt;&lt;/aside&gt;
-The subtracted term is positive semidefinite, so \(\mathrm{Cov}(y\mid x)\preceq\Sigma_{yy}\), with equality if and only if \(\Sigma_{yx}=0\), which for jointly Gaussian vectors is independence.</p>
+<p>One can avoid inverting the full joint covariance. Set \(K=\Sigma_{yx}\Sigma_{xx}^{-1}\) (assuming \(\Sigma_{xx}\succ 0\)) and form the residual \(r=y-\mu_y-K(x-\mu_x)\). Then \(\mathrm{Cov}(r,x)=0\). Joint Gaussianity upgrades uncorrelated to independent, so</p>
+<aside class="box result"><p class="box-title">Result: Gaussian conditional</p><p>\[y\mid x=x_0\sim\mathcal{N}\left(\mu_y+K(x_0-\mu_x), \Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}\right).\]</p></aside>
+<p>The subtracted term is positive semidefinite, so \(\mathrm{Cov}(y\mid x)\preceq\Sigma_{yy}\), with equality if and only if \(\Sigma_{yx}=0\), which for jointly Gaussian vectors is independence.</p>
 <h3>Linear-Gaussian models and Woodbury</h3>
 <p>Write \(y=Ax+b+\varepsilon\) with \(\varepsilon\sim\mathcal{N}(0,S)\) independent of \(x\sim\mathcal{N}(\mu,\Sigma)\). The joint \((x,y)\) is Gaussian with
 \[\begin{pmatrix}x\\ y\end{pmatrix}
@@ -43,40 +44,40 @@ Conditioning \(x\) on \(y\) by the residual argument above inverts only \(R:=S+A
 \mathbb{E}[x\mid y]=\mu+\Sigma A^\top R^{-1}\left(y-(A\mu+b)\right).\]
 The information form adds prior and likelihood precisions:
 \[\Sigma_{x\mid y}=(\Sigma^{-1}+A^\top S^{-1}A)^{-1},\qquad
-\mathbb{E}[x\mid y]=\Sigma_{x\mid y}\left(\Sigma^{-1}\mu+A^\top S^{-1}(y-b)\right).\]
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Woodbury for the posterior covariance&lt;/p&gt;&lt;p&gt;\[(\Sigma^{-1}+A^\top S^{-1}A)^{-1}=\Sigma-\Sigma A^\top R^{-1}A\Sigma.\]&lt;/p&gt;&lt;/aside&gt;
-The matrix in front of the innovation \(y-(A\mu+b)\) is \(\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}\), the linear regression coefficient of \(x\) on \(y\).</p>
+\mathbb{E}[x\mid y]=\Sigma_{x\mid y}\left(\Sigma^{-1}\mu+A^\top S^{-1}(y-b)\right).\]</p>
+<aside class="box result"><p class="box-title">Result: Woodbury for the posterior covariance</p><p>\[(\Sigma^{-1}+A^\top S^{-1}A)^{-1}=\Sigma-\Sigma A^\top R^{-1}A\Sigma.\]</p></aside>
+<p>The matrix in front of the innovation \(y-(A\mu+b)\) is \(\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}\), the linear regression coefficient of \(x\) on \(y\).</p>
 <h3>Mixtures</h3>
 <p>A mixture \(p(x)=\sum_{k=1}^K \pi_k \mathcal{N}(x\mid\mu_k,\Sigma_k)\) with \(\pi_k&gt;0\) and \(\sum_k\pi_k=1\) is nonnegative and integrates to one. Its mean is \(\sum_k\pi_k\mu_k\). Its covariance is not the mixture of the covariances alone. The law of total variance adds the covariance of the component means:
 \[\mathrm{Cov}(x)=\mathbb{E}[\mathrm{Cov}(x\mid k)]+\mathrm{Cov}(\mathbb{E}[x\mid k]).\]
-In symbols, with \(\mu=\sum_k\pi_k\mu_k\),
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Mixture moments&lt;/p&gt;&lt;p&gt;\[\mathrm{Cov}(x)
+In symbols, with \(\mu=\sum_k\pi_k\mu_k\),</p>
+<aside class="box result"><p class="box-title">Result: Mixture moments</p><p>\[\mathrm{Cov}(x)
 =\underbrace{\sum_k\pi_k\Sigma_k}_{\text{within}}
-+\underbrace{\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top}_{\text{between}}.\]&lt;/p&gt;&lt;/aside&gt;
-A single Gaussian cannot represent well-separated modes. A mixture can. Lecture 4, slides 3–11, uses the iris petals as the picture. The VAE notebook, part II, trains that comparison in two dimensions.</p>
++\underbrace{\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top}_{\text{between}}.\]</p></aside>
+<p>A single Gaussian cannot represent well-separated modes. A mixture can. Lecture 4, slides 3–11, uses the iris petals as the picture. The VAE notebook, part II, trains that comparison in two dimensions.</p>
 <p>On the line, the equal mixture of \(\mathcal{N}(-a,1)\) and \(\mathcal{N}(a,1)\) has mean \(0\), variance \(1+a^2\), and excess kurtosis \(-2a^4/(1+a^2)^2&lt;0\) for \(a&gt;0\). A nondegenerate Gaussian has excess kurtosis \(0\), so the mixture is not Gaussian. Its modes bifurcate at \(a=1\): one mode for \(a\le 1\), two modes for \(a&gt;1\).</p>
 <h3>Maximum entropy and the Pythagorean identity</h3>
 <p>Among densities on \(\mathbb{R}^d\) with a fixed mean and a fixed covariance, the Gaussian has the largest entropy
 \[h(p)=-\int p\log p.\]
 For \(\mathcal{N}(\mu,\Sigma)\) the entropy is \(\frac{d}{2}\log(2\pi e)+\frac12\log\det\Sigma\). Subtracting two such entropies, and accounting for the cross term that appears when the means differ, is one derivation of the multivariate KL  in Chapter Divergences.</p>
-<p>Let \(p\) be any density with mean \(\mu_p\) and covariance \(\Sigma_p\succ 0\), let \(g=\mathcal{N}(\mu_p,\Sigma_p)\), and let \(q\) be any Gaussian. The function \(\log(g/q)\) is a polynomial of degree at most \(2\). Any such polynomial has the same expectation under \(p\) and under \(g\), because \(p\) and \(g\) share moments of order \(0,1,2\). Therefore
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Pythagorean identity for Gaussian projection&lt;/p&gt;&lt;p&gt;\[\mathrm{KL}(p\| q)=\mathrm{KL}(p\| g)+\mathrm{KL}(g\| q).\]&lt;/p&gt;&lt;/aside&gt;
-Since \(\mathrm{KL}(g\| q)\ge 0\), with equality if and only if \(q=g\), the unique closest Gaussian to \(p\) in forward KL is the moment-matched Gaussian \(g\). The gap equals \(h(g)-h(p)\), so \(h(p)\le h(g)\) with equality if and only if \(p=g\).</p>
+<p>Let \(p\) be any density with mean \(\mu_p\) and covariance \(\Sigma_p\succ 0\), let \(g=\mathcal{N}(\mu_p,\Sigma_p)\), and let \(q\) be any Gaussian. The function \(\log(g/q)\) is a polynomial of degree at most \(2\). Any such polynomial has the same expectation under \(p\) and under \(g\), because \(p\) and \(g\) share moments of order \(0,1,2\). Therefore</p>
+<aside class="box result"><p class="box-title">Result: Pythagorean identity for Gaussian projection</p><p>\[\mathrm{KL}(p\| q)=\mathrm{KL}(p\| g)+\mathrm{KL}(g\| q).\]</p></aside>
+<p>Since \(\mathrm{KL}(g\| q)\ge 0\), with equality if and only if \(q=g\), the unique closest Gaussian to \(p\) in forward KL is the moment-matched Gaussian \(g\). The gap equals \(h(g)-h(p)\), so \(h(p)\le h(g)\) with equality if and only if \(p=g\).</p>
 <h3>Autoregressive factorization of a nondegenerate Gaussian</h3>
 <p>Partition \(\Sigma\succ 0\) so that the last coordinate is \(x_d\). The Gaussian conditional of Section 3 gives
 \[x_d\mid x_{&lt;d}\sim\mathcal{N}(w_d^\top x_{&lt;d},\sigma_d^2),\]
 with unique coefficients \((w_d,\sigma_d^2)\), and the \(d=1\) factor equal to \(\mathcal{N}(0,\Sigma_{11})\). Hence
 \[p(x)=\prod_{d=1}^D \mathcal{N}(x_d\mid w_d^\top x_{&lt;d},\sigma_d^2).\]
-The conditional variance is the Schur complement of the leading principal submatrix, so \(\sigma_d^2=\det\Sigma_{1:d}/\det\Sigma_{1:d-1}\) and
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Determinant factorization&lt;/p&gt;&lt;p&gt;\[\det\Sigma=\prod_{d=1}^D\sigma_d^2.\]&lt;/p&gt;&lt;/aside&gt;
-A strictly lower-triangular \(W\) has \(D(D-1)/2\) entries and there are \(D\) positive conditional variances, matching the \(D(D+1)/2\) free parameters of \(\Sigma\succ 0\). Conversely, \(x_d=w_d^\top x_{&lt;d}+\varepsilon_d\) with independent \(\varepsilon_d\sim\mathcal{N}(0,\sigma_d^2)\) yields
+The conditional variance is the Schur complement of the leading principal submatrix, so \(\sigma_d^2=\det\Sigma_{1:d}/\det\Sigma_{1:d-1}\) and</p>
+<aside class="box result"><p class="box-title">Result: Determinant factorization</p><p>\[\det\Sigma=\prod_{d=1}^D\sigma_d^2.\]</p></aside>
+<p>A strictly lower-triangular \(W\) has \(D(D-1)/2\) entries and there are \(D\) positive conditional variances, matching the \(D(D+1)/2\) free parameters of \(\Sigma\succ 0\). Conversely, \(x_d=w_d^\top x_{&lt;d}+\varepsilon_d\) with independent \(\varepsilon_d\sim\mathcal{N}(0,\sigma_d^2)\) yields
 \[x\sim\mathcal{N}\left(0, (I-W)^{-1}\Delta(I-W)^{-\top}\right),\qquad\Delta=\operatorname{diag}(\sigma_d^2)\succ 0.\]
 The sparsity pattern of \(W\) depends on the coordinate order: a hub-and-leaves covariance is sparse in the hub-first order and dense in the leaf-first order. Heteroscedastic conditionals such as \(\mathrm{Var}(x_2\mid x_1)=e^{ux_1}\) cannot arise from a jointly nondegenerate Gaussian, because the conditional covariance of a Gaussian never depends on the value of the conditioner.</p>
 <h3>Gaussian conditional negative log-likelihood</h3>
-<p>An autoregressive continuous model often emits, at each coordinate, a univariate Gaussian with mean \(\mu\) and log-variance \(s\), so the variance is \(e^s\). The negative log-density is
-&lt;aside class="box result"&gt;&lt;p class="box-title"&gt;Result: Univariate Gaussian NLL&lt;/p&gt;&lt;p&gt;\[
-\ell(x;\mu,s)=\frac12\log(2\pi)+\frac s2+\frac{(x-\mu)^2}{2e^s}.\]&lt;/p&gt;&lt;/aside&gt;
-The gradients are \(\partial\ell/\partial\mu=(\mu-x)e^{-s}\) and \(\partial\ell/\partial s=\frac12-(x-\mu)^2/(2e^s)\). The Hessian in \((\mu,s)\) has determinant \(-\frac12(x-\mu)^2 e^{-2s}\le 0\), so the loss is not jointly convex in \((\mu,s)\). In the natural parameters \(\eta_1=\mu e^{-s}\) and \(\eta_2=-\frac12 e^{-s}\) the same loss is strictly convex, because it is an exponential-family negative log-likelihood. Separate convexity in \(\mu\) (for fixed \(s\)) and in \(s\) (for fixed \(\mu\)) still holds.</p>
+<p>An autoregressive continuous model often emits, at each coordinate, a univariate Gaussian with mean \(\mu\) and log-variance \(s\), so the variance is \(e^s\). The negative log-density is</p>
+<aside class="box result"><p class="box-title">Result: Univariate Gaussian NLL</p><p>\[
+\ell(x;\mu,s)=\frac12\log(2\pi)+\frac s2+\frac{(x-\mu)^2}{2e^s}.\]</p></aside>
+<p>The gradients are \(\partial\ell/\partial\mu=(\mu-x)e^{-s}\) and \(\partial\ell/\partial s=\frac12-(x-\mu)^2/(2e^s)\). The Hessian in \((\mu,s)\) has determinant \(-\frac12(x-\mu)^2 e^{-2s}\le 0\), so the loss is not jointly convex in \((\mu,s)\). In the natural parameters \(\eta_1=\mu e^{-s}\) and \(\eta_2=-\frac12 e^{-s}\) the same loss is strictly convex, because it is an exponential-family negative log-likelihood. Separate convexity in \(\mu\) (for fixed \(s\)) and in \(s\) (for fixed \(\mu\)) still holds.</p>
 <p>A single constant Gaussian fit of \(N\) samples has critical point \(\hat\mu=\bar x\) and \(e^{\hat s}=N^{-1}\sum(x_n-\bar x)^2\) whenever the sample variance is positive. With one training point the NLL is unbounded below (\(s\to-\infty\) with \(\mu=x\)). With two or more distinct points it is bounded below by \(\frac N2\log(2\pi e S/N)\). A flexible conditional model that can interpolate \((\mu_d,s_d)\) at the training inputs can again send \(s\to-\infty\) and drive the training NLL to \(-\infty\); a hard floor \(s_d\ge s_{\min}\) restores a finite lower bound. Mixtures of Gaussians inherit the same escape: one component collapses onto a single observation while another keeps the remaining points at finite density.</p>
 <h3>Homework 1 problems</h3>
 <aside class="box hwq"><p class="box-title">Homework question: Homework 1, problem 1.1</p><p>Let \(x\sim\mathcal{N}(\mu,\Sigma)\) and \(y=Ax+b\). Using the moment generating function, derive the law of \(y\), allowing singular \(A\Sigma A^\top\).</p></aside>
@@ -91,9 +92,9 @@ The gradients are \(\partial\ell/\partial\mu=(\mu-x)e^{-s}\) and \(\partial\ell/
 Hence \(y\sim\mathcal{N}(A\mu+b, A\Sigma A^\top)\), possibly degenerate.</p></aside>
 <aside class="box hwq"><p class="box-title">Homework question: Homework 1, problem 1.1(a)</p><p>Let \(a,b\in\mathbb{R}\) and let \((x,y)\) be jointly Gaussian with cross-covariance \(C=\mathrm{Cov}(x,y)\). Derive the law of \(z=ax+by\). Discuss singularity when \(x\perp y\) or \(y=x\), and deduce \(|\rho|\le 1\) in dimension one.</p></aside>
 <aside class="box hwsol"><p class="box-title">Homework answer: Homework 1, problem 1.1(a)</p><p>\[z=ax+by\sim\mathcal{N}\left(a\mu_x+b\mu_y,  a^2\Sigma_x+b^2\Sigma_y+ab C+ab C^\top\right),\]
-because \(\mathrm{Cov}(ax,by)=ab C\).
-&lt;ul&gt;&lt;li&gt;&lt;p&gt;If \(x\perp y\), then \(C=0\). If \(\Sigma_x,\Sigma_y\succ 0\) and \((a,b)\ne(0,0)\), the covariance \(a^2\Sigma_x+b^2\Sigma_y\) is positive definite, so not singular.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;If \(y=x\), then \(z=(a+b)x\) and the covariance is \((a+b)^2\Sigma_x\). It is singular whenever \(a+b=0\) and also whenever \(\Sigma_x\) itself is singular.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;
-In dimension \(d=1\), with \(\sigma_x,\sigma_y&gt;0\) and correlation \(\rho=C/(\sigma_x\sigma_y)\),
+because \(\mathrm{Cov}(ax,by)=ab C\).</p>
+<ul><li><p>If \(x\perp y\), then \(C=0\). If \(\Sigma_x,\Sigma_y\succ 0\) and \((a,b)\ne(0,0)\), the covariance \(a^2\Sigma_x+b^2\Sigma_y\) is positive definite, so not singular.</p></li><li><p>If \(y=x\), then \(z=(a+b)x\) and the covariance is \((a+b)^2\Sigma_x\). It is singular whenever \(a+b=0\) and also whenever \(\Sigma_x\) itself is singular.</p></li></ul>
+<p>In dimension \(d=1\), with \(\sigma_x,\sigma_y&gt;0\) and correlation \(\rho=C/(\sigma_x\sigma_y)\),
 \[\mathrm{Var}(z)=a^2\sigma_x^2+b^2\sigma_y^2+2ab\rho \sigma_x\sigma_y.\]
 The right-hand side is a nonnegative quadratic form in \((a,b)\) for every \((a,b)\), so its matrix has determinant \(\sigma_x^2\sigma_y^2(1-\rho^2)\ge 0\). Thus \(|\rho|\le 1\). Equality \(|\rho|=1\) holds if and only if that matrix is singular, if and only if \(y-\mu_y\) is an affine function of \(x-\mu_x\) almost surely. This is Cauchy–Schwarz on the centered variables.</p></aside>
 <aside class="box hwq"><p class="box-title">Homework question: Homework 1, problem 1.1(b)</p><p>Let \(x\sim\mathcal{N}(0,I_d)\) and \(A\in\mathbb{R}^{m\times d}\) with \(m&gt;d\) and full column rank. Show that \(Ax\) has no density on \(\mathbb{R}^m\). Using a thin QR factorization \(A=QR\), relate the second moment \(\mathbb{E}[\lVert Ax\rVert^2]\) to \(\lVert A\rVert_F^2\).</p></aside>
@@ -174,9 +175,9 @@ A nondegenerate Gaussian has excess kurtosis \(0\), so \(p\) is not Gaussian. Eq
 \[h'(x)=0\iff \frac{a+x}{a-x}=e^{2ax}.\]
 The function \(k(x)=\log(a+x)-\log(a-x)-2ax\) satisfies \(k(0)=0\) and
 \[k'(x)=2a\frac{x^2-(a^2-1)}{a^2-x^2}.\]
-Also \(h''(0)=2(a^2-1)e^{-a^2/2}\).
-&lt;ul&gt;&lt;li&gt;&lt;p&gt;If \(a&lt;1\), then \(k'(x)&gt;0\) on \((0,a)\), so \(x=0\) is the only root and \(h''(0)&lt;0\): one mode.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;If \(a=1\), still only one root; near \(0\), \(h''(x)=-2x^2+O(x^4)\), so \(x=0\) is a strict local maximum: one mode.&lt;/p&gt;&lt;/li&gt;&lt;li&gt;&lt;p&gt;If \(a&gt;1\), then \(k'\) changes from negative to positive at \(\sqrt{a^2-1}\), and \(k(a^-)=+\infty\). So \(k\) has exactly one positive root. Together with \(x=0\) and the negative root there are three critical points, with \(h''(0)&gt;0\): two modes.&lt;/p&gt;&lt;/li&gt;&lt;/ul&gt;
-Thus \(p\) has two modes if and only if \(a&gt;1\).</p></aside>
+Also \(h''(0)=2(a^2-1)e^{-a^2/2}\).</p>
+<ul><li><p>If \(a&lt;1\), then \(k'(x)&gt;0\) on \((0,a)\), so \(x=0\) is the only root and \(h''(0)&lt;0\): one mode.</p></li><li><p>If \(a=1\), still only one root; near \(0\), \(h''(x)=-2x^2+O(x^4)\), so \(x=0\) is a strict local maximum: one mode.</p></li><li><p>If \(a&gt;1\), then \(k'\) changes from negative to positive at \(\sqrt{a^2-1}\), and \(k(a^-)=+\infty\). So \(k\) has exactly one positive root. Together with \(x=0\) and the negative root there are three critical points, with \(h''(0)&gt;0\): two modes.</p></li></ul>
+<p>Thus \(p\) has two modes if and only if \(a&gt;1\).</p></aside>
 <aside class="box hwq"><p class="box-title">Homework question: Homework 1, problem 1.4(b)</p><p>(i) Derive the multivariate Gaussian KL formula . (ii) Prove the Pythagorean identity \(\mathrm{KL}(p\| q)=\mathrm{KL}(p\| g)+\mathrm{KL}(g\| q)\) for \(g=\mathcal{N}(\mu_p,\Sigma_p)\) and any Gaussian \(q\), deduce the maximum-entropy property of Gaussians, and apply it to the mixture in (a).</p></aside>
 <aside class="box hwsol"><p class="box-title">Homework answer: Homework 1, problem 1.4(b)</p><p>(i) For \(p_i=\mathcal{N}(\mu_i,\Sigma_i)\), \(\Sigma_i\succ 0\), formula  holds. Proof: \(-\mathbb{E}_{p_0}\log p_1\) contributes \(\frac12\log\det\Sigma_1+\frac12\mathbb{E}[(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)]\), and
 \[\mathbb{E}_{p_0}[(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)]

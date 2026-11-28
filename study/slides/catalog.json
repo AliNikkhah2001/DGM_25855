@@ -1,0 +1,102 @@
+{
+  "title": "Interactive theory session",
+  "summary": "Bottom-up slides from calculus to VAEs and flows for Homeworks 1\u20132.",
+  "modules": [
+    {
+      "id": "intro",
+      "title": "0 \u00b7 Session",
+      "decks": [
+        {
+          "id": "00-session",
+          "title": "How this session works",
+          "file": "decks/00-session.json",
+          "slides": 2
+        }
+      ]
+    },
+    {
+      "id": "foundations",
+      "title": "1 \u00b7 Mathematical foundations",
+      "decks": [
+        {
+          "id": "01-calculus",
+          "title": "Calculus refresh",
+          "file": "decks/01-calculus.json",
+          "slides": 4
+        },
+        {
+          "id": "02-linear-algebra",
+          "title": "Linear algebra for flows",
+          "file": "decks/02-linear-algebra.json",
+          "slides": 3
+        },
+        {
+          "id": "03-convexity",
+          "title": "Convexity & optimization intuition",
+          "file": "decks/03-convexity.json",
+          "slides": 2
+        }
+      ]
+    },
+    {
+      "id": "prob-info",
+      "title": "2 \u00b7 Probability & information",
+      "decks": [
+        {
+          "id": "04-probability",
+          "title": "Probability foundations",
+          "file": "decks/04-probability.json",
+          "slides": 3
+        },
+        {
+          "id": "05-kl",
+          "title": "KL divergence",
+          "file": "decks/05-kl.json",
+          "slides": 3
+        },
+        {
+          "id": "06-gaussian-mc",
+          "title": "Gaussians & Monte Carlo",
+          "file": "decks/06-gaussian-mc.json",
+          "slides": 3
+        }
+      ]
+    },
+    {
+      "id": "generative",
+      "title": "3 \u00b7 Deep generative models",
+      "decks": [
+        {
+          "id": "07-vae",
+          "title": "VAEs, ELBO, reparameterization",
+          "file": "decks/07-vae.json",
+          "slides": 6
+        },
+        {
+          "id": "08-hierarchical",
+          "title": "Hierarchical VAEs",
+          "file": "decks/08-hierarchical.json",
+          "slides": 2
+        },
+        {
+          "id": "09-flows",
+          "title": "Normalizing flows",
+          "file": "decks/09-flows.json",
+          "slides": 5
+        }
+      ]
+    },
+    {
+      "id": "homework",
+      "title": "4 \u00b7 Homework bridge",
+      "decks": [
+        {
+          "id": "10-hw-bridge",
+          "title": "Homework bridge",
+          "file": "decks/10-hw-bridge.json",
+          "slides": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive theory session — Deep Generative Models</title>
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<link rel="stylesheet" href="slides.css">
+<script defer src="../../assets/katex/katex.min.js"></script>
+<script defer src="../../assets/katex/auto-render.min.js"></script>
+<script defer src="platform.js"></script>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to slide</a>
+<header class="top">
+  <nav class="crumb" aria-label="Site">
+    <a href="../../">Course</a>
+    <a href="../">Study map</a>
+    <a href="../guide/">Theory guide</a>
+    <a href="./" aria-current="page">Slides</a>
+  </nav>
+  <div class="top-tools">
+    <label class="deck-label">Module
+      <select id="deck-picker" aria-label="Choose module"></select>
+    </label>
+    <button type="button" id="btn-toc" class="ghost" title="Table of contents (T)">Contents</button>
+    <button type="button" id="btn-sources" class="ghost" title="Sources panel (S)">Sources</button>
+    <button type="button" id="btn-fs" class="ghost" title="Fullscreen (F)">Fullscreen</button>
+  </div>
+</header>
+
+<aside id="toc" class="toc" hidden>
+  <div class="toc-head">
+    <h2>Table of contents</h2>
+    <button type="button" id="toc-close" class="ghost" aria-label="Close contents">Close</button>
+  </div>
+  <ol id="toc-list"></ol>
+</aside>
+
+<aside id="sources-panel" class="sources-panel" hidden>
+  <div class="toc-head">
+    <h2>Further reading</h2>
+    <button type="button" id="sources-close" class="ghost" aria-label="Close sources">Close</button>
+  </div>
+  <div id="sources-body"></div>
+</aside>
+
+<main id="stage" class="stage" tabindex="0" aria-live="polite">
+  <p class="boot status" id="status">Loading session…</p>
+</main>
+
+<footer class="controls">
+  <button type="button" id="btn-prev" class="nav">← Prev</button>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="deck-title">—</span>
+      <span id="slide-pos">0 / 0</span>
+    </div>
+    <div class="progress-bar" aria-hidden="true"><i id="progress-fill"></i></div>
+  </div>
+  <button type="button" id="btn-next" class="nav primary">Next →</button>
+</footer>
+</body>
+</html>

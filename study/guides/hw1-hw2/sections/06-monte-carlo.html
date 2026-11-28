@@ -1,18 +1,34 @@
 <section class="chapter" id="monte-carlo">
 <h2>Monte Carlo</h2>
+<p><span class="tex-target" id="monte-carlo"></span></p>
+<p>Many quantities in generative modelling are expectations that have no closed form: a reconstruction term, an importance weight, a dequantization integral. Monte Carlo replaces the integral by an average of random samples. This chapter teaches what that replacement buys you and what it costs.</p>
+<h3>What you need before this chapter</h3>
+<aside class="box def"><p class="box-title">Definition: Prerequisites</p>
+<ol><li><p>Chapter Probability: expectation \(\mathbb{E}_p[f]\) as an integral (or sum).</p></li><li><p>Independence: if \(X_1,\ldots,X_N\) are i.i.d., then \(\mathbb{E}[\sum X_i]=\sum\mathbb{E}[X_i]\) and \(\mathrm{Var}(\sum X_i)=\sum\mathrm{Var}(X_i)\).</p></li><li><p>Optional: Chebyshev's inequality \(\mathbb P(|X-\mathbb{E} X|\ge\varepsilon)\le\mathrm{Var}(X)/\varepsilon^2\).</p></li><li><p>Lecture 2, slides 34–35.</p></li></ol>
+</aside>
 <h3>The sample average</h3>
+<p>The idea
+You want \(\mathbb{E}_p[f]\). You cannot integrate. So you draw \(x^{(1)},\ldots,x^{(N)}\) independently from \(p\) and average the function values. That average is a random number. Its expectation (over the draws) equals the integral you wanted—that is what <em>unbiased</em> means. One draw is usually a poor approximation; many draws concentrate around the truth at rate \(1/\sqrt{N}\).</p>
 <aside class="box def"><p class="box-title">Definition</p><p>If \(x^{(1)},\ldots,x^{(N)}\) are drawn independently from \(p\), the Monte Carlo estimator of \(\mathbb{E}_p[f]\) is
 \[\hat f_N=\frac1N\sum_{n=1}^N f(x^{(n)}).\]
 It is unbiased. If \(\mathrm{Var}_p(f)=\sigma_f^2&lt;\infty\), then \(\mathrm{Var}(\hat f_N)=\sigma_f^2/N\).</p></aside>
-<aside class="box intuition"><p class="box-title">Intuition</p><p>Unbiased means the average of the estimator, over datasets of samples, equals the integral. It does not mean one sample is exact. The error typically shrinks like \(1/\sqrt{N}\), because the standard deviation is \(\sigma_f/\sqrt{N}\). Lecture 2, slides 34–35, and Homework 1, problem 2, turn that variance into a sample size through Chebyshev or a Chernoff bound. Chebyshev uses only the variance. A Chernoff bound uses the moment generating function and can demand fewer samples while remaining a guarantee.</p></aside>
+<aside class="box intuition"><p class="box-title">Intuition: A picture</p><p>Imagine estimating the average height of trees in a forest by measuring \(N\) random trees. Unbiasedness says that if you repeated the whole survey infinitely often, the surveys' averages would centre on the true mean height. It does <em>not</em> say that your particular survey of \(N=1\) tree is accurate.</p></aside>
+<aside class="box intuition"><p class="box-title">Intuition</p><p>The error typically shrinks like \(1/\sqrt{N}\), because the standard deviation is \(\sigma_f/\sqrt{N}\). Lecture 2, slides 34–35, and Homework 1, problem 2, turn that variance into a sample size through Chebyshev or a Chernoff bound. Chebyshev uses only the variance. A Chernoff bound uses the moment generating function and can demand fewer samples while remaining a guarantee.</p></aside>
 <aside class="box result"><p class="box-title">Result: Chebyshev sample size</p><p>If \(\sigma_f^2&lt;\infty\), then for every \(\varepsilon&gt;0\),
 \[\mathbb P\left(|\hat f_N-\mathbb{E}_p f|\ge\varepsilon\right)\le\frac{\sigma_f^2}{N\varepsilon^2}.\]
 The right-hand side tends to \(0\) (weak law). The sample size needed for deviation \(\varepsilon\) and failure probability \(\delta\) is \(N\ge\sigma_f^2/(\delta\varepsilon^2)\). Root-mean-square error is \(O(N^{-1/2})\).</p></aside>
 <p>A Chernoff bound replaces the variance by the moment generating function. For a \(\chi^2_N\) law the mgf is \((1-2\lambda)^{-N/2}\) for \(\lambda&lt;1/2\), and optimizing Markov's inequality on each tail produces explicit rate functions \(I_\pm(t)\). The resulting \(N\) is still a finite-sample guarantee, typically tighter than Chebyshev and looser than a CLT quantile (which is only asymptotic).</p>
 <h3>Importance sampling</h3>
+<p>Prerequisites
+Monte Carlo averages, and the identity \(p(x) dx = q(x) (p(x)/q(x)) dx\) wherever \(q&gt;0\).</p>
+<p>The idea
+Sometimes you cannot sample from \(p\), but you can sample from a convenient \(q\). Rewrite the integral by inserting \(q/q\):
+\[\mathbb{E}_p[f]=\int f(x)p(x) dx=\int f(x)\frac{p(x)}{q(x)} q(x) dx=\mathbb{E}_q\left[f(x)\frac{p(x)}{q(x)}\right].\]
+You draw from \(q\) and reweight each sample by \(p/q\). The estimator stays unbiased for any valid \(q\). The price is variance: if \(q\) is tiny where \(|f|p\) is large, the weights explode on rare draws.</p>
 <p>When draws from \(p\) are unavailable, draw \(x\sim q\) instead and correct the weight:
 \[\mathbb{E}_p[f]=\mathbb{E}_q\left[f(x)\frac{p(x)}{q(x)}\right],\]
 provided \(q\) is positive wherever \(p f\) is nonzero. The weight \(p/q\) is the importance weight. The estimator is unbiased for any such \(q\). Its variance is small when \(q\) is large where \(| f| p\) is large, and it is huge when \(q\) is tiny on that set.</p>
+<aside class="box intuition"><p class="box-title">Intuition: Same move as the ELBO, different goal</p><p>Writing \(p(x)=\mathbb{E}_q[p(x,z)/q(z)]\) is importance sampling for the marginal. The ELBO then applies Jensen instead of averaging the weights. You trade an unbiased but possibly wild estimator for a biased-low but trainable bound. Lecture 4, slides 23–29, contrasts the two.</p></aside>
 <aside class="box result"><p class="box-title">Result: Second-moment criterion</p><p>The one-sample variance \(\mathrm{Var}_q(fp/q)\) is finite if and only if \(\mathbb{E}_q[(fp/q)^2]&lt;\infty\). Among nonnegative integrands, the zero-variance proposal is \(q^\star(x)\propto f(x)p(x)\), which requires the unknown integral as a normalizer and is therefore not a practical proposal.</p></aside>
 <p>For the scalar example \(f(x)=x^2\), \(p=\mathcal{N}(0,1)\), and Gaussian proposals \(q=\mathcal{N}(0,s^2)\), the estimator is unbiased for every \(s&gt;0\), the second moment is finite if and only if \(s&gt;1/\sqrt 2\), and the variance-minimizing scale among Gaussians is \(s=\sqrt 3\).</p>
 <aside class="box watch"><p class="box-title">Watch out</p><p>Lecture 4, slides 23–29, shows a proposal that misses the posterior mass. The likelihood estimator then has rare enormous weights. The ELBO replaces that high-variance estimator by a bound whose gap is exactly a KL. You give up unbiasedness of the likelihood and gain a gradient you can train.</p></aside>
@@ -20,7 +36,7 @@ provided \(q\) is positive wherever \(p f\) is nonzero. The weight \(p/q\) is th
 <p>For a discrete model, perplexity is \(\exp\left(-\mathbb{E}_{x\sim p_{\mathrm{data}}}\log p_\theta(x)\right)\), or the same expression with the average over a finite test set. It is an exponential of a cross-entropy. Write \(\ell(x)=-\log p_\theta(x)\), \(\mathrm{PPL}=\exp(\mathbb{E}[\ell])\), and \(\widehat{\mathrm{PPL}}_N=\exp(\bar\ell_N)\) with \(\bar\ell_N=N^{-1}\sum_n\ell(x_n)\).</p>
 <aside class="box result"><p class="box-title">Result: Bias and consistency of plug-in perplexity</p><p>Jensen for the convex map \(\exp\) gives \(\mathbb{E}[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}\) for every finite \(N\), with equality if and only if \(\ell\) is \(p_{\mathrm{data}}\)-a.s. constant. If \(\mathbb{E}|\ell|&lt;\infty\), the weak law and continuity of \(\exp\) give consistency in probability. Under a third-moment assumption the bias admits the expansion
 \[\mathbb{E}[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\left(1+\frac{\mathrm{Var}(\ell)}{2N}+o(N^{-1})\right).\]</p></aside>
-When data are Gaussian and the model is \(\mathcal{N}(0,\sigma^2)\) with variance ratio \(r=\mathrm{Var}_{\mathrm{data}}/\sigma^2\), the plug-in has a closed form involving the chi-squared mgf, finite if and only if \(N&gt;r\), and the asymptotic coefficient matches \(\mathrm{Var}(\ell)/2=r^2/4\).
+<p>When data are Gaussian and the model is \(\mathcal{N}(0,\sigma^2)\) with variance ratio \(r=\mathrm{Var}_{\mathrm{data}}/\sigma^2\), the plug-in has a closed form involving the chi-squared mgf, finite if and only if \(N&gt;r\), and the asymptotic coefficient matches \(\mathrm{Var}(\ell)/2=r^2/4\).</p>
 <p>Homework 1 asks for that expansion. The point to remember is that the log of an average is not the average of the logs—here the exponential of an average is biased upward.</p>
 <h3>Homework 1 problems</h3>
 <p>The KL and Jensen–Shannon parts of Homework 1 problem 2 live in Chapter Divergences. The Monte Carlo, importance sampling, and perplexity parts are collected here.</p>

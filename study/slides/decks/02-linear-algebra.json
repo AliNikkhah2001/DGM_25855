@@ -1,0 +1,55 @@
+{
+  "id": "02-linear-algebra",
+  "title": "Linear algebra for flows",
+  "slides": [
+    {
+      "title": "Vectors, matrices, and maps",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><ul><li>Vectors in \\(\\mathbb{R}^d\\), matrix\u2013vector product \\(Wv\\)</li><li>Identity and diagonal matrices</li><li>Basic systems \\(Ax=b\\)</li></ul></aside><p>A matrix \\(W\\in\\mathbb{R}^{C\\times C}\\) is a linear map. Glow's invertible \\(1\\times 1\\) convolution applies the same \\(W\\) at every spatial site.</p>",
+      "sources": [],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+      ]
+    },
+    {
+      "title": "Determinant as volume scale",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 180\" xmlns=\"http://www.w3.org/2000/svg\">\n      <polygon points=\"60,140 140,140 140,60 60,60\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n      <polygon points=\"220,140 300,140 340,60 260,60\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n      <text x=\"70\" y=\"160\" font-size=\"12\" fill=\"#5c564c\">unit square</text>\n      <text x=\"250\" y=\"160\" font-size=\"12\" fill=\"#5c564c\">sheared (det = 1)</text>\n    </svg><div class=\"cap\">Shears can change shape while preserving volume (determinant 1).</div></figure><aside class=\"box result\"><p class=\"box-title\">Facts you will use constantly</p><ul><li>\\(\\det(AB)=\\det(A)\\det(B)\\)</li><li>Triangular matrix: determinant = product of diagonal entries</li><li>Permutation matrix: \\(\\det=\\pm 1\\)</li><li>\\(W\\) invertible iff \\(\\det W\\neq 0\\)</li></ul></aside><aside class=\"box intuition\"><p class=\"box-title\">Why flows obsess over triangular Jacobians</p><p>A generic Jacobian determinant costs \\(O(D^3)\\). Coupling layers force a triangular structure so the log-determinant is a cheap sum.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+      ]
+    },
+    {
+      "title": "LU parameterization (Glow)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Triangular determinant lemma</p><p>If \\(W=PL(U+\\mathrm{diag}(s))\\) with unit-lower \\(L\\), strictly-upper \\(U\\), permutation \\(P\\), then</p>\\[\\log|\\det W|=\\sum_{i=1}^{C}\\log|s_i|.\\]</aside><p>Across \\(H\\times W\\) spatial sites the full log-determinant is \\(HW\\sum_i\\log|s_i|\\). Cost linear in channels, not cubic per pixel.</p>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Glow paper (local PDF)",
+          "href": "./sources/papers/glow.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Glow \u2014 arXiv:1807.03039",
+          "href": "https://arxiv.org/abs/1807.03039"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

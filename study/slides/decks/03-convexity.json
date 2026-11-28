@@ -1,0 +1,33 @@
+{
+  "id": "03-convexity",
+  "title": "Convexity & optimization intuition",
+  "slides": [
+    {
+      "title": "Convex sets and convex functions",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Calculus refresh module; vectors in \\(\\mathbb{R}^d\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Convex function</p><p>\\(f\\) is convex if for all \\(x,y\\) and \\(t\\in[0,1]\\),</p>\\[f(tx+(1-t)y)\\le t f(x)+(1-t)f(y).\\]<p>\\(-\\log\\) is convex; \\(\\log\\) is concave.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this course mentions convexity</p><p>You will not solve a constrained convex program by hand in HW2. You need convexity language for Jensen, for KL as a Bregman divergence of negative entropy, and for recognizing when a bound is tight.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe, Convex Optimization (free PDF)",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Boyd Convex Optimization lectures",
+          "href": "https://www.youtube.com/playlist?list=PL3940DD9568612174"
+        }
+      ]
+    },
+    {
+      "title": "What \"training\" means here",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Empirical risk / likelihood</p><p>VAE and flow training maximize an average log-likelihood (or ELBO) over a dataset using stochastic gradients.</p></aside><ul><li>Parameters \\(\\theta\\) live in a high-dimensional Euclidean space</li><li>Minibatch gradients approximate the full gradient (Monte Carlo over data)</li><li>Adam / SGD are first-order methods\u2014no Hessian required for the homework</li></ul><aside class=\"box watch\"><p class=\"box-title\">Nonconvex landscape</p><p>Neural ELBOs and flow likelihoods are nonconvex. Local optima exist. The math of the bound still holds at every parameter value even when optimization is imperfect.</p></aside>",
+      "sources": [
+        {
+          "label": "Deep Learning Book \u2014 ch. Optimization",
+          "href": "https://www.deeplearningbook.org/contents/optimization.html"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

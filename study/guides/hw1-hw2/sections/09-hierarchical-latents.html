@@ -1,42 +1,64 @@
 <section class="chapter" id="hierarchical-latents">
 <h2>Hierarchical latents</h2>
-<p>One latent layer can be too weak a prior. A two-layer model draws a coarse code and then a fine code:
-\[p_\theta(x,z_1,z_2)=p_\theta(z_2) p_\theta(z_1\mid z_2) p_\theta(x\mid z_1),\]
-with the conditional independence \(x\perp z_2\mid z_1\). The variational family used in the homework respects the same order,
+<p><span class="tex-target" id="hierarchical-latents"></span></p>
+<p>A single latent \(z\) is sometimes too blunt: one code has to explain both coarse structure and fine detail. Hierarchical VAEs stack latents so a coarse code \(z_2\) shapes a fine code \(z_1\), which then shapes \(x\). This chapter teaches the two-layer ELBO as the ordinary ELBO applied to a pair, then compares it to a one-layer bound.</p>
+<h3>What you need before this chapter</h3>
+<aside class="box def"><p class="box-title">Definition: Prerequisites</p>
+<ol><li><p>Chapter Variational autoencoders: the ELBO–KL identity , and reconstruction minus KL.</p></li><li><p>Chapter Probability: chain rule for three variables; conditional independence.</p></li><li><p>Chapter Divergences: KL nonnegativity and equality cases.</p></li><li><p>Tomczak, <em>Deep Generative Modeling</em>, §5.5.2.1 (two-level VAEs), as the outside reading named on the study map.</p></li></ol>
+</aside>
+<h3>Why add a second latent?</h3>
+<p>Intuition
+Think of \(z_2\) as ``which digit style family'' and \(z_1\) as ``the detailed stroke plan for this image.'' The image \(x\) depends on \(z_1\) only; once \(z_1\) is known, \(z_2\) adds no extra information about pixels. That is the conditional independence \(x\perp z_2\mid z_1\).</p>
+<p>The generative story is
+\[p_\theta(x,z_1,z_2)=p_\theta(z_2) p_\theta(z_1\mid z_2) p_\theta(x\mid z_1).\]
+Inference uses a matching factorization
 \[q_\phi(z_1,z_2\mid x)=q_\phi(z_2\mid x) q_\phi(z_1\mid z_2,x).\]</p>
 <figure class="diagram" aria-hidden="true"></figure>
 <h3>The hierarchical ELBO</h3>
-<p>Apply  to the pair \((z_1,z_2)\). The gap is
+<p><span class="tex-target" id="sec-hier-elbo"></span></p>
+<p>Building block
+Treat the pair \((z_1,z_2)\) as ``one big latent.'' The ordinary identity  still says
 \[\log p_\theta(x)-\mathcal L_H(x)
 =\mathrm{KL}\left(q(z_1,z_2\mid x)\| p(z_1,z_2\mid x)\right).\]
-Expand the joint and the variational factorizations. The cross terms separate into three pieces:
+Nothing new yet—only a larger latent.</p>
+<p>Expanding into three readable terms
+Substitute the generative and variational factorizations into
+\(\mathcal L_H=\mathbb{E}_q[\log p(x,z_1,z_2)-\log q(z_1,z_2\mid x)]\).
+The terms group as
 \[\begin{aligned}
 \mathcal L_H(x)
 &amp;=\mathbb{E}_{q(z_1,z_2\mid x)}[\log p(x\mid z_1)]
 -\mathrm{KL}\left(q(z_2\mid x)\| p(z_2)\right)\\
 &amp;\quad-\mathbb{E}_{q(z_2\mid x)}\left[\mathrm{KL}\left(q(z_1\mid z_2,x)\| p(z_1\mid z_2)\right)\right].
-\end{aligned}\]
-The inner KL is averaged under \(q(z_2\mid x)\) because \(z_2\) is still random when that conditional KL is evaluated. You draw the coarse code from the approximate posterior, then score the fine code.</p>
+\end{aligned}\]</p>
+<aside class="box intuition"><p class="box-title">Intuition: Read each line</p>
+<ol><li><p>Reconstruction still depends only on \(z_1\), because \(x\perp z_2\mid z_1\).</p></li><li><p>A KL keeps the coarse code near its prior.</p></li><li><p>A second KL keeps the fine code near its conditional prior, but that KL is a function of the random coarse code, so it is averaged under \(q(z_2\mid x)\).</p></li></ol>
+</aside>
 <h3>Comparison with a one-layer bound</h3>
+<p><span class="tex-target" id="sec-hier-marginal"></span></p>
+<p>Prerequisites
+The hierarchical ELBO above, and the one-layer ELBO \(\mathcal L_M\) from Chapter Variational autoencoders.</p>
 <p>Let \(q(z_1\mid x)\) be the marginal of the variational joint, and define the ordinary ELBO that uses only \(z_1\),
 \[\mathcal L_M(x)
 =\mathbb{E}_{q(z_1\mid x)}[\log p(x\mid z_1)]
 -\mathrm{KL}\left(q(z_1\mid x)\| p(z_1)\right).\]
-A second KL decomposition, this time of \(q(z_2\mid z_1,x)\) against \(p(z_2\mid z_1)\), yields
+Rewriting \(q\) as \(q(z_1\mid x)q(z_2\mid z_1,x)\) and comparing yields
 \[\mathcal L_H(x)
 =\mathcal L_M(x)
 -\mathbb{E}_{q(z_1\mid x)}\left[\mathrm{KL}\left(q(z_2\mid z_1,x)\| p(z_2\mid z_1)\right)\right].\]
 The subtracted term is nonnegative, so \(\mathcal L_H\le\mathcal L_M\). Equality holds if and only if \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) almost everywhere. For a fixed marginal \(q(z_1\mid x)\), that conditional is exactly the one that maximizes \(\mathcal L_H\).</p>
-<p>The marginal prior \(p(z_1)=\int p(z_1\mid z_2)p(z_2) dz_2\) may have no closed form. For an arbitrary positive auxiliary \(r(z_2\mid z_1)\),
+<aside class="box intuition"><p class="box-title">Intuition: What this is saying</p><p>Adding a second latent does not automatically raise the ELBO. If your variational family for \(z_2\mid z_1,x\) is a bad match to the true conditional prior, the hierarchical bound can be <em>worse</em> than a carefully tuned one-layer bound. The math is honest about that cost.</p></aside>
+<p>Variational representation of an intractable prior
+The marginal prior \(p(z_1)=\int p(z_1\mid z_2)p(z_2) dz_2\) may have no closed form. For an arbitrary positive auxiliary \(r(z_2\mid z_1)\), the same gap-equals-KL algebra gives
 \[\begin{aligned}
 \log p(z_1)
 &amp;=\mathbb{E}_{r}[\log p(z_1\mid z_2)]-\mathrm{KL}(r(z_2\mid z_1)\| p(z_2))\\
 &amp;\quad+\mathrm{KL}(r(z_2\mid z_1)\| p(z_2\mid z_1)).
 \end{aligned}\]
-Drop the last KL, which is nonnegative, and you have a lower bound. The bound is an equality when \(r=p(z_2\mid z_1)\). Therefore
+Drop the last KL to obtain a lower bound; equality holds at \(r=p(z_2\mid z_1)\). Therefore
 \[\log p(z_1)
 =\sup_r\left\{\mathbb{E}_r[\log p(z_1\mid z_2)]-\mathrm{KL}(r\| p(z_2))\right\},\]
-and the supremum is attained at the true conditional. This is the same ``gap equals a KL'' pattern as .</p>
+attained at the true conditional. This is  in disguise.</p>
 <aside class="box practice"><p class="box-title">Practice</p><p>In the decomposition of \(\mathcal L_H\), why is the fine-code KL inside an expectation over \(q(z_2\mid x)\), rather than evaluated at a single \(z_2\)?</p></aside>
 <aside class="box solution"><p class="box-title">Worked solution</p><p>The KL \(\mathrm{KL}(q(z_1\mid z_2,x)\| p(z_1\mid z_2))\) is a function of \(z_2\). The variational joint draws \(z_2\) from \(q(z_2\mid x)\) before drawing \(z_1\). Taking the expectation is what the joint KL produces when you integrate that coordinate. Freezing one \(z_2\) would describe a different, degenerate inference distribution.</p></aside>
 <h3>Homework 2 problems</h3>
@@ -58,7 +80,8 @@ Derive the hierarchical ELBO in the decomposed form
 \right].
 \end{aligned}\]
 Express \(\log p_\theta(x)-\mathcal L_H(x)\) as a KL, and explain why the final KL is averaged under \(q_\phi(z_2\mid x)\).</p></aside>
-<aside class="box hwsol"><p class="box-title">Homework answer: Homework 2, problem 2.1</p><p>Apply the ELBO–KL identity  to the joint latent \((z_1,z_2)\):
+<aside class="box hwsol"><p class="box-title">Homework answer: Homework 2, problem 2.1</p>
+<ol class="sol-steps"><li><p>Apply the ELBO–KL identity to the joint latent \((z_1,z_2)\) (same algebra as Lecture 4, slides 38–39):
 \[\begin{aligned}
 \mathrm{KL}\left(q_\phi(z_1,z_2\mid x)\| p_\theta(z_1,z_2\mid x)\right)
 &amp;=\mathbb{E}_{q_\phi}\left[
@@ -66,29 +89,29 @@ Express \(\log p_\theta(x)-\mathcal L_H(x)\) as a KL, and explain why the final 
 \right]\\
 &amp;=\log p_\theta(x)-\mathcal L_H(x),
 \end{aligned}\]
-where
+with
 \[\mathcal L_H(x)
-=\mathbb{E}_{q_\phi(z_1,z_2\mid x)}\left[
-\log\frac{p_\theta(x,z_1,z_2)}{q_\phi(z_1,z_2\mid x)}
-\right].\]
-Hence \(\log p_\theta(x)-\mathcal L_H(x)\) equals that joint KL.</p>
-<p>Substitute the factorizations
-\(p_\theta(x,z_1,z_2)=p_\theta(z_2) p_\theta(z_1\mid z_2) p_\theta(x\mid z_1)\) and
-\(q_\phi=q_\phi(z_2\mid x) q_\phi(z_1\mid z_2,x)\):
+=\mathbb{E}_{q_\phi}\left[\log\frac{p_\theta(x,z_1,z_2)}{q_\phi(z_1,z_2\mid x)}\right].\]
+<a class="why" href="#sec-elbokl">why: ELBO--KL identity</a>
+<a class="why" href="#sec-hier-elbo">why: hierarchical ELBO setup</a></p></li><li><p>Conclude \(\log p_\theta(x)-\mathcal L_H(x)=\mathrm{KL}(q_\phi(z_1,z_2\mid x)\| p_\theta(z_1,z_2\mid x))\).
+<a class="why" href="#sec-kl-props">why: KL as the gap</a></p></li><li><p>Substitute
+\(p=p(z_2)p(z_1\mid z_2)p(x\mid z_1)\) and
+\(q=q(z_2\mid x)q(z_1\mid z_2,x)\) into \(\mathcal L_H\):
 \[\begin{aligned}
 \mathcal L_H
-&amp;=\mathbb{E}_{q_\phi}\left[
+&amp;=\mathbb{E}_{q}\left[
 \log p(x\mid z_1)+\log p(z_2)+\log p(z_1\mid z_2)\\
 &amp;\qquad-\log q(z_2\mid x)-\log q(z_1\mid z_2,x)
 \right].
 \end{aligned}\]
-The terms in \(z_2\) alone rearrange to \(-\mathrm{KL}(q(z_2\mid x)\| p(z_2))\).
-The terms involving \(z_1\) given \(z_2\) rearrange to
+<a class="why" href="#probability">why: chain rule / factorization</a></p></li><li><p>Group the \(z_2\)-only terms into \(-\mathrm{KL}(q(z_2\mid x)\| p(z_2))\), and the \((z_1\mid z_2)\) terms into
 \[-\mathbb{E}_{q(z_2\mid x)}\left[
 \mathrm{KL}\left(q(z_1\mid z_2,x)\| p(z_1\mid z_2)\right)
-\right],\]
-because the conditional KL is a function of the random \(z_2\sim q(z_2\mid x)\).
-The remaining piece is \(\mathbb{E}_{q}[\log p(x\mid z_1)]\). That is the claimed decomposition. The outer expectation on the fine-code KL is forced by the joint variational law: \(z_2\) is drawn from \(q(z_2\mid x)\) before \(z_1\) is scored.</p></aside>
+\right].\]
+The leftover is \(\mathbb{E}_q[\log p(x\mid z_1)]\).
+<a class="why" href="#sec-hier-elbo">why: three-term decomposition</a></p></li><li><p>The fine-code KL is averaged under \(q(z_2\mid x)\) because \(z_2\) is random under the approximate posterior when that conditional KL is evaluated (Tomczak §5.5.2.1).
+<a class="why" href="#sec-hier-elbo">why: why the outer expectation</a></p></li></ol>
+</aside>
 <aside class="box hwq"><p class="box-title">Homework question: Homework 2, problem 2.2</p><p>Prove that
 \[\mathcal L_H(x)
 =\mathcal L_M(x)
@@ -114,9 +137,8 @@ Hence obtain the variational representation
 -\mathrm{KL}\left(r\| p_\theta(z_2)\right)
 \right\},\]
 and determine when the supremum is attained.</p></aside>
-<aside class="box hwsol"><p class="box-title">Homework answer: Homework 2, problem 2.2</p><p>Write the hierarchical ELBO with the reverse factorization of \(q\), namely
-\(q(z_1,z_2\mid x)=q(z_1\mid x) q(z_2\mid z_1,x)\), and expand
-\(p(z_1,z_2)=p(z_1) p(z_2\mid z_1)\):
+<aside class="box hwsol"><p class="box-title">Homework answer: Homework 2, problem 2.2</p>
+<ol class="sol-steps"><li><p>Rewrite \(q\) as \(q(z_1\mid x) q(z_2\mid z_1,x)\) and \(p(z_1,z_2)=p(z_1) p(z_2\mid z_1)\). Expanding \(\mathcal L_H\) yields
 \[\begin{aligned}
 \mathcal L_H
 &amp;=\mathbb{E}_q[\log p(x\mid z_1)]
@@ -129,26 +151,23 @@ and determine when the supremum is attained.</p></aside>
 \mathrm{KL}\left(q(z_2\mid z_1,x)\| p(z_2\mid z_1)\right)
 \right].
 \end{aligned}\]
-The subtracted KL is nonnegative, so \(\mathcal L_H\le\mathcal L_M\). Equality holds if and only if
-\(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) almost everywhere.
-For fixed marginal \(q(z_1\mid x)\), that conditional is exactly the maximizer of \(\mathcal L_H\).</p>
-<p>For the prior identity, expand
-\[\begin{aligned}
-\mathrm{KL}\left(r(z_2\mid z_1)\| p(z_2\mid z_1)\right)
-&amp;=\mathbb{E}_r[\log r-\log p(z_1,z_2)+\log p(z_1)]\\
-&amp;=\mathbb{E}_r[\log r-\log p(z_2)-\log p(z_1\mid z_2)]+\log p(z_1).
-\end{aligned}\]
-Rearrangement gives
+<a class="why" href="#sec-hier-marginal">why: hierarchical vs marginal ELBO</a>
+<a class="why" href="#sec-rec-kl">why: one-layer ELBO</a></p></li><li><p>The subtracted KL is \(\ge 0\), so \(\mathcal L_H\le\mathcal L_M\). Equality iff \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) a.e.
+<a class="why" href="#sec-kl-props">why: KL nonnegativity and equality</a></p></li><li><p>For fixed marginal \(q(z_1\mid x)\), that true conditional \(p(z_2\mid z_1)\) is therefore the unique maximizer of \(\mathcal L_H\).
+<a class="why" href="#sec-hier-marginal">why: optimal conditional</a></p></li><li><p>For the prior identity, expand \(\mathrm{KL}(r(z_2\mid z_1)\| p(z_2\mid z_1))\) and rearrange:
 \[\begin{aligned}
 \log p(z_1)
 &amp;=\mathbb{E}_r[\log p(z_1\mid z_2)]
 -\mathrm{KL}\left(r\| p(z_2)\right)
 +\mathrm{KL}\left(r\| p(z_2\mid z_1)\right).
 \end{aligned}\]
-Drop the last nonnegative KL to obtain a lower bound. The bound is an equality when \(r=p(z_2\mid z_1)\), so
+<a class="why" href="#sec-elbokl">why: gap-equals-KL pattern</a>
+<a class="why" href="#sec-bayes">why: conditional / joint identities</a></p></li><li><p>Drop the last nonnegative KL to get a lower bound. The bound is tight iff \(r=p(z_2\mid z_1)\), hence
 \[\log p(z_1)
 =\sup_r\left\{
 \mathbb{E}_r[\log p(z_1\mid z_2)]-\mathrm{KL}(r\| p(z_2))
 \right\},\]
-with the supremum attained at the true conditional \(r=p(z_2\mid z_1)\). This is the same ``gap equals a KL'' pattern as .</p></aside>
+attained at the true conditional (same pattern as the ELBO gap).
+<a class="why" href="#sec-hier-marginal">why: variational representation of log p(z1)</a></p></li></ol>
+</aside>
 </section>

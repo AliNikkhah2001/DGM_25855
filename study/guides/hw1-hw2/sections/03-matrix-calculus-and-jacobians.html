@@ -1,10 +1,15 @@
 <section class="chapter" id="matrix-calculus-and-jacobians">
 <h2>Matrix calculus and Jacobians</h2>
-<p>Generative models differentiate scalars with respect to vectors and matrices. This chapter fixes the conventions and derives the four derivatives the homeworks need: a linear form, a quadratic form, a log-determinant, and a Jacobian determinant.</p>
-<h3>Layout</h3>
-<p>A scalar \(L(\theta)\) has a gradient \(\nabla_\theta L\) that is a column vector of the same shape as \(\theta\). The differential is the inner product
+<p><span class="tex-target" id="matrix-calculus-and-jacobians"></span></p>
+<p>Generative models differentiate scalars with respect to vectors and matrices, and they track how densities change under invertible maps. This chapter teaches those two skills from pictures and one-dimensional warm-ups, then lifts them to the formulas Homework 2 needs for flows and Glow.</p>
+<h3>What you need before this chapter</h3>
+<aside class="box def"><p class="box-title">Definition: Prerequisites</p>
+<ol><li><p>Single-variable calculus: derivative of \(x\mapsto x^2\), chain rule \((f\circ g)'=f'(g) g'\), and \(\frac{d}{dx}\log x=1/x\).</p></li><li><p>Matrices: matrix–vector product \(Wv\), determinant of a \(2\times 2\) matrix, and the rule \(\det(AB)=\det(A)\det(B)\).</p></li><li><p>Triangular matrices: the determinant equals the product of the diagonal entries.</p></li><li><p>Chapter Probability: a density integrates to one; probability of an event is preserved under renaming the outcome.</p></li><li><p>Lecture 5, slides 3–17, for the course's change-of-variables story.</p></li></ol>
+</aside>
+<h3>Layout: gradients of scalars</h3>
+<p>A scalar loss \(L(\theta)\) has a gradient \(\nabla_\theta L\) of the same shape as \(\theta\). The differential is the inner product
 \[dL=\langle \nabla_\theta L,  d\theta\rangle.\]
-If \(\theta\) is a matrix, the inner product is the Frobenius product \(\langle A,B\rangle=\operatorname{tr}(A^\top B)\). This is the layout used below. It matches the chain rule in coordinates.</p>
+If \(\theta\) is a matrix, the inner product is the Frobenius product \(\langle A,B\rangle=\operatorname{tr}(A^\top B)\).</p>
 <aside class="box result"><p class="box-title">Result: Linear and quadratic forms</p><p>Let \(a\in\mathbb{R}^d\) be constant and let \(A\in\mathbb{R}^{d\times d}\) be constant. Then
 \[\begin{aligned}
 \nabla_x (a^\top x)&amp;=a,\\
@@ -24,7 +29,23 @@ The second identity is the matrix calculus behind Glow. If \(W\) depends on a di
 and the gradient of \(\sum_i\log| s_i|\) is the vector \((1/s_i)\).</p></aside>
 <p>A short derivation of the log-determinant: \(\det(A+dA)=\det(A)\det(I+A^{-1}dA)\), and \(\det(I+H)=1+\operatorname{tr}(H)+o(\|H\|)\). Therefore
 \[d\log|\det A|=\operatorname{tr}(A^{-1} dA)=\langle A^{-\top},  dA\rangle.\]</p>
-<h3>Jacobians and the change-of-variables factor</h3>
+<h3>Change of variables: from a stretch on the line to a flow</h3>
+<p><span class="tex-target" id="sec-cov"></span></p>
+<p>Prerequisites for this section
+Densities from Chapter Probability, the chain rule, and \(\det(AB)=\det A\det B\).</p>
+<p>One-dimensional warm-up
+Let \(U\sim\mathrm{Uniform}[0,1]\), so its density is \(p_U(u)=1\) on \([0,1]\). Stretch it by two: \(Y=2U\). Then \(Y\) lives on \([0,2]\). Probability is preserved,
+\[\mathbb P(Y\in[0,1])=\mathbb P(U\in[0,1/2])=\frac12,\]
+but the density of \(Y\) must be \(1/2\) on \([0,2]\), not \(1\). Stretching by two halves the height. In symbols,
+\[p_Y(y)=p_U(u) \left|\frac{du}{dy}\right|=1\cdot\frac12.\]
+The absolute derivative is the one-dimensional Jacobian factor.</p>
+<p>The same idea in \(D\) dimensions
+Let \(f:\mathbb{R}^D\to\mathbb{R}^D\) be a smooth bijection with smooth inverse, and write \(y=f(u)\). Tiny cubes of volume \(du\) are mapped to parallelepipeds of volume \(|\det J_f(u)| du\). Probability is conserved, so density times volume is conserved:
+\[p_Y(y) |\det J_f(u)| du = p_U(u) du.\]
+Cancel \(du\) and rearrange.</p>
+<aside class="box intuition"><p class="box-title">Intuition: Building blocks of the flow formula</p>
+<ol><li><p>Probability of an event does not change when you rename the outcome.</p></li><li><p>Volume scaling under a linear map \(A\) is \(|\det A|\).</p></li><li><p>Locally, a smooth map looks linear, with matrix \(J_f(u)\).</p></li><li><p>Therefore the density picks up the factor \(|\det J_f|^{-1}\) (or \(|\det J_{f^{-1}}|\) in the other orientation).</p></li></ol>
+</aside>
 <p>Let \(f:\mathbb{R}^D\to\mathbb{R}^D\) be continuously differentiable and invertible, with differentiable inverse, and with \(J_f(u)\) invertible at the points we use. If \(u\) has density \(p_0\) and \(y=f(u)\), then \(y\) has density
 \[
 p(y)=p_0(f^{-1}(y)) |\det J_{f^{-1}}(y)|
@@ -32,8 +53,14 @@ p(y)=p_0(f^{-1}(y)) |\det J_{f^{-1}}(y)|
 In logarithms, with \(u=f^{-1}(y)\),
 \[\log p(y)=\log p_0(u)-\log|\det J_f(u)|.\]</p>
 <aside class="box intuition"><p class="box-title">Intuition: Why the absolute value</p><p>A reflection \(f(u)=-u\) preserves probability but has Jacobian \(-1\). Densities are nonnegative, so the volume factor is the absolute value of the determinant. On a triangular matrix the determinant is the product of the diagonal entries, which is why coupling layers are easy.</p></aside>
-<aside class="box result"><p class="box-title">Result: Triangular determinant</p><p>If \(L\) is lower triangular with ones on the diagonal, \(\det L=1\). If \(U\) is strictly upper triangular, then \(U+\operatorname{diag}(s)\) is upper triangular with diagonal \(s\), and \(\det(U+\operatorname{diag}(s))=\prod_i s_i\). A permutation matrix \(P\) has \(\det P=\pm 1\). Hence if \(W=PL(U+\operatorname{diag}(s))\),
+<p>Worked example: the shear used in Homework 2
+Let \(f(u_1,u_2)=(u_1, u_2+u_1^2)\). Then
+\[J_f(u)=\begin{pmatrix}1&amp;0\\ 2u_1&amp;1\end{pmatrix},\qquad \det J_f=1.\]
+The map preserves volume. If \(u\sim\mathcal{N}(0,I_2)\), the density of \(y=f(u)\) equals the standard normal density evaluated at the preimage \((y_1,y_2-y_1^2)\). The coordinates of that preimage are dependent, so the law of \(u=f^{-1}(y)\) is <em>not</em> a diagonal Gaussian. That single example is why a flow prior and a standard prior can be generative-equivalent while their diagonal-Gaussian variational families are not.</p>
+<aside class="box result"><p class="box-title">Result: Triangular determinant</p><p><span class="tex-target" id="sec-triangular"></span></p>
+<p>If \(L\) is lower triangular with ones on the diagonal, \(\det L=1\). If \(U\) is strictly upper triangular, then \(U+\operatorname{diag}(s)\) is upper triangular with diagonal \(s\), and \(\det(U+\operatorname{diag}(s))=\prod_i s_i\). A permutation matrix \(P\) has \(\det P=\pm 1\). Hence if \(W=PL(U+\operatorname{diag}(s))\),
 \[\log|\det W|=\sum_{i=1}^{C}\log| s_i|.\]</p></aside>
+<aside class="box intuition"><p class="box-title">Intuition: Why Glow cares</p><p>Evaluating \(\det W\) for a dense \(C\times C\) matrix costs \(O(C^3)\). The LU parameterization turns the log-determinant into a sum of \(C\) scalar logs. Multiplied by the number of spatial sites \(HW\), that is the log-determinant of Glow's \(1\times 1\) convolution.</p></aside>
 <aside class="box practice"><p class="box-title">Practice: A \(2\times 2\) Jacobian</p><p>Let \(f(u_1,u_2)=(u_1,  u_2+u_1^2)\). Compute \(J_f\), its determinant, and the density of \(y=f(u)\) when \(u\sim\mathcal{N}(0,I_2)\).</p></aside>
 <aside class="box solution"><p class="box-title">Worked solution</p><p>\[J_f(u)=\begin{pmatrix}1&amp;0\\ 2u_1&amp;1\end{pmatrix},\qquad \det J_f=1.\]
 The map is a shear. It preserves volume, so \(\log p(y)=\log p_0(f^{-1}(y))\). The inverse is \((y_1,  y_2-y_1^2)\), and

@@ -33,6 +33,51 @@ LABELS = {
     "ch:set": "A short practice set",
 }
 
+# Fragment targets for \\why{label}{...} links in the assembled guide page.
+ANCHORS = {
+    "ch:map": "how-to-use-this-guide",
+    "ch:prob": "probability",
+    "ch:calc": "matrix-calculus-and-jacobians",
+    "ch:info": "divergences",
+    "ch:gauss": "the-gaussian-family",
+    "ch:mc": "monte-carlo",
+    "ch:ar": "autoregressive-models",
+    "ch:vae": "variational-autoencoders",
+    "ch:hier": "hierarchical-latents",
+    "ch:flow": "normalizing-flows",
+    "ch:set": "a-short-practice-set",
+    "sec:jensen": "sec-jensen",
+    "sec:bayes": "sec-bayes",
+    "sec:kl-props": "sec-kl-props",
+    "sec:diagkl": "sec-diagkl",
+    "sec:cov": "sec-cov",
+    "sec:triangular": "sec-triangular",
+    "sec:elbo": "sec-elbo",
+    "sec:elbokl": "sec-elbokl",
+    "sec:rec-kl": "sec-rec-kl",
+    "sec:reparam": "sec-reparam",
+    "sec:collapse": "sec-collapse",
+    "sec:hier-elbo": "sec-hier-elbo",
+    "sec:hier-marginal": "sec-hier-marginal",
+    "sec:coupling": "sec-coupling",
+    "sec:flow-prior": "sec-flow-prior",
+    "sec:dequant": "sec-dequant",
+    "sec:glow": "sec-glow",
+    # Equation labels live inside math and are stripped there; map to the
+    # nearest teaching section target instead.
+    "eq:elboj": "sec-elbo",
+    "eq:elbokl": "sec-elbokl",
+    "eq:rec": "sec-rec-kl",
+    "eq:diagkl": "sec-diagkl",
+    "eq:stdkl": "sec-diagkl",
+    "eq:cov": "sec-cov",
+    "eq:dq": "sec-dequant",
+}
+
+
+def anchor_id(label: str) -> str:
+    return ANCHORS.get(label, label.replace(":", "-"))
+
 BOXES = {
     "defbox": ("def", "Definition"),
     "resultbox": ("result", "Result"),
@@ -213,6 +258,73 @@ def convert_lists(text: str) -> str:
     )
 
 
+def convert_solsteps(text: str) -> str:
+    def steps_block(match: re.Match) -> str:
+        body = match.group(1)
+        parts = re.split(r"\\step\s*", body)
+        items = []
+        for part in parts:
+            part = part.strip()
+            if not part:
+                continue
+            items.append(f"<li>{blocks_to_html(part)}</li>")
+        return f'<ol class="sol-steps">{"".join(items)}</ol>'
+
+    return re.sub(
+        r"\\begin\{solsteps\}(.*?)\\end\{solsteps\}",
+        steps_block,
+        text,
+        flags=re.S,
+    )
+
+
+# Placeholders so why-links / label targets survive html.escape in paragraphs.
+_HTML_SLOTS: list[str] = []
+
+
+def _stash_html(fragment: str) -> str:
+    _HTML_SLOTS.append(fragment)
+    return f"@@H{len(_HTML_SLOTS) - 1}@@"
+
+
+def convert_why(text: str) -> str:
+    def why_link(match: re.Match) -> str:
+        target = anchor_id(match.group(1).strip())
+        label = html.escape(match.group(2).strip())
+        return _stash_html(f'<a class="why" href="#{target}">why: {label}</a>')
+
+    return re.sub(r"\\why\{([^}]*)\}\{([^}]*)\}", why_link, text)
+
+
+def convert_labels(text: str) -> str:
+    def label_span(match: re.Match) -> str:
+        # Blank lines keep the target out of a prose paragraph that would
+        # html.escape nested lists / boxes.
+        return (
+            "\n\n"
+            + _stash_html(
+                f'<span class="tex-target" id="{html.escape(anchor_id(match.group(1)))}"></span>'
+            )
+            + "\n\n"
+        )
+
+    return re.sub(r"\\label\{([^}]*)\}", label_span, text)
+
+
+def restore_html_slots(text: str) -> str:
+    def repl(match: re.Match) -> str:
+        return _HTML_SLOTS[int(match.group(1))]
+
+    return re.sub(r"@@H(\d+)@@", repl, text)
+
+
+def isolate_block_html(text: str) -> str:
+    """Force block-level HTML onto its own paragraphs before chunking."""
+    text = re.sub(r"(<(?:aside|ol|ul|table|figure)\b[^>]*>)", r"\n\n\1", text)
+    text = re.sub(r"(</(?:aside|ol|ul|table|figure)>)", r"\1\n\n", text)
+    return text
+
+
 def _brace_end(text: str, start: int) -> int:
     depth = 0
     for j in range(start, len(text)):
@@ -298,12 +410,18 @@ def convert_diagrams(text: str) -> str:
 
 
 def blocks_to_html(text: str) -> str:
+    text = convert_labels(text)
+    text = convert_why(text)
     text = convert_diagrams(text)
+    # Boxes before lists: otherwise lists inside unparsed boxes become HTML
+    # that later gets html.escape'd when glued to a label placeholder.
+    text = convert_solsteps(text)
+    text = convert_boxes(text)
     text = convert_lists(text)
     text = convert_table(text)
-    text = convert_boxes(text)
+    text = isolate_block_html(text)
     text = re.sub(r"\\addcontentsline\{[^}]*\}\{[^}]*\}\{[^}]*\}", "", text)
-    text = re.sub(r"\\(?:renewcommand|label|ref)\{[^}]*\}(?:\{[^}]*\})?", "", text)
+    text = re.sub(r"\\(?:renewcommand|ref)\{[^}]*\}(?:\{[^}]*\})?", "", text)
     chunks = re.split(r"\n\s*\n", text.strip())
     out = []
     for chunk in chunks:
@@ -342,6 +460,8 @@ def blocks_to_html(text: str) -> str:
 
 
 def chapter_html(title: str, body: str) -> str:
+    global _HTML_SLOTS
+    _HTML_SLOTS = []
     protected, slots = protect_math(body)
     # Expand references that sit outside math before escaping.
     protected = re.sub(
@@ -351,6 +471,9 @@ def chapter_html(title: str, body: str) -> str:
     )
     rendered = blocks_to_html(protected)
     rendered = restore_math(rendered, slots)
+    # Why-link labels may contain math placeholders stashed before convert_why.
+    _HTML_SLOTS[:] = [restore_math(fragment, slots) for fragment in _HTML_SLOTS]
+    rendered = restore_html_slots(rendered)
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
     return f'<section class="chapter" id="{slug}">\n{rendered}\n</section>\n'
 

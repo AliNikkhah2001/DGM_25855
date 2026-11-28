@@ -1,0 +1,33 @@
+{
+  "lectures": [
+    {"label": "L0 Logistics", "href": "../../lectures/DGM_Presentation-0_Logistics.pdf", "note": "Prerequisites list on slide 5; books on slide 12."},
+    {"label": "L2 Foundation", "href": "../../lectures/DGM_Presentation-2_Foundation.pdf", "note": "Density, expectation, Monte Carlo, KL."},
+    {"label": "L3 Autoregressive models", "href": "../../lectures/DGM_Presentation-3_Deep_Autoregressive_Models.pdf", "note": "Needed for MAF / MADE reminders."},
+    {"label": "L4 Variational autoencoders", "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf", "note": "ELBO, reparameterization, reconstruction−KL."},
+    {"label": "L5 Flow models", "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf", "note": "Change of variables, RealNVP, MAF."}
+  ],
+  "papers": [
+    {"label": "Kingma & Welling — Auto-Encoding Variational Bayes", "href": "./papers/kingma-welling-aevb.pdf", "note": "ICLR 2014. ELBO + reparameterization."},
+    {"label": "Kingma & Welling — An Introduction to VAEs", "href": "./papers/kingma-welling-vae-tutorial.pdf", "note": "Foundations and Trends, 2019. arXiv:1906.02691."},
+    {"label": "Dinh et al. — Real NVP", "href": "./papers/realnvp.pdf", "note": "ICLR 2017. Affine coupling layers."},
+    {"label": "Kingma & Dhariwal — Glow", "href": "./papers/glow.pdf", "note": "NeurIPS 2018. Invertible 1×1 convolutions."},
+    {"label": "Ho et al. — Flow++", "href": "./papers/flowpp.pdf", "note": "ICML 2019. Variational dequantization."},
+    {"label": "Papamakarios et al. — MAF", "href": "./papers/maf.pdf", "note": "NeurIPS 2017. Masked autoregressive flows."},
+    {"label": "Dinh et al. — NICE", "href": "./papers/nice.pdf", "note": "2015. Additive coupling precursor to RealNVP."}
+  ],
+  "books": [
+    {"label": "Tomczak — Deep Generative Modeling (Springer)", "href": "https://github.com/jmtomczak/intro_dgm", "note": "Course book. Ch.4 flows, Ch.5 latents. Use library/purchase; not redistributed here."},
+    {"label": "Murphy — Probabilistic Machine Learning: Advanced Topics", "href": "https://probml.github.io/pml-book/book2.html", "note": "Free online HTML. Ch.10 VI, Ch.21 VAEs, Ch.23 flows."},
+    {"label": "Bishop & Bishop — Deep Learning: Foundations and Concepts", "href": "https://www.bishopbook.com/", "note": "Course logistics book #3. Companion site."},
+    {"label": "Boyd & Vandenberghe — Convex Optimization", "href": "https://web.stanford.edu/~boyd/cvxbook/", "note": "Free PDF. Jensen / convexity background."},
+    {"label": "Matrix Cookbook", "href": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf", "note": "Derivative identities."}
+  ],
+  "videos": [
+    {"label": "3Blue1Brown — Essence of calculus", "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"},
+    {"label": "3Blue1Brown — Essence of linear algebra", "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"},
+    {"label": "MIT RES.6-012 Probability", "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"},
+    {"label": "Stanford CS236 Deep Generative Models", "href": "https://deepgenerativemodels.github.io/"},
+    {"label": "Berkeley CS294-158 Deep Unsupervised Learning", "href": "https://sites.google.com/view/berkeley-cs294-158-sp20/home"},
+    {"label": "Boyd Convex Optimization lectures", "href": "https://www.youtube.com/playlist?list=PL3940DD9568612174"}
+  ]
+}

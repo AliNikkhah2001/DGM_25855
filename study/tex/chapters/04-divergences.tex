@@ -1,7 +1,32 @@
 \chapter{Divergences}
 \label{ch:info}
 
-\section{Kullback--Leibler divergence}
+A divergence measures how different two probability distributions are. This chapter teaches the one divergence that every variational proof uses: Kullback--Leibler (KL). The goal is not to memorize the formula. It is to feel what KL penalizes, why the order of the arguments matters, and how a closed-form Gaussian KL falls out of elementary algebra.
+
+\section{What you need before this chapter}
+
+\begin{defbox}[Prerequisites]
+\begin{enumerate}[label=\arabic*.]
+\item Chapter~\ref{ch:prob}: expectation as a weighted average, and Jensen for $\log$.
+\item The definition of a density (or mass function) that integrates (sums) to one.
+\item Comfort reading $\E_{x\sim p}[f(x)]$ as ``average $f$ under draws from $p$.''
+\item For the Gaussian closed form: mean and variance of a univariate Gaussian, and the identity $\E[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$ when $z\sim\N(\mu_q,\sigma_q^2)$. Chapter~\ref{ch:gauss} reviews that moment calculation.
+\item Lecture~2, slides~36--39, for the course's own wording of the KL properties.
+\end{enumerate}
+\end{defbox}
+
+\section{Kullback--Leibler divergence as expected surprise}
+
+\subsection{The story}
+You believe the world is described by $q$. Reality (or your target) is $p$. Every time you see an outcome $x$ that $p$ produces, you score how surprised you are under $q$ relative to $p$:
+\[
+\log\frac{p(x)}{q(x)}.
+\]
+If $p(x)>q(x)$, you under-predicted that outcome and the score is positive. KL is the average of that score when outcomes are drawn from $p$:
+\[
+\KL(p\Vert q)=\E_{x\sim p}\Bigl[\log\frac{p(x)}{q(x)}\Bigr].
+\]
+So KL asks: ``If the truth is $p$, how costly is it, on average, to use $q$ instead?''
 
 \begin{defbox}
 For densities $p$ and $q$ with $q>0$ wherever $p>0$,
@@ -11,7 +36,23 @@ For densities $p$ and $q$ with $q>0$ wherever $p>0$,
 \]
 \end{defbox}
 
+\begin{intbox}[The order is the whole story]
+$\KL(p\Vert q)$ and $\KL(q\Vert p)$ answer different questions. The first averages under $p$; the second averages under $q$. In a VAE the term that appears is $\KL(q_\phi(z\given x)\Vert p_\theta(z))$: the encoder is the first argument, the prior is the second. Pushing that KL to zero forces the encoder toward the prior, not the prior toward the aggregated encoder.
+\end{intbox}
+
+\subsection{Building block: nonnegativity from Jensen}
+Rewrite
+\[
+-\KL(p\Vert q)=\E_p\bigl[\log(q/p)\bigr].
+\]
+Jensen for concave $\log$ gives
+\[
+\E_p\bigl[\log(q/p)\bigr]\le\log\E_p[q/p]=\log\int q=0,
+\]
+so $\KL(p\Vert q)\ge 0$. Equality in Jensen needs $q/p$ constant on the support of $p$; normalization forces that constant to be $1$, hence $p=q$ almost everywhere.
+
 \begin{resultbox}[Properties from Lecture 2, slides 36--39]
+\label{sec:kl-props}
 \begin{enumerate}[label=\arabic*.]
 \item $\KL(p\Vert q)\ge 0$.
 \item $\KL(p\Vert q)=0$ if and only if $p=q$ almost everywhere.
@@ -21,24 +62,57 @@ For densities $p$ and $q$ with $q>0$ wherever $p>0$,
 \end{enumerate}
 \end{resultbox}
 
-The proof of nonnegativity is Jensen. Write
+\subsection{Worked example: two Bernoullis}
+Take $p=\mathrm{Ber}(0.9)$ and $q=\mathrm{Ber}(0.5)$. Then
 \[
--\KL(p\Vert q)=\E_p\bigl[\log(q/p)\bigr]\le \log \E_p[q/p]=\log\int q=0,
+\KL(p\Vert q)=0.9\log\frac{0.9}{0.5}+0.1\log\frac{0.1}{0.5}
+\approx 0.368\text{ nats},
 \]
-so the KL is at least zero. Equality in Jensen holds when $q/p$ is constant on the support of $p$. Normalization forces that constant to be $1$.
+while
+\[
+\KL(q\Vert p)=0.5\log\frac{0.5}{0.9}+0.5\log\frac{0.5}{0.1}
+\approx 0.511\text{ nats}.
+\]
+Same pair, different numbers. The direction that asks a fair coin to explain a $90\%$ coin is more expensive here.
 
 \begin{pitbox}[Which way the KL points]
 In a VAE the bound contains $\KL(q_\phi(z\given x)\Vert p_\theta(z))$. The first argument is the encoder, the second is the prior. Pushing that KL to zero makes the encoder match the prior, which is not the same as making the prior match the aggregated encoder. The asymmetry is the source of posterior collapse and of the off-mode mass of a Gaussian prior.
 \end{pitbox}
 
-\section{Closed-form Gaussian KL}
+\section{Closed-form Gaussian KL: derive it once, reuse forever}
 
-Let $q=\N(\mu_q,\diag(\sigma_q^2))$ and $p=\N(\mu_p,\diag(\sigma_p^2))$ on $\R^d$, with every $\sigma>0$. Independence across coordinates splits the KL into a sum. In one dimension, the Gaussian density contributes
+\subsection{Prerequisites for this section}
+\begin{enumerate}[label=\arabic*.]
+\item Univariate Gaussian density
 \[
-\log q(z)=-\tfrac12\log(2\pi\sigma_q^2)-\frac{(z-\mu_q)^2}{2\sigma_q^2}.
+\log\N(z;\mu,\sigma^2)=-\tfrac12\log(2\pi\sigma^2)-\frac{(z-\mu)^2}{2\sigma^2}.
 \]
-Taking the expectation under $q$ and subtracting the same expression for $p$ gives, after using $\E_q[(z-\mu_q)^2]=\sigma_q^2$ and $\E_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$,
+\item If $z\sim\N(\mu_q,\sigma_q^2)$, then $\E[(z-\mu_q)^2]=\sigma_q^2$ and
+$\E[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$.
+\item Independent coordinates: the KL of a product is the sum of the KLs.
+\end{enumerate}
+
+\subsection{One-dimensional derivation, spoken slowly}
+Let $q=\N(\mu_q,\sigma_q^2)$ and $p=\N(\mu_p,\sigma_p^2)$. Then
+\begin{align*}
+\KL(q\Vert p)
+&=\E_q[\log q-\log p]\\
+&=\E_q\Biggl[
+-\tfrac12\log(2\pi\sigma_q^2)-\frac{(z-\mu_q)^2}{2\sigma_q^2}
++\tfrac12\log(2\pi\sigma_p^2)+\frac{(z-\mu_p)^2}{2\sigma_p^2}
+\Biggr].
+\end{align*}
+The $\log(2\pi)$ terms cancel. Taking expectations,
+\[
+\KL(q\Vert p)
+=\tfrac12\log\frac{\sigma_p^2}{\sigma_q^2}
+-\tfrac12
++\frac{\sigma_q^2+(\mu_q-\mu_p)^2}{2\sigma_p^2}.
+\]
+That is the scalar formula. For diagonal covariances in $\R^d$, sum over coordinates.
+
 \begin{resultbox}[Diagonal Gaussian KL]
+\label{sec:diagkl}
 \begin{equation}
 \label{eq:diagkl}
 \KL(q\Vert p)=\frac12\sum_{j=1}^{d}
@@ -54,6 +128,10 @@ Against the standard normal $p=\N(0,I)$ this collapses to
 \KL(q\Vert \N(0,I))=\frac12\sum_{j=1}^{d}\bigl(\mu_{q,j}^2+\sigma_{q,j}^2-1-\log\sigma_{q,j}^2\bigr).
 \end{equation}
 \end{resultbox}
+
+\begin{intbox}[How to remember~\eqref{eq:stdkl}]
+Three pieces per coordinate: a mean penalty $\mu^2$, a variance penalty $\sigma^2-1-\log\sigma^2$ (which is zero at $\sigma=1$ and positive elsewhere), and an overall factor $1/2$. Plot $g(\sigma)=\sigma^2-1-\log\sigma^2$ once; it is a bowl with minimum $0$ at $\sigma=1$.
+\end{intbox}
 
 Equation~\eqref{eq:stdkl} is the KL implemented in the VAE notebook. Equation~\eqref{eq:diagkl} is Homework~2, problem~1.3, before that specialization.
 

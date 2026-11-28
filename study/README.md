@@ -65,3 +65,11 @@ pdflatex -interaction=nonstopmode dgm-theory-guide.tex
 Section files are fetched from the site origin. Opening `index.html` with a `file://` address will not load them.
 
 Keep the guide as original exposition and short practice problems. Do not paste a filled-in homework submission into a section.
+
+## Interactive slide session
+
+Bottom-up teaching slides live in `study/slides/`. Run `python3 study/slides/serve.py` and open `/study/slides/`. Regenerate decks with `python3 study/slides/tools/build_decks.py`. Fetch open-access papers with `python3 study/slides/tools/fetch_sources.py`. See `study/slides/README.md`.
+
+## Numbered homework answers with ``why'' links
+
+Homework theory answers use `\begin{solsteps}...\end{solsteps}` with `\step` and `\why{label}{short name}`. In the web guide each `\why` becomes a teal chip that jumps to a teaching anchor (`sec:jensen`, `ch:vae`, \ldots). Register new anchors in `tools/build_guide.py` (`ANCHORS`). A blank skeleton lives in `templates/hw-theory-qa-template.tex`; see `templates/README.md`.

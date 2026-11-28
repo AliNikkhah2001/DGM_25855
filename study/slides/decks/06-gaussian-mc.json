@@ -1,0 +1,52 @@
+{
+  "id": "06-gaussian-mc",
+  "title": "Gaussians & Monte Carlo",
+  "slides": [
+    {
+      "title": "Affine images of Gaussians",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Univariate Gaussian density; mean and variance.</p></aside><aside class=\"box result\"><p class=\"box-title\">Reparameterization seed</p><p>If \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\) and \\(z=\\mu+\\sigma\\varepsilon\\) with \\(\\sigma>0\\), then \\(z\\sim\\mathcal{N}(\\mu,\\sigma^2)\\).</p></aside><p>This is why the VAE encoder can output \\((\\mu,\\log\\sigma^2)\\) and still sample differentiably.</p>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Monte Carlo averages",
+      "html": "\\[\\widehat f_N=\\frac1N\\sum_{n=1}^N f(x^{(n)}),\\qquad x^{(n)}\\stackrel{iid}{\\sim}p.\\]<aside class=\"box intuition\"><p class=\"box-title\">Unbiased \u2260 accurate</p><p>The average of many surveys centres on the truth. One sample is usually a rough sketch. Error scales like \\(1/\\sqrt{N}\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Importance sampling",
+      "html": "\\[\\mathbb{E}_p[f]=\\mathbb{E}_q\\Big[f(x)\\frac{p(x)}{q(x)}\\Big].\\]<aside class=\"box watch\"><p class=\"box-title\">Same rewrite as the ELBO, different ending</p><p>Importance sampling averages the weights (unbiased, possibly wild). The ELBO takes log + Jensen instead (biased low, trainable).</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}

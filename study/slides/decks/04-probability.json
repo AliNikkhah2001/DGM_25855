@@ -1,0 +1,57 @@
+{
+  "id": "04-probability",
+  "title": "Probability foundations",
+  "slides": [
+    {
+      "title": "Density is height; probability is area",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Integrals of nonnegative functions; discrete sums.</p></aside><aside class=\"box def\"><p class=\"box-title\">Density vs mass</p><p>A continuous density satisfies \\(p(x)\\ge 0\\) and \\(\\int p=1\\). It may exceed 1. The probability of a set \\(A\\) is \\(\\int_A p\\).</p></aside><aside class=\"box watch\"><p class=\"box-title\">Flows and pixels</p><p>A flow density at an integer pixel is not the probability of that pixel. The probability is the integral over the unit cube (dequantization).</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Joints, conditionals, Bayes",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 460 160\" xmlns=\"http://www.w3.org/2000/svg\">\n      <rect x=\"20\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#e7f0f7\" stroke=\"#1f4e79\"/>\n      <text x=\"40\" y=\"60\" font-size=\"13\">Coin A fair</text>\n      <text x=\"40\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(H|A)=1/2</text>\n      <rect x=\"170\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\"/>\n      <text x=\"190\" y=\"60\" font-size=\"13\">Coin B biased</text>\n      <text x=\"190\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(H|B)=3/4</text>\n      <rect x=\"320\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\"/>\n      <text x=\"340\" y=\"60\" font-size=\"13\">Observe H</text>\n      <text x=\"335\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(B|H)=3/5</text>\n    </svg><div class=\"cap\">Pick a coin at random, flip once, observe heads \u2014 update the belief.</div></figure>\\[p(z\\mid x)=\\frac{p(x\\mid z)p(z)}{p(x)},\\qquad p(x)=\\int p(x\\mid z)p(z)\\,dz.\\]<aside class=\"box intuition\"><p class=\"box-title\">Generative vs inferential factorization</p><p>\\(p(z)p(x\\mid z)\\) is the story a decoder tells. \\(p(x)p(z\\mid x)\\) is the story an encoder approximates. Same joint, two readings.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Expectation as a weighted average",
+      "html": "\\[\\mathbb{E}_{x\\sim p}[f(x)]=\\int f(x)p(x)\\,dx.\\]<p>Linearity always holds. Independence makes variances add; dependence does not.</p><aside class=\"box result\"><p class=\"box-title\">Jensen (again)</p>\\[\\log\\mathbb{E}[X]\\ge\\mathbb{E}[\\log X].\\]<p>This is the ELBO engine and the dequantization engine.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    }
+  ]
+}
