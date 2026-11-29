@@ -1,0 +1,22 @@
+{
+  "course": "DGM_25855",
+  "title": "Deep Generative Models",
+  "events": [
+    {
+      "date": "2026-11-18",
+      "title": "Homework 2 due (Aban 27)",
+      "type": "deadline",
+      "href": "../hw2/",
+      "note": "23:59",
+      "course": "DGM_25855"
+    },
+    {
+      "date": "2026-10-04",
+      "title": "Term meetings Sat & Mon 15:00\u201316:30",
+      "type": "lecture",
+      "href": "./",
+      "note": "Ibn Sina 11",
+      "course": "DGM_25855"
+    }
+  ]
+}

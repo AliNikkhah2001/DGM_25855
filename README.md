@@ -39,3 +39,8 @@ That brings the semester and this course with it. To clone only the course:
 ```bash
 git clone https://github.com/AliNikkhah2001/DGM_25855.git
 ```
+
+## Unified academic theme
+
+All AI MSc course pages share an elite academic classic theme (local OFL Google Fonts, calligraphy drop caps, calendar, work log, homework prep, and study map). See `assets/FONTS.md`.
+
