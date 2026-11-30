@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHW1 simulation results — Deep Generative Models</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../../">Course</a>
+    <a href="../">Homework 1</a>
+    <a href="./results.html" aria-current="page">CHW1 results</a>
+  </nav>
+  <p class="crumb">Homework 1 · coding · CHW1</p>
+  <h1>CHW1 simulation results</h1>
+  <p class="lede">Order-agnostic MADE and class-conditional gated PixelCNN on MNIST. Numbers below are from a CUDA re-run of <code>DGM_CHW1.ipynb</code> (RTX 4050) using the saved checkpoints under <code>outputs/</code>.</p>
+
+  <div class="grid">
+    <article class="wide">
+      <h2>Key metrics</h2>
+      <table class="data">
+        <thead>
+          <tr><th>Experiment</th><th>Metric</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MADE</td><td>Test NLL</td><td>0.303 bits/dim (uniform 1.0)</td></tr>
+          <tr><td>MADE ensemble</td><td>K=32 orders</td><td>0.268 bits/dim</td></tr>
+          <tr><td>FGSM ε=0.3</td><td>Target CNN accuracy</td><td>97.6% → 10.0%</td></tr>
+          <tr><td>MADE NLL</td><td>Clean vs adversarial</td><td>386.1 vs 377.9 bits/image</td></tr>
+          <tr><td>PixelCNN (k=7, 48ch)</td><td>Test NLL</td><td>0.172 bits/dim (uniform 2.0)</td></tr>
+          <tr><td>Conditional samples</td><td>Target CNN top-1 on conditioned class</td><td>85 / 100 (85%)</td></tr>
+          <tr><td>Receptive field</td><td>Max future gradient</td><td>0 (causal at (7,7), (14,14), (21,21))</td></tr>
+        </tbody>
+      </table>
+    </article>
+
+    <article class="wide">
+      <h2>Figures</h2>
+      <ul>
+        <li><a href="outputs/made_loss.png">MADE loss curve</a></li>
+        <li><a href="outputs/inpainting.png">Center-hole inpainting</a></li>
+        <li><a href="outputs/nll_histogram.png">Clean vs FGSM NLL histogram</a></li>
+        <li><a href="outputs/receptive_field.png">PixelCNN receptive field</a></li>
+        <li><a href="outputs/pixelcnn_loss.png">PixelCNN loss curve</a></li>
+        <li><a href="outputs/conditional_samples.png">10×10 class-conditional samples</a></li>
+      </ul>
+      <figure>
+        <img src="outputs/conditional_samples.png" alt="Ten by ten grid of generated MNIST digits">
+        <figcaption>Fresh ancestral samples (one class per row). Target CNN agrees with the conditioning label on 85 of 100.</figcaption>
+      </figure>
+    </article>
+
+    <article class="wide">
+      <h2>Short critique</h2>
+      <ul>
+        <li><b>MADE density</b> is well below the 1 bit/dim Bernoulli baseline; ensembling more factorizations tightens NLL as expected from Jensen.</li>
+        <li><b>FGSM</b> collapses the classifier, but after the 0.5 binarization used by MADE the binary images barely move, so likelihood does not separate clean from adversarial. The generative model is not a useful detector for this attack.</li>
+        <li><b>PixelCNN</b> at 0.172 bits/dim (4-level pixels) is far under the 2.0 uniform baseline. Causality checks show no future leakage. Conditional samples are mostly readable; 85% label agreement is strong but not perfect—some rows still show stroke noise or digit confusions.</li>
+      </ul>
+      <p>Notebook: <a href="DGM_CHW1.ipynb">DGM_CHW1.ipynb</a> · MNIST reused via symlink from SPML practicals.</p>
+    </article>
+  </div>
+</div>
+</body>
+</html>

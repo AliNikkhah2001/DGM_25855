@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" width="320" height="220" role="img" aria-label="CVAE plate diagram">
+  <rect x="40" y="20" width="240" height="170" rx="10" fill="#fbf3e4" stroke="#8a5a12" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <circle cx="100" cy="70" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="100" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="16">u</text>
+  <circle cx="200" cy="70" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="200" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="16">z</text>
+  <circle cx="200" cy="150" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="200" y="155" text-anchor="middle" font-family="Georgia, serif" font-size="16">x</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1c1915"/>
+    </marker>
+  </defs>
+  <line x1="122" y1="70" x2="176" y2="70" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="115" y1="88" x2="182" y2="135" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="200" y1="94" x2="200" y2="126" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="160" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#5c564c">CVAE: u’z, u’x, z’x</text>
+</svg>

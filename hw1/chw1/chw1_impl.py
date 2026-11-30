@@ -319,8 +319,8 @@ def get_binarized_loaders(batch_size=128):
     )
     train_dataset = datasets.MNIST(DATA_DIR, train=True, download=True, transform=transform)
     test_dataset = datasets.MNIST(DATA_DIR, train=False, download=True, transform=transform)
-    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     return train_loader, test_loader
 
 
@@ -328,8 +328,8 @@ def get_continuous_loaders(batch_size=128):
     transform = transforms.ToTensor()
     train_dataset = datasets.MNIST(DATA_DIR, train=True, download=True, transform=transform)
     test_dataset = datasets.MNIST(DATA_DIR, train=False, download=True, transform=transform)
-    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     return train_loader, test_loader
 
 
@@ -342,8 +342,8 @@ def get_2bit_mnist_loaders(batch_size=128):
     )
     train_dataset = datasets.MNIST(DATA_DIR, train=True, download=True, transform=transform)
     test_dataset = datasets.MNIST(DATA_DIR, train=False, download=True, transform=transform)
-    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
-    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+    train_loader = torch.utils.data.DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+    test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
     return train_loader, test_loader
 
 

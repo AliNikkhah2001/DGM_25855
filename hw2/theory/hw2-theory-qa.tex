@@ -1,0 +1,372 @@
+% Homework 2 — Theory Q&A (standalone)
+% Deep Generative Models (25732-1 / DGM_25855), Sharif EE
+% Compile: pdflatex hw2-theory-qa.tex  (twice if using hyperref)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{microtype}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\setlist{itemsep=0.35em,topsep=0.4em}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=burgundy,urlcolor=navy}
+
+\definecolor{ink}{HTML}{1C1915}
+\definecolor{muted}{HTML}{5C564C}
+\definecolor{burgundy}{HTML}{8D3B2E}
+\definecolor{burgundysoft}{HTML}{F6EBE7}
+\definecolor{navy}{HTML}{1F4E79}
+\definecolor{navysoft}{HTML}{E7F0F7}
+\definecolor{teal}{HTML}{1D6A5A}
+\definecolor{tealsoft}{HTML}{E5F4EF}
+\definecolor{amber}{HTML}{8A5A12}
+\definecolor{ambersoft}{HTML}{FBF3E4}
+\definecolor{plum}{HTML}{5C3D6E}
+\definecolor{plumsoft}{HTML}{F3ECF6}
+
+\color{ink}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newtcolorbox{hwqbox}[1][]{%
+  breakable, enhanced, colback=ambersoft, colframe=amber,
+  coltitle=white, fonttitle=\bfseries,
+  title={Homework question\ifstrempty{#1}{}{: #1}},
+  arc=2pt, boxrule=0.7pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{hwsolbox}[1][]{%
+  breakable, enhanced, colback=plumsoft, colframe=plum,
+  coltitle=white, fonttitle=\bfseries,
+  title={Homework answer\ifstrempty{#1}{}{: #1}},
+  arc=2pt, boxrule=0.7pt, left=8pt, right=8pt, top=6pt, bottom=6pt}
+\newtcolorbox{pitbox}[1][]{%
+  breakable, enhanced, colback=white, colframe=burgundy,
+  coltitle=burgundy, fonttitle=\bfseries,
+  title={Watch out\ifstrempty{#1}{}{: #1}},
+  arc=2pt, boxrule=0.8pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  borderline west={3pt}{0pt}{burgundy}}
+
+\newenvironment{solsteps}{%
+  \begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.7em,itemsep=0.5em]
+}{\end{enumerate}}
+\newcommand{\step}{\item}
+\newcommand{\why}[2]{\textcolor{teal}{\small(why: #2)}}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathcal{N}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title{\textcolor{burgundy}{Deep Generative Models}\\[0.3em]
+\large Homework 2 --- Theory Q\&A}
+\author{Course 25732-1 / DGM\_25855 \quad Dr.\ Sajjad Amini\\
+Department of Electrical Engineering\\
+Sharif University of Technology}
+\date{Fall 2026}
+
+\begin{document}
+\maketitle
+\begin{center}
+\textcolor{muted}{Official problem text from \texttt{DGM-HW2.pdf}.\\
+Solutions mirror \texttt{theory/solutions.md}; critique in \texttt{theory/critique.md}.}
+\end{center}
+
+\tableofcontents
+\newpage
+
+%----------------------------------------------------------------------
+\section{Diagrams}
+%----------------------------------------------------------------------
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=1.4cm and 1.6cm,
+  var/.style={circle, draw=navy, thick, minimum size=9mm, font=\small},
+  plate/.style={draw=muted, rounded corners=3pt, inner sep=10pt},
+  arr/.style={-{Latex}, thick}]
+  \node[var] (u) {$u$};
+  \node[var, right=of u] (z) {$z$};
+  \node[var, below=of z] (x) {$x$};
+  \draw[arr] (u) -- (z);
+  \draw[arr] (u) -- (x);
+  \draw[arr] (z) -- (x);
+  \node[draw=amber, dashed, rounded corners, fit=(u)(z)(x), inner sep=12pt, label=below:{\small CVAE plate}] {};
+  \node[above=0.15cm of z, font=\scriptsize\itshape, text=muted] {latent};
+  \node[left=0.05cm of u, font=\scriptsize\itshape, text=muted] {condition};
+\end{tikzpicture}
+\caption{Conditional VAE: edges \(u\to z\), \(u\to x\), \(z\to x\). Joint \(p_\theta(x,z\mid u)=p_\theta(x\mid z,u)p_\theta(z\mid u)\).}
+\label{fig:cvae}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  node distance=1.35cm and 1.5cm,
+  var/.style={circle, draw=navy, thick, minimum size=9mm, font=\small},
+  arr/.style={-{Latex}, thick}]
+  \node[var] (z2) {$z_2$};
+  \node[var, below=of z2] (z1) {$z_1$};
+  \node[var, below=of z1] (x) {$x$};
+  \draw[arr] (z2) -- (z1);
+  \draw[arr] (z1) -- (x);
+  \node[right=1.8cm of z2, font=\small] (note) {\parbox{5.2cm}{\raggedright
+    \(x\perp\!\!\!\perp z_2\mid z_1\)\\[2pt]
+    \(p=p(z_2)p(z_1\mid z_2)p(x\mid z_1)\)\\[2pt]
+    \(q=q(z_2\mid x)q(z_1\mid z_2,x)\)}};
+\end{tikzpicture}
+\caption{Two-layer hierarchical VAE. No direct edge \(z_2\to x\).}
+\label{fig:hvae}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=navy, thick, rounded corners=2pt, minimum height=1.1cm, minimum width=2.2cm, align=center, font=\small},
+  arr/.style={-{Latex}, thick}]
+  \node[box] (ha) {$h_A$};
+  \node[box, below=0.55cm of ha] (hb) {$h_B$};
+  \node[box, right=2.8cm of ha] (ya) {$y_A=h_A$};
+  \node[box, right=2.8cm of hb] (yb) {$y_B=h_B\odot e^{s(h_A)}+t(h_A)$};
+  \draw[arr] (ha) -- (ya);
+  \draw[arr] (hb) -- (yb);
+  \draw[arr, teal] (ha.east) to[out=0,in=180] node[midway, above, font=\scriptsize] {$s,t$} (yb.west);
+  \node[below=0.35cm of yb, font=\scriptsize, text=muted]
+    {$\log|\det J|=\sum_j s_j(h_A)$ (triangular)};
+\end{tikzpicture}
+\caption{Affine coupling: identity on \(A\), affine on \(B\) conditioned on \(A\).}
+\label{fig:coupling}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  tensor/.style={draw=plum, thick, rounded corners=2pt, minimum width=1.6cm, minimum height=2.2cm, align=center, font=\small},
+  arr/.style={-{Latex}, thick}]
+  \node[tensor] (X) {$X$\\{\scriptsize $C\times H\times W$}};
+  \node[right=2.4cm of X, tensor] (Y) {$Y$\\{\scriptsize same shape}};
+  \draw[arr] (X) -- node[above, font=\small] {$Y_{:,i,j}=WX_{:,i,j}$} (Y);
+  \node[below=0.9cm of X, font=\scriptsize, text=muted]
+    {same \(W\in\R^{C\times C}\) at every spatial site};
+  \node[below=0.9cm of Y, font=\scriptsize]
+    {$\log|\det J|=HW\sum_i\log|s_i|$};
+\end{tikzpicture}
+\caption{Glow invertible \(1\times 1\) convolution with LU parameterization of \(W\).}
+\label{fig:glow}
+\end{figure}
+
+%----------------------------------------------------------------------
+\section{Problem 1. Conditional VAEs}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[Homework 2, problem 1.1]
+Using Jensen's inequality, prove
+\[
+\log p_\theta(x\mid u)\ge L(\theta,\phi;x,u)
+:=\E_{q_\phi(z\mid x,u)}\Big[\log\frac{p_\theta(x,z\mid u)}{q_\phi(z\mid x,u)}\Big].
+\]
+Independently, starting from \(\KL(q_\phi(z\mid x,u)\|p_\theta(z\mid x,u))\), prove
+\[
+\log p_\theta(x\mid u)=L+\KL(q_\phi\|p_\theta(\cdot\mid x,u)),
+\]
+hence \(L\le\log p_\theta(x\mid u)\) with equality iff \(q_\phi=p_\theta(\cdot\mid x,u)\) a.e.
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 1.1]
+\begin{solsteps}
+\step Write \(p_\theta(x\mid u)=\E_{q_\phi}[p_\theta(x,z\mid u)/q_\phi(z\mid x,u)]\) and apply concave \(\log\) (Jensen).
+\why{sec:jensen}{Jensen for log}
+\step Expand \(\KL(q\|p(\cdot\mid x,u))=\E_q[\log q-\log p(x,z\mid u)]+\log p(x\mid u)\) and rearrange to the ELBO--KL identity.
+\why{sec:elbokl}{ELBO--KL identity}
+\step Nonnegativity of KL gives the bound; equality iff \(q=p(\cdot\mid x,u)\) a.e.
+\why{sec:kl-props}{KL nonnegative}
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 1.2]
+Prove the reconstruction / regularization split of \(L\). If \(q_\phi=p_\theta(z\mid u)\), show the KL vanishes and the gap equals the Jensen gap of the decoder; show it is strict unless \(p_\theta(x\mid z,u)\) is constant in \(z\). If \(p_\theta(x\mid z,u)=p_\theta(x\mid u)\), prove \(p_\theta(z\mid x,u)=p_\theta(z\mid u)\), and explain posterior collapse when \(q\) also matches the prior.
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 1.2]
+\begin{solsteps}
+\step Factor \(p(x,z\mid u)=p(x\mid z,u)p(z\mid u)\) to obtain
+\(L=\E_q[\log p(x\mid z,u)]-\KL(q\|p(z\mid u))\).
+\step Under \(q=p(z\mid u)\), regularization vanishes and
+\(\log p(x\mid u)-L=\log\E_p[p(x\mid z,u)]-\E_p[\log p(x\mid z,u)]\).
+Strict by strict concavity of \(\log\) unless the decoder is a.s.\ constant in \(z\).
+\step Decoder independence of \(z\) forces \(p(z\mid x,u)=p(z\mid u)\). Matching \(q\) then zeros both KL and gap: posterior collapse.
+\end{solsteps}
+\begin{pitbox}[Collapse vs zero KL]
+\(\KL(q\|p(z\mid u))=0\) alone is not collapse. Collapse needs the \emph{true} posterior to equal the prior.
+\end{pitbox}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 1.3]
+Derive closed-form \(\KL(q\|p)\) for diagonal Gaussians, and the specialization \(p=\N(0,I)\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 1.3]
+\begin{solsteps}
+\step Apply the multivariate Gaussian KL and diagonalize:
+\[
+\KL(q\|p)=\frac12\sum_{i=1}^d\Big(\log\frac{\sigma_{p,i}^2}{\sigma_{q,i}^2}
++\frac{\sigma_{q,i}^2+(\mu_{q,i}-\mu_{p,i})^2}{\sigma_{p,i}^2}-1\Big).
+\]
+\step For \(p=\N(0,I)\):
+\(\frac12\sum_i(\mu_{q,i}^2+\sigma_{q,i}^2-1-\log\sigma_{q,i}^2)\).
+\end{solsteps}
+\noindent\textit{Numeric:} \(\mu_q=(0.5,-1)\), \(\sigma_q=(1.2,0.8)\), \(\mu_p=(0,0.2)\), \(\sigma_p=(1,1.5)\) gives \(\KL\approx 0.7535\) (MC agrees).
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 1.4]
+Construct a reparameterized Monte Carlo estimator of the reconstruction gradient w.r.t.\ \(\phi\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 1.4]
+\begin{solsteps}
+\step \(z=\mu_q(x,u)+\sigma_q(x,u)\odot\varepsilon\), \(\varepsilon\sim\N(0,I)\), yields \(z\sim q_\phi\).
+\step Objective \(\widehat L_{\mathrm{rec}}=\log p_\theta(x\mid z,u)\); chain rule
+\(\nabla_\phi\widehat L_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi\).
+\end{solsteps}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\section{Problem 2. Hierarchical VAEs}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[Homework 2, problem 2.1]
+Prove \(\log p_\theta(x)=L_H+\KL(q(z_1,z_2\mid x)\|p(z_1,z_2\mid x))\) and the decomposed form of \(L_H\) with reconstruction, \(\KL(q(z_2\mid x)\|p(z_2))\), and \(\E_{q(z_2\mid x)}[\KL(q(z_1\mid z_2,x)\|p(z_1\mid z_2))]\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 2.1]
+\begin{solsteps}
+\step Same ELBO--KL identity as in 1.1, now on \((z_1,z_2)\). See Figure~\ref{fig:hvae}.
+\step Expand \(\log(p(x,z_1,z_2)/q)\) with the given factorizations; identify the two KL terms. The inner KL is averaged under \(q(z_2\mid x)\) because that is the variational marginal used in \(\E_q\).
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 2.2]
+Prove \(L_H=L_M-\E_{q(z_1\mid x)}[\KL(q(z_2\mid z_1,x)\|p(z_2\mid z_1))]\), hence \(L_H\le L_M\), characterize equality and the maximizing conditional, and derive the variational representation of \(\log p_\theta(z_1)\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 2.2]
+\begin{solsteps}
+\step Rewrite \(q(z_1,z_2\mid x)=q(z_1\mid x)q(z_2\mid z_1,x)\) and compare to \(L_M\). Nonnegative inner KL \(\Rightarrow L_H\le L_M\).
+\step Equality iff \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) \(q(z_1\mid x)\)-a.e.; that conditional maximizes \(L_H\) for fixed marginal \(q(z_1\mid x)\).
+\step For auxiliary \(r(z_2\mid z_1)\), expand \(\KL(r\|p(z_2\mid z_1))\) to obtain
+\(\log p(z_1)=\E_r[\log p(z_1\mid z_2)]-\KL(r\|p(z_2))+\KL(r\|p(z_2\mid z_1))\).
+Supremum over \(r\) drops the last KL; attained at \(r=p(z_2\mid z_1)\).
+\end{solsteps}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\section{Problem 3. Flow-based priors}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[Homework 2, problem 3.1]
+Derive the ELBO with flow prior \(p_\psi\) and the stated expansion of \(\KL(q\|p_\psi)\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 3.1]
+\begin{solsteps}
+\step Change of variables:
+\(\log p_\psi(z)=\log p_0(f_\psi^{-1}(z))-\log|\det J_{f_\psi}(f_\psi^{-1}(z))|\).
+\step Ordinary VAE ELBO with prior \(p_\psi\); substitute into \(\KL(q\|p_\psi)\).
+\end{solsteps}
+\begin{pitbox}[Jacobian sign]
+The density carries a \emph{minus} log-det of the forward map. The \(+\) inside the PDF's KL expansion comes from \(-\log p_\psi\).
+\end{pitbox}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 3.2]
+Prove generative equivalence of the \(z\)- and \(u\)-parameterizations, derive \(r_{\phi,\psi}\), prove KL equality, and show with \(f(u_1,u_2)=(u_1,u_2+u_1^2)\) and diagonal-Gaussian \(q(z)\) that \(r(u)\) is not diagonal Gaussian.
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 3.2]
+\begin{solsteps}
+\step \(\int p_\theta(x\mid f(u))p_0(u)\,du\) equals \(\int p_\theta(x\mid z)p_\psi(z)\,dz\) by change of variables.
+\step \(r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|\); KL invariant under the bijection.
+\step For the given \(f\), \(\det J_f=1\) and
+\(\log r\propto -\frac12(u_1^2+(u_2+u_1^2)^2)\) has \(u_1^4\) and \(u_2 u_1^2\): not Gaussian.
+Restricted diagonal-Gaussian families are not closed under the map, so ELBO \emph{optimization} diverges even though generative models agree.
+\end{solsteps}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\section{Problem 4. Normalizing flows and dequantization}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[Homework 2, problem 4.1]
+Prove invertibility of the affine coupling, give the inverse, prove
+\(\log p_\theta(y)=\log p_0(f^{-1}(y))-\sum_j s_{\theta,j}(y_A)\), and explain tractable determinants.
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 4.1]
+\begin{solsteps}
+\step Inverse: \(h_A=y_A\), \(h_B=(y_B-t(y_A))\odot e^{-s(y_A)}\). See Figure~\ref{fig:coupling}.
+\step Jacobian block-triangular with diagonal \(\mathrm{diag}(e^{s(h_A)})\); \(\log|\det J|=\sum s_j(y_A)\).
+\step Neural \(s,t\) never enter a dense determinant---only the diagonal scales do.
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 4.2]
+Prove \(P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du\), that \(P_\theta\) is a pmf, and distinguish \(p_\theta(x)\) from \(P_\theta(x)\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 4.2]
+\begin{solsteps}
+\step \(P(y\in B_x)=\int_{B_x}p_\theta=\int_{[0,1)^D}p_\theta(x+u)\,du\).
+\step Nonnegative integrand; sum over \(x\in\Z^D\) reconstitutes \(\int_{\R^D}p_\theta=1\).
+\step \(p_\theta(x)\) is a density value; \(P_\theta(x)\) is probability mass (bin volume).
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 4.3]
+Prove the variational dequantization lower bound and the entropy form of \(L_{\mathrm{DQ}}\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 4.3]
+\begin{solsteps}
+\step Importance sampling + Jensen:
+\(\log P_\theta(x)\ge\E_{q_\phi}[\log(p_\theta(x+u)/q_\phi(u\mid x))]\).
+\step Expand to \(\E[\log p_\theta(x+u)]+H(q_\phi(\cdot\mid x))\).
+Likelihood fits the flow inside the bin; entropy rewards diffuse dequantization noise.
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 4.4]
+Prove \(\log P_\theta-L_{\mathrm{DQ}}=\KL(q_\phi\|r_\theta)\); analyze uniform dequantization; derive the flow-based objective.
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 4.4]
+\begin{solsteps}
+\step Direct expansion of \(\KL(q\|r)\) with \(r=p_\theta(x+\cdot)/P_\theta(x)\). Tight iff \(q=r\).
+\step Uniform \(q_U\equiv 1\): \(L_U=\int_{[0,1)^D}\log p_\theta(x+u)\,du\); tight iff density flat on the bin.
+\step \(u=g_\phi(\varepsilon;x)\) yields
+\(L_{\mathrm{DQ}}=\E_{\varepsilon}[\log p_\theta(x+g)+\log|\det J_g|-\log p_0(\varepsilon)]\).
+Learned \(q\) can match \(r_\theta\); uniform generally cannot.
+\end{solsteps}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\section{Problem 5. Glow \(1\times 1\) convolutions}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[Homework 2, problem 5.1]
+Prove invertibility iff \(\det W\neq 0\), give the inverse, and prove \(\log|\det J|=HW\log|\det W|\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 5.1]
+\begin{solsteps}
+\step Per-site map \(v\mapsto Wv\) invertible iff \(\det W\neq 0\); inverse \(W^{-1}\) at every \((i,j)\).
+\step Full Jacobian is block-diagonal with \(HW\) copies of \(W\); take log-abs-det. See Figure~\ref{fig:glow}.
+\end{solsteps}
+\end{hwsolbox}
+
+\begin{hwqbox}[Homework 2, problem 5.2]
+For \(W=PL(U+\diag(s))\), prove \(\log|\det W|=\sum_i\log|s_i|\) and \(\log|\det J|=HW\sum_i\log|s_i|\).
+\end{hwqbox}
+\begin{hwsolbox}[Homework 2, problem 5.2]
+\begin{solsteps}
+\step \(\det P=\pm 1\), \(\det L=1\), \(\det(U+\diag(s))=\prod s_i\).
+\step Absolute values: \(\log|\det W|=\sum\log|s_i|\); multiply by \(HW\).
+\end{solsteps}
+\noindent\textit{Numeric:} random \(P,L,U\) with \(s=(1.5,-0.5,2,0.8)\): \texttt{slogdet}$(W)$ matched \(\sum\log|s_i|\) to \(10^{-16}\).
+\end{hwsolbox}
+
+\end{document}

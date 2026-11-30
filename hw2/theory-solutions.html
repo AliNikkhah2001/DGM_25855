@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 2 — Theory solutions · DGM 25855</title>
+<link rel="stylesheet" href="../assets/theory-solution.css">
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']],
+      processEscapes: true
+    },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="theory-hw">
+<div class="wrap">
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="./">Homework 2</a>
+    <a href="./theory-solutions.html" aria-current="page">Theory solutions</a>
+  </nav>
+
+  <p class="crumb">Homework 2 · theoretical solutions · due Aban 27</p>
+  <h1>Homework 2 — Theoretical solutions</h1>
+  <p class="lede">
+    Collapsible prompts and numbered solutions for Problems 1–5.
+    Full write-up: <a href="theory/solutions.md">solutions.md</a> ·
+    Critique: <a href="theory/critique.md">critique.md</a> ·
+    LaTeX: <a href="theory/hw2-theory-qa.tex">hw2-theory-qa.tex</a> ·
+    PDF: <a href="theory/hw2-theory-qa.pdf">hw2-theory-qa.pdf</a>.
+  </p>
+
+  <div class="meta-bar">
+    <span>DGM 25732-1 / 25855 · Fall 2026</span>
+    <span>Handout: <a href="theory/DGM-HW2.pdf">DGM-HW2.pdf</a></span>
+    <span>VAEs · hierarchical latents · flows · Glow</span>
+  </div>
+
+  <div class="fold-toolbar" id="fold-toolbar"></div>
+
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#p1">Conditional VAEs</a></li>
+      <li><a href="#p2">Hierarchical VAEs</a></li>
+      <li><a href="#p3">Flow-based priors</a></li>
+      <li><a href="#p4">Normalizing flows &amp; dequantization</a></li>
+      <li><a href="#p5">Glow $1\times 1$ convolutions</a></li>
+    </ol>
+  </nav>
+
+  <!-- ===================== PROBLEM 1 ===================== -->
+  <section class="problem" id="p1">
+    <h2>Problem 1. Conditional VAEs</h2>
+
+    <figure style="margin:12px 0 18px;text-align:center">
+      <img src="theory/figures/cvae-plate.svg" alt="CVAE plate" width="320" height="220">
+      <figcaption style="font-size:13px;color:var(--muted)">CVAE plate: $u\to z$, $u\to x$, $z\to x$</figcaption>
+    </figure>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <p>Model $p_\theta(x,z\mid u)=p_\theta(x\mid z,u)\,p_\theta(z\mid u)$. Approximate posterior $q_\phi(z\mid x,u)$.</p>
+          <div class="part"><span class="part-id">1.1</span> Jensen proof of the conditional ELBO; independent KL-identity proof; equality case.</div>
+          <div class="part"><span class="part-id">1.2</span> Reconstruction / KL split; matched prior gap; decoder ignores $z$ and posterior collapse.</div>
+          <div class="part"><span class="part-id">1.3</span> Closed-form diagonal Gaussian KL (general + standard prior).</div>
+          <div class="part"><span class="part-id">1.4</span> Reparameterization Monte Carlo gradient for reconstruction.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 1.1</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <p class="teach-lead">Goal: lower-bound $\log p_\theta(x\mid u)$ two independent ways and characterize equality.</p>
+        <ol class="steps">
+          <li>
+            Write
+            $$p_\theta(x\mid u)=\mathbb{E}_{q_\phi}\Big[\frac{p_\theta(x,z\mid u)}{q_\phi(z\mid x,u)}\Big]$$
+            and apply concave $\log$ (Jensen) to obtain $L(\theta,\phi;x,u)$.
+            <span class="why">Why: Jensen acts under $q_\phi$, not under the true posterior.</span>
+          </li>
+          <li>
+            Expand $\mathrm{KL}(q_\phi\|p_\theta(\cdot\mid x,u))$ with Bayes’ rule; rearrange to
+            $$\log p_\theta(x\mid u)=L+\mathrm{KL}(q_\phi\|p_\theta(\cdot\mid x,u)).$$
+          </li>
+          <li>
+            $\mathrm{KL}\ge 0$ $\Rightarrow$ $L\le\log p_\theta(x\mid u)$, equality iff $q_\phi=p_\theta(\cdot\mid x,u)$ a.e.
+          </li>
+        </ol>
+        <div class="answer"><p class="a-label">Final answer</p>
+          <p>$\log p=L+\mathrm{KL}(q\|p(\cdot\mid x,u))\ge L$, equality iff $q=p(\cdot\mid x,u)$ a.e.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 1.2</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <p class="teach-lead">Goal: split the ELBO and diagnose posterior collapse.</p>
+        <ol class="steps">
+          <li>
+            $$L=\mathbb{E}_q[\log p_\theta(x\mid z,u)]-\mathrm{KL}(q_\phi(z\mid x,u)\|p_\theta(z\mid u)).$$
+            Reconstruction fits the decoder; KL pulls $q$ toward the conditional prior.
+          </li>
+          <li>
+            If $q=p(z\mid u)$, the KL vanishes and the gap is the Jensen gap
+            $\log\mathbb{E}[p(x\mid z,u)]-\mathbb{E}[\log p(x\mid z,u)]$, strict unless the decoder is a.s. constant in $z$.
+            <span class="why">Toy check: $z\sim\mathcal{N}(0,1)$, $p(0\mid z)=\mathcal{N}(0;z,1)$ gives gap $\approx 0.153\gt 0$.</span>
+          </li>
+          <li>
+            If $p(x\mid z,u)=p(x\mid u)$, then $p(z\mid x,u)=p(z\mid u)$. Matching $q$ zeros both KL and gap: posterior collapse.
+            <span class="why">Pitfall: zero regularization KL alone is not collapse.</span>
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 1.3</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>
+            Diagonal Gaussians:
+            $$\mathrm{KL}(q\|p)=\frac12\sum_{i=1}^d\Big(\log\frac{\sigma_{p,i}^2}{\sigma_{q,i}^2}+\frac{\sigma_{q,i}^2+(\mu_{q,i}-\mu_{p,i})^2}{\sigma_{p,i}^2}-1\Big).$$
+          </li>
+          <li>
+            Standard prior $\mathcal{N}(0,I)$:
+            $$\frac12\sum_i\big(\mu_{q,i}^2+\sigma_{q,i}^2-1-\log\sigma_{q,i}^2\big).$$
+          </li>
+        </ol>
+        <div class="answer"><p class="a-label">Numeric check</p>
+          <p>$\mu_q=(0.5,-1)$, $\sigma_q=(1.2,0.8)$, $\mu_p=(0,0.2)$, $\sigma_p=(1,1.5)$ $\Rightarrow$ $\mathrm{KL}\approx 0.7535$ (MC agrees).</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 1.4</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$z=\mu_q+\sigma_q\odot\varepsilon$, $\varepsilon\sim\mathcal{N}(0,I)$ yields $z\sim q_\phi$ (affine image of a Gaussian).</li>
+          <li>$\widehat{L}_{\mathrm{rec}}=\log p_\theta(x\mid z,u)$; $\nabla_\phi\widehat{L}_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi$.</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== PROBLEM 2 ===================== -->
+  <section class="problem" id="p2">
+    <h2>Problem 2. Hierarchical VAEs</h2>
+
+    <figure style="margin:12px 0 18px;text-align:center">
+      <img src="theory/figures/hierarchical-vae.svg" alt="Hierarchical VAE" width="280" height="260">
+      <figcaption style="font-size:13px;color:var(--muted)">Two-layer hierarchy with $x\perp z_2\mid z_1$</figcaption>
+    </figure>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <p>$p_\theta(x,z_1,z_2)=p(z_2)p(z_1\mid z_2)p(x\mid z_1)$, $q=q(z_2\mid x)q(z_1\mid z_2,x)$.</p>
+          <div class="part"><span class="part-id">2.1</span> Hierarchical ELBO identity and decomposed $L_H$.</div>
+          <div class="part"><span class="part-id">2.2</span>$L_H$ vs $L_M$; variational representation of $\log p(z_1)$.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 2.1</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$\log p(x)=L_H+\mathrm{KL}(q(z_1,z_2\mid x)\|p(z_1,z_2\mid x))$.</li>
+          <li>
+            $$L_H=\mathbb{E}_q[\log p(x\mid z_1)]-\mathrm{KL}(q(z_2\mid x)\|p(z_2))-\mathbb{E}_{q(z_2\mid x)}[\mathrm{KL}(q(z_1\mid z_2,x)\|p(z_1\mid z_2))].$$
+            The inner KL is averaged under $q(z_2\mid x)$ because that is the variational marginal in $\mathbb{E}_q$.
+          </li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 2.2</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$L_H=L_M-\mathbb{E}_{q(z_1\mid x)}[\mathrm{KL}(q(z_2\mid z_1,x)\|p(z_2\mid z_1))]\le L_M$.</li>
+          <li>Equality iff $q(z_2\mid z_1,x)=p(z_2\mid z_1)$; that conditional maximizes $L_H$ for fixed $q(z_1\mid x)$.</li>
+          <li>
+            For auxiliary $r(z_2\mid z_1)$:
+            $\log p(z_1)=\mathbb{E}_r[\log p(z_1\mid z_2)]-\mathrm{KL}(r\|p(z_2))+\mathrm{KL}(r\|p(z_2\mid z_1))$.
+            Supremum over $r$ attained at $r=p(z_2\mid z_1)$.
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== PROBLEM 3 ===================== -->
+  <section class="problem" id="p3">
+    <h2>Problem 3. Flow-based priors in VAEs</h2>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <p>Prior $u\sim\mathcal{N}(0,I)$, $z=f_\psi(u)$, decoder $p_\theta(x\mid z)$.</p>
+          <div class="part"><span class="part-id">3.1</span> Flow-prior ELBO and KL expansion.</div>
+          <div class="part"><span class="part-id">3.2</span> Equivalent $u$-model; pushforward $r$; diagonal-Gaussian obstruction.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 3.1</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$\log p_\psi(z)=\log p_0(f^{-1}(z))-\log|\det J_f(f^{-1}(z))|$.</li>
+          <li>$L=\mathbb{E}_q[\log p_\theta(x\mid z)]-\mathrm{KL}(q\|p_\psi)$ with the PDF expansion of the KL.</li>
+        </ol>
+        <div class="note">Watch the Jacobian sign: density uses $-\log|\det J_{\mathrm{forward}}|$.</div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 3.2</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$\tilde{p}(x\mid u)=p_\theta(x\mid f(u))$ induces the same marginal on $x$ as $p_\theta(x\mid z)p_\psi(z)$.</li>
+          <li>$r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|$; $\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)$.</li>
+          <li>
+            For $f(u_1,u_2)=(u_1,u_2+u_1^2)$ and $q=\mathcal{N}(0,I_2)$: $\det J=1$ and
+            $\log r\propto -\frac12(u_1^2+(u_2+u_1^2)^2)$ is not Gaussian.
+            Generative models match; restricted diagonal-$q$ optimization does not.
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== PROBLEM 4 ===================== -->
+  <section class="problem" id="p4">
+    <h2>Problem 4. Normalizing flows &amp; dequantization</h2>
+
+    <figure style="margin:12px 0 18px;text-align:center">
+      <img src="theory/figures/affine-coupling.svg" alt="Affine coupling" width="420" height="180">
+      <figcaption style="font-size:13px;color:var(--muted)">Affine coupling with triangular Jacobian</figcaption>
+    </figure>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <div class="part"><span class="part-id">4.1</span> Affine coupling: inverse, log-density, tractable det.</div>
+          <div class="part"><span class="part-id">4.2</span> Discrete mass $P_\theta(x)$ via bin integral; pmf axioms.</div>
+          <div class="part"><span class="part-id">4.3</span> Variational dequantization bound and entropy form.</div>
+          <div class="part"><span class="part-id">4.4</span> KL gap; uniform vs flow dequantization.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 4.1</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>Inverse: $h_A=y_A$, $h_B=(y_B-t(y_A))\odot e^{-s(y_A)}$.</li>
+          <li>Block-triangular Jacobian $\Rightarrow$ $\log|\det J|=\sum_j s_j(y_A)$; density uses $-\sum s_j$.</li>
+          <li>Neural $s,t$ never require a dense determinant—only diagonal scales.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 4.2</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du$.</li>
+          <li>$P_\theta\ge 0$; $\sum_x P_\theta(x)=1$ by partitioning $\mathbb{R}^D$.</li>
+          <li>$p_\theta(x)$ is a density value; $P_\theta(x)$ is probability mass over the unit cube (dequantization volume).</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 4.3</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>Importance sampling + Jensen $\Rightarrow$ $\log P_\theta\ge L_{\mathrm{DQ}}=\mathbb{E}_q[\log(p_\theta(x+u)/q(u\mid x))]$.</li>
+          <li>$L_{\mathrm{DQ}}=\mathbb{E}_q[\log p_\theta(x+u)]+H(q(\cdot\mid x))$.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 4.4</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$\log P_\theta-L_{\mathrm{DQ}}=\mathrm{KL}(q\|r_\theta)$ with $r_\theta=p_\theta(x+\cdot)/P_\theta(x)$; tight iff $q=r_\theta$.</li>
+          <li>Uniform: $L_U=\int\log p_\theta(x+u)\,du$; tight iff density flat on the bin.</li>
+          <li>Flow $u=g_\phi(\varepsilon;x)$:
+            $L_{\mathrm{DQ}}=\mathbb{E}_\varepsilon[\log p_\theta(x+g)+\log|\det J_g|-\log p_0(\varepsilon)]$.
+            Learned $q$ can match $r_\theta$; uniform generally cannot.
+          </li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <!-- ===================== PROBLEM 5 ===================== -->
+  <section class="problem" id="p5">
+    <h2>Problem 5. Glow invertible $1\times 1$ convolutions</h2>
+
+    <figure style="margin:12px 0 18px;text-align:center">
+      <img src="theory/figures/glow-1x1.svg" alt="Glow 1x1" width="400" height="160">
+      <figcaption style="font-size:13px;color:var(--muted)">Same $W$ at every spatial site; LU log-det</figcaption>
+    </figure>
+
+    <details class="fold question-fold" open>
+      <summary><span class="fold-label">Question</span><span class="fold-hint">click to collapse</span></summary>
+      <div class="fold-body">
+        <div class="question-box">
+          <div class="part"><span class="part-id">5.1</span> Invertibility and $\log|\det J|=HW\log|\det W|$.</div>
+          <div class="part"><span class="part-id">5.2</span> LU parameterization: $\log|\det W|=\sum\log|s_i|$.</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 5.1</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>Per-site map invertible iff $\det W\neq 0$; inverse $W^{-1}$ everywhere.</li>
+          <li>Full Jacobian is block-diagonal with $HW$ copies of $W$ $\Rightarrow$ $\log|\det J|=HW\log|\det W|$.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fold solution-fold">
+      <summary><span class="fold-label">Solution — 5.2</span><span class="fold-hint">click to expand</span></summary>
+      <div class="fold-body solution-body">
+        <ol class="steps">
+          <li>$W=PL(U+\mathrm{diag}(s))$: $\det P=\pm 1$, $\det L=1$, $\det(U+\mathrm{diag}(s))=\prod s_i$.</li>
+          <li>$\log|\det W|=\sum_i\log|s_i|$; $\log|\det J|=HW\sum_i\log|s_i|$.</li>
+        </ol>
+        <div class="answer"><p class="a-label">Numeric check</p>
+          <p>$s=(1.5,-0.5,2,0.8)$: <code>slogdet(W)</code> matched $\sum\log|s_i|$ to $10^{-16}$.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <p class="refs">
+    Kingma &amp; Welling (VAE); Sohn et al. (CVAE); Sønderby et al. (Ladder VAE);
+    RealNVP; Flow++; Glow. See also <a href="theory/critique.md">critique.md</a>.
+  </p>
+</div>
+
+<script src="../assets/theory-solution.js"></script>
+</body>
+</html>

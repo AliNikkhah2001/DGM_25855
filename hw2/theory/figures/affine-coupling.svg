@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 180" width="420" height="180" role="img" aria-label="Affine coupling layer">
+  <rect x="20" y="30" width="90" height="40" rx="6" fill="#e7f0f7" stroke="#1f4e79" stroke-width="1.5"/>
+  <text x="65" y="55" text-anchor="middle" font-family="Georgia, serif" font-size="14">h_A</text>
+  <rect x="20" y="100" width="90" height="40" rx="6" fill="#e7f0f7" stroke="#1f4e79" stroke-width="1.5"/>
+  <text x="65" y="125" text-anchor="middle" font-family="Georgia, serif" font-size="14">h_B</text>
+  <rect x="280" y="30" width="120" height="40" rx="6" fill="#f3ecf6" stroke="#5c3d6e" stroke-width="1.5"/>
+  <text x="340" y="55" text-anchor="middle" font-family="Georgia, serif" font-size="13">y_A = h_A</text>
+  <rect x="260" y="100" width="140" height="40" rx="6" fill="#f3ecf6" stroke="#5c3d6e" stroke-width="1.5"/>
+  <text x="330" y="125" text-anchor="middle" font-family="Georgia, serif" font-size="12">y_B = h_B ™ e^{s} + t</text>
+  <defs>
+    <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1c1915"/>
+    </marker>
+  </defs>
+  <line x1="112" y1="50" x2="276" y2="50" stroke="#1c1915" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <line x1="112" y1="120" x2="256" y2="120" stroke="#1c1915" stroke-width="1.6" marker-end="url(#arr3)"/>
+  <path d="M110,55 C180,55 200,100 258,115" fill="none" stroke="#1d6a5a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr3)"/>
+  <text x="175" y="88" font-family="Georgia, serif" font-size="11" fill="#1d6a5a">s(h_A), t(h_A)</text>
+  <text x="210" y="165" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#5c564c">log|det J| = £ s_j(h_A)</text>
+</svg>

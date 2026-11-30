@@ -35,6 +35,15 @@
       <a href="tutorial.pdf">Read the PDF</a>
     </article>
     <article>
+      <h2>Theory Q/A</h2>
+      <p>Problems 1–6 as question/solution boxes, packaged from the existing solutions, with a critique section.</p>
+      <a href="theory/hw1-theory-qa.pdf">Q/A PDF</a>
+      ·
+      <a href="critique.md">Critique</a>
+      ·
+      <a href="theory/hw1-theory-qa.tex">LaTeX source</a>
+    </article>
+    <article>
       <h2>Written solutions</h2>
       <p>The solution set, and the pass that checked it against the lecture notes.</p>
       <a href="solutions.md">Solutions</a>
@@ -46,14 +55,19 @@
       <p>The LaTeX for the guide, and the figures used in it.</p>
       <a href="tutorial.tex">tutorial.tex</a>
       ·
+      <a href="tutorial.pdf">tutorial.pdf</a>
+      ·
+      <a href="study.html">study.html</a>
+      ·
       <a href="figures/">Figures</a>
     </article>
     <article class="wide">
       <h2>Coding assignment</h2>
-      <p>Order-agnostic MADE and a class-conditional gated PixelCNN. Each row below is one digit class. The supplied CNN reads 91 of these 100 samples as the class they were conditioned on.</p>
+      <p>Order-agnostic MADE and a class-conditional gated PixelCNN. Each row below is one digit class. On a fresh CUDA re-run the supplied CNN reads 85 of these 100 samples as the class they were conditioned on (PixelCNN test NLL 0.172 bits/dim).</p>
+      <p><a href="chw1/results.html">Simulation results sheet</a> · <a href="chw1/DGM_CHW1.ipynb">Notebook</a> · <a href="chw1/">Code and checkpoints</a></p>
       <figure>
         <img src="chw1/outputs/conditional_samples.png" alt="Ten by ten grid of generated MNIST digits, one class per row">
-        <figcaption>Class-conditional samples from the fine-tuned PixelCNN. <a href="chw1/">Code, notebook, and checkpoints</a>.</figcaption>
+        <figcaption>Class-conditional samples from the gated PixelCNN.</figcaption>
       </figure>
     </article>
   </div>

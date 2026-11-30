@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 260" width="280" height="260" role="img" aria-label="Hierarchical VAE">
+  <circle cx="140" cy="40" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="140" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="15">z‚</text>
+  <circle cx="140" cy="120" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="140" y="125" text-anchor="middle" font-family="Georgia, serif" font-size="15">z</text>
+  <circle cx="140" cy="200" r="22" fill="#e7f0f7" stroke="#1f4e79" stroke-width="2"/>
+  <text x="140" y="205" text-anchor="middle" font-family="Georgia, serif" font-size="15">x</text>
+  <defs>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1c1915"/>
+    </marker>
+  </defs>
+  <line x1="140" y1="64" x2="140" y2="96" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arr2)"/>
+  <line x1="140" y1="144" x2="140" y2="176" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arr2)"/>
+  <text x="140" y="245" text-anchor="middle" font-family="Georgia, serif" font-size="12" fill="#5c564c">x ¥ z‚ | z · no direct z‚’x</text>
+</svg>

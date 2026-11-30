@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" width="400" height="160" role="img" aria-label="Glow 1x1 convolution">
+  <rect x="40" y="35" width="70" height="90" rx="6" fill="#e7f0f7" stroke="#1f4e79" stroke-width="1.5"/>
+  <text x="75" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="14">X</text>
+  <text x="75" y="95" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#5c564c">C×H×W</text>
+  <rect x="290" y="35" width="70" height="90" rx="6" fill="#f3ecf6" stroke="#5c3d6e" stroke-width="1.5"/>
+  <text x="325" y="75" text-anchor="middle" font-family="Georgia, serif" font-size="14">Y</text>
+  <text x="325" y="95" text-anchor="middle" font-family="Georgia, serif" font-size="10" fill="#5c564c">same</text>
+  <defs>
+    <marker id="arr4" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1c1915"/>
+    </marker>
+  </defs>
+  <line x1="114" y1="80" x2="286" y2="80" stroke="#1c1915" stroke-width="1.8" marker-end="url(#arr4)"/>
+  <text x="200" y="68" text-anchor="middle" font-family="Georgia, serif" font-size="12">Y:,i,j = W X:,i,j</text>
+  <text x="200" y="145" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#5c564c">log|det J| = HW £ log|s_i|  (W = PL(U+diag(s)))</text>
+</svg>

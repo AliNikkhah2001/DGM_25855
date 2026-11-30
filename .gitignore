@@ -8,3 +8,8 @@ study/dgm-theory-guide.log
 study/dgm-theory-guide.out
 study/dgm-theory-guide.toc
 hw2/simulation/vae_homework_2026_fashion/
+.ipynb_checkpoints/
+hw2/simulation/data/
+hw2/simulation/dgm_flow_assignment/
+hw2/simulation/vae_homework_2026_prior/
+hw2/simulation/vae_homework_2026_restoration/
