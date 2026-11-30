@@ -9,7 +9,9 @@ study/dgm-theory-guide.toc
 
 # Real files >200MB — placeholders tracked instead (see *.PLACEHOLDER)
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz
-hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz.part_*
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz.part_00
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz.part_01
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin
-hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_*
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_00
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_01
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/test_X.bin
