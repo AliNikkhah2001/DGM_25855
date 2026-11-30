@@ -1,0 +1,7 @@
+PLACEHOLDER (file not stored in git; exceeds 200 MiB policy)
+path: hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/test_X.bin
+bytes: 221184000
+mib: 210.94
+sha256_ends1mib: d9d3ca7160ff14ec048c7587a9e0142a58f8ac7f18e4eaa0bc653568ff12315d
+note: Keep the real file locally for experiments. Reconstruct STL-10 from
+      https://ai.stanford.edu/~acoates/stl10/ or the course download script.

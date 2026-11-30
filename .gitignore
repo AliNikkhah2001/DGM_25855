@@ -1,15 +1,15 @@
 .DS_Store
 __pycache__/
 *.pyc
-hw1/chw1/data/
-hw1/chw1/runs/
+.ipynb_checkpoints/
 study/dgm-theory-guide.aux
 study/dgm-theory-guide.log
 study/dgm-theory-guide.out
 study/dgm-theory-guide.toc
-hw2/simulation/vae_homework_2026_fashion/
-.ipynb_checkpoints/
-hw2/simulation/data/
-hw2/simulation/dgm_flow_assignment/
-hw2/simulation/vae_homework_2026_prior/
-hw2/simulation/vae_homework_2026_restoration/
+
+# Real files >200MB — placeholders tracked instead (see *.PLACEHOLDER)
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary.tar.gz.part_*
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_*
+hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/test_X.bin

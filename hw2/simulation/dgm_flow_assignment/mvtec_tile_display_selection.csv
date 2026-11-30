@@ -1,0 +1,4 @@
+path,shallow image AUPRC,fused image AUPRC
+dgm_flow_assignment/datasets/mvtec_ad/tile/test/crack/000.png,0.3082179530612041,0.3190673236503117
+dgm_flow_assignment/datasets/mvtec_ad/tile/test/crack/001.png,0.2321025116743729,0.23847626719328807
+dgm_flow_assignment/datasets/mvtec_ad/tile/test/crack/002.png,0.2676189987525273,0.28296685553475276

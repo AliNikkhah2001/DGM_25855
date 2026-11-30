@@ -1,0 +1,7 @@
+{
+  "luminance_mae_after_rgb_clipping": 0.00013998894428368658,
+  "mean_pairwise_chroma_difference_from_first": 0.021523263305425644,
+  "true_chroma_abs_mean": 0.036987561732530594,
+  "sampled_chroma_abs_mean": 0.018979258835315704,
+  "training_steps": 3500
+}

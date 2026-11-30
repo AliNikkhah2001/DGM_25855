@@ -1,0 +1,2 @@
+category,train_images,test_images,shallow pixel AUROC,deep pixel AUROC,fused pixel AUROC,fused pixel AUPRC,baseline pixel AUROC,image AUROC
+tile,230,117,0.8265167576834518,0.758673605547838,0.8355086563040479,0.2796933883061886,0.6574755479027092,0.8870851370851371
