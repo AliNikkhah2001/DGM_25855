@@ -3,12 +3,23 @@
   "title": "Convexity & optimization intuition",
   "slides": [
     {
-      "title": "Convex sets and convex functions",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Calculus refresh module; vectors in \\(\\mathbb{R}^d\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Convex function</p><p>\\(f\\) is convex if for all \\(x,y\\) and \\(t\\in[0,1]\\),</p>\\[f(tx+(1-t)y)\\le t f(x)+(1-t)f(y).\\]<p>\\(-\\log\\) is convex; \\(\\log\\) is concave.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this course mentions convexity</p><p>You will not solve a constrained convex program by hand in HW2. You need convexity language for Jensen, for KL as a Bregman divergence of negative entropy, and for recognizing when a bound is tight.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>ELBO-style objectives lean on a small convexity toolkit even when the neural net itself is wildly nonconvex. I need: what a <strong>convex set</strong> is, what a <strong>convex function</strong> is (epigraph / chord picture), why <strong>Jensen</strong> follows, why \\(-\\log\\) / KL behave nicely in the variational distribution for fixed target, and why \u201clocal min = global min\u201d intuition applies to convex problems \u2014 without pretending SGD on a VAE is convex.</p></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> convex sets/functions; Jensen; concave log; training intuition. <strong>Hop 1:</strong> convex-set, convex-function-epigraph, Jensen, concave-log, local-min-is-global. <strong>Hop 2:</strong> line segment, sublevel set, expectation, first-order characterization. You need hop 2 because \u201cchord above graph\u201d is a statement about line segments, and Jensen is an expectation statement.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A set is <em>convex</em> if it contains every line segment between its points. A function is <em>convex</em> if its epigraph is a convex set (equivalently, chords lie above the graph). <em>Jensen</em> turns that into an expectation inequality.</p></aside>",
       "sources": [
         {
-          "label": "Boyd & Vandenberghe, Convex Optimization (free PDF)",
-          "href": "https://web.stanford.edu/~boyd/cvxbook/"
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
         }
       ],
       "videos": [
@@ -19,15 +30,266 @@
       ]
     },
     {
-      "title": "What \"training\" means here",
-      "html": "<aside class=\"box def\"><p class=\"box-title\">Empirical risk / likelihood</p><p>VAE and flow training maximize an average log-likelihood (or ELBO) over a dataset using stochastic gradients.</p></aside><ul><li>Parameters \\(\\theta\\) live in a high-dimensional Euclidean space</li><li>Minibatch gradients approximate the full gradient (Monte Carlo over data)</li><li>Adam / SGD are first-order methods\u2014no Hessian required for the homework</li></ul><aside class=\"box watch\"><p class=\"box-title\">Nonconvex landscape</p><p>Neural ELBOs and flow likelihoods are nonconvex. Local optima exist. The math of the bound still holds at every parameter value even when optimization is imperfect.</p></aside>",
+      "title": "History: Boyd toolkit meets ELBO",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did these ideas show up?</p><p>Convex analysis is old; the modern ML-facing packaging is Boyd &amp; Vandenberghe\u2019s free book <cite>Convex Optimization</cite> and the EE364a lectures/slides (chord pictures, epigraphs, Jensen for random variables). MacKay uses convexity of \\(-\\log\\) to prove Gibbs\u2019 inequality (KL \u2265 0). This course borrows that path for ELBO gaps without requiring a full convex-opt course.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why separate \u201cconvex objective pieces\u201d from \u201cnonconvex nets\u201d</p><p><em>Why</em> the research gap note matters: KL\\((q\\|p)\\) is convex in \\(q\\) for fixed \\(p\\) in the space of distributions, but a neural parameterization \\(q_\\phi\\) makes the map \\(\\phi\\mapsto\\mathrm{KL}(q_\\phi\\|p)\\) nonconvex. Training can have bad local minima in \\(\\phi\\) even when the abstract variational problem looks convex.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course arc</p><p>Calculus refresh (log concavity) \u2192 this module \u2192 probability/KL \u2192 VAE ELBO. Outside: any variational inference or convex ML homework.</p></aside>",
       "sources": [
         {
-          "label": "Deep Learning Book \u2014 ch. Optimization",
-          "href": "https://www.deeplearningbook.org/contents/optimization.html"
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay \u00a72.6 Gibbs excerpt",
+          "href": "http://www.inference.org.uk/mackay/itprnn/ps/22.40.pdf",
+          "kind": "web"
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Hop 2: line segments &amp; sublevel sets",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: line segment</p><p>For points \\(x,y\\) in a vector space, the <strong>line segment</strong> is \\(\\{tx+(1-t)y: t\\in[0,1]\\}\\). Every convexity definition starts here: \u201cclosed under taking segments.\u201d</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: sublevel set</p><p>For \\(f:\\mathbb{R}^n\\to\\mathbb{R}\\) and \\(\\alpha\\in\\mathbb{R}\\), the <strong>sublevel set</strong> is \\(\\{x:f(x)\\le\\alpha\\}\\). If \\(f\\) is convex, every sublevel set is a convex set (Boyd Ch.3). The converse is false \u2014 sublevel convexity alone does not imply convex \\(f\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>The disk \\(\\{x:\\|x\\|\\le 1\\}\\) is convex: segments between points in the disk stay inside. The unit circle alone is not a convex set \u2014 the segment between opposite points goes through the origin, which is missing.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop exists</p><p>You need segments before \u201cconvex set,\u201d and sublevel sets before talking about constrained optimization pictures that appear in Boyd slides.</p></aside><aside class=\"box think\"><p class=\"box-title\">Segments are the atoms of convexity</p><p>Every later definition \u2014 convex set, convex function, Jensen \u2014 is \u201cwhat happens on a segment.\u201d If a set has a dent, some segment escapes. If a function has a chord under the graph, convexity fails. Drawing one segment before writing symbols has saved me from false claims more than once.</p><p>Sublevel sets being convex is useful for intuition (\u201csublevel blobs have no dents\u201d) but does not by itself prove the function is convex \u2014 need the epigraph / chord definition for that.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "CS229 Convex Optimization Overview",
+          "href": "https://web.stanford.edu/class/cs224n/readings/cs229-cvxopt.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: expectation &amp; first-order view",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: expectation (again, for Jensen)</p><p>A finite expectation \\(\\mathbb{E}_w[X]=\\sum_i w_i x_i\\) with \\(w_i\\ge 0\\), \\(\\sum w_i=1\\) is a convex combination \u2014 literally a multi-point segment. Continuous expectations are limits of such combinations.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">First-order characterization (local derivation sketch)</p><p>If \\(f\\) is differentiable and convex, then \\(f(y)\\ge f(x)+\\nabla f(x)^\\top(y-x)\\) for all \\(x,y\\). <em>Why</em>: the graph lies above every tangent. Conversely, this inequality for all pairs implies convexity. Boyd uses it constantly; we only need the geometric reading here.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>For \\(f(x)=x^2\\), \\(\\nabla f(x)=2x\\), so \\(y^2\\ge x^2+2x(y-x)=2xy-x^2\\), which rearranges to \\((y-x)^2\\ge 0\\). Checks out.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if f is not differentiable?</p><p>Use subgradients. ReLU and \\(\\ell_1\\) live here. This course\u2019s KL/\\(-\\log\\) stories are smooth on the positive orthant / density interiors we care about.</p></aside><aside class=\"box think\"><p class=\"box-title\">Tangents as certificates</p><p>The first-order inequality says every tangent plane is a global underestimator for a differentiable convex function. That is why convex optimization can trust local gradient information in a way nonconvex training cannot. For \\(-\\log\\), the tangent story plus Jensen is how Gibbs/KL nonnegativity gets off the ground in MacKay\u2019s write-up.</p><p>If differentiability fails, subgradients play the same role \u2014 mentioned so ReLU world does not feel like a different subject.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: convex sets",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 440 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Convex disk versus non-convex crescent\">\n  <text x=\"70\" y=\"24\" font-size=\"13\" fill=\"#3e4a59\">convex disk</text>\n  <circle cx=\"100\" cy=\"110\" r=\"55\" fill=\"none\" stroke=\"#1f4e79\" stroke-width=\"2.5\"/>\n  <circle cx=\"70\" cy=\"95\" r=\"4\" fill=\"#8d3b2e\"/>\n  <circle cx=\"130\" cy=\"125\" r=\"4\" fill=\"#8d3b2e\"/>\n  <line x1=\"70\" y1=\"95\" x2=\"130\" y2=\"125\" stroke=\"#8d3b2e\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n  <text x=\"280\" y=\"24\" font-size=\"13\" fill=\"#3e4a59\">not convex (crescent)</text>\n  <path d=\"M 280 60 A 55 55 0 1 1 280 160 A 45 45 0 1 0 280 60\" fill=\"none\" stroke=\"#8d3b2e\" stroke-width=\"2.5\"/>\n  <circle cx=\"255\" cy=\"100\" r=\"4\" fill=\"#1f4e79\"/>\n  <circle cx=\"310\" cy=\"120\" r=\"4\" fill=\"#1f4e79\"/>\n  <line x1=\"255\" y1=\"100\" x2=\"310\" y2=\"120\" stroke=\"#c0392b\" stroke-width=\"1.5\" opacity=\"0.7\"/>\n  <text x=\"200\" y=\"185\" font-size=\"11\" fill=\"#5c564c\">segment stays inside iff set is convex</text>\n</svg><div class=\"cap\">Convex = no dents. A crescent fails because chords can leave the set.</div></figure>\n<aside class=\"box think\"><p class=\"box-title\">Orient: segments before symbols</p><p>I keep catching myself trying to memorize halfspace inequalities before I can draw a segment test. The whole hop rests on one picture: pick two points in the set, slide a knob \\(t\\) from zero to one, and watch the blend \\(tx+(1-t)y\\). If any interior point on that segment falls outside, convexity is dead on arrival \u2014 no theorem rescue needed.</p><p><em>Why</em> the probability simplex shows up in DGM: mixing coefficients \\(t\\) and \\(1-t\\) are valid weights, so \\(\\sum p_i=1\\) and \\(p_i\\ge 0\\) stay true. That is the honest convex set where KL is convex in \\(q\\) for fixed \\(p\\), before a neural net re-parameterizes \\(q\\) and wrenches the landscape.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: convex set</p><p>A set \\(C\\) is <strong>convex</strong> if for all \\(x,y\\in C\\) and \\(t\\in[0,1]\\), \\(tx+(1-t)y\\in C\\). Intuition: no dents; every segment between members stays inside.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up gallery</p><p>Convex: halfspaces, polyhedra, ellipsoids, probability simplex \\(\\{p:p_i\\ge 0,\\sum p_i=1\\}\\). Not convex: two disjoint blobs; a crescent; the set of rank-1 matrices.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why DGM cares</p><p>The probability simplex is convex \u2014 mixtures of distributions stay distributions. That is the playground where \u201cconvex in \\(q\\)\u201d statements live before neural parameterizations warp the geometry.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Is \\(\\{x:x_1 x_2\\ge 1, x_1&gt;0,x_2&gt;0\\}\\) convex? (Yes \u2014 it is a convex set; sketch or cite Boyd examples.)</p></aside><aside class=\"box watch\"><p class=\"box-title\">What if the set is unbounded?</p><p>Convexity does not require boundedness. A halfspace \\(\\{x: a^\\top x\\le b\\}\\) is convex and stretches forever; the segment test still passes. Bounded versus unbounded is a separate question from dent-free geometry.</p></aside><aside class=\"box corner\"><p class=\"box-title\">Corner: sublevel sets \\(\\neq\\) convex functions</p><p>Every sublevel \\(\\{x:f(x)\\le\\alpha\\}\\) of a convex \\(f\\) is a convex set, but a family of convex sublevel blobs does not prove \\(f\\) is convex \u2014 need the chord/epigraph definition on the next slide.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: convex functions &amp; epigraphs",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Convex function chord above graph\">\n  <line x1=\"40\" y1=\"170\" x2=\"390\" y2=\"170\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"170\" x2=\"40\" y2=\"20\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n  <path d=\"M60 150 Q 200 20 360 150\" fill=\"none\" stroke=\"#1f4e79\" stroke-width=\"3\"/>\n  <line x1=\"100\" y1=\"100\" x2=\"300\" y2=\"100\" stroke=\"#8d3b2e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"4\" fill=\"#8d3b2e\"/>\n  <circle cx=\"300\" cy=\"100\" r=\"4\" fill=\"#8d3b2e\"/>\n  <text x=\"140\" y=\"85\" font-size=\"12\" fill=\"#5c564c\">chord above curve \u21d2 convex</text>\n</svg><div class=\"cap\">Convex: graph below chords. Epigraph is the region above the graph.</div></figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: convex function &amp; epigraph</p><p>\\(f\\) is <strong>convex</strong> if for all \\(x,y\\) and \\(t\\in[0,1]\\), \\(f(tx+(1-t)y)\\le t f(x)+(1-t)f(y)\\). The <strong>epigraph</strong> \\(\\mathrm{epi} f=\\{(x,t):t\\ge f(x)\\}\\) is a convex set iff \\(f\\) is convex. Concave means \\(-f\\) is convex (log is concave).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: chord vs curve</p><p>Take \\(f(x)=x^2\\) on \\([-1,2]\\). Chord from \\((-1,1)\\) to \\((2,4)\\) lies above the parabola. Take \\(\\psi=\\log\\) on \\((0,\\infty)\\): chords lie <em>below</em> the curve \u2014 concave, not convex.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Italic why epigraphs</p><p><em>Why</em> introduce epi \\(f\\)? Because \u201cminimize \\(f\\)\u201d becomes \u201cfind lowest height in a convex set\u201d when \\(f\\) is convex \u2014 geometry matches optimization.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: Jensen and concave log",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Jensen from convex combinations</p><p>If \\(f\\) is convex and \\(w_i\\ge 0\\) sum to 1, \\(f(\\sum w_i x_i)\\le\\sum w_i f(x_i)\\). StatProofBook extends to integrals via LOTUS. For concave \\(\\psi=\\log\\), the inequality flips: \\(\\log\\mathbb{E}[X]\\ge\\mathbb{E}[\\log X]\\) for \\(X&gt;0\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric ELBO seed</p><p>\\(X\\in\\{1,e\\}\\) each \\(1/2\\): \\(\\log\\mathbb{E}[X]\\approx 0.620 &gt; 0.5=\\mathbb{E}[\\log X]\\). That gap is the same shape as \u201cevidence minus ELBO\u201d once you pick the right positive random variable inside.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Gibbs / KL \u2265 0</p><p>MacKay \u00a72.6: convexity of \\(-\\log\\) yields Gibbs\u2019 inequality, hence KL \u2265 0. We do not treat that as a black box \u2014 the convexity module supplies the inequality engine; the KL module writes the log-ratio average.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Using only the definition, show \\(-\\log\\) is convex on \\((0,\\infty)\\) if you may use that \\(\\log\\) is concave (or second derivative \\(1/x^2&gt;0\\) for \\(-\\log\\)).</p></aside><aside class=\"box think\"><p class=\"box-title\">From chords to ELBO gaps</p><p>Finite convex combinations are chords with multiple points. Expectations are those combinations (or their integral limits). Flip the inequality for concave \\(\\log\\) and you may lower-bound \\(\\log\\) of an average \u2014 exactly Path A. Equality needs a constant random variable, which is why a mismatched variational posterior leaves a strict gap.</p><p>When someone says \u201cby Jensen\u201d on homework, demand the concave/convex verb and the equality case in the same breath.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay \u00a72.6 Gibbs excerpt",
+          "href": "http://www.inference.org.uk/mackay/itprnn/ps/22.40.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Local min = global (convex case)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Why convex training is \u201csafe\u201d</p><p>If \\(f\\) is convex and \\(x^\\star\\) is a local minimizer, then it is global. Sketch: if some \\(y\\) had \\(f(y)&lt;f(x^\\star)\\), points on the segment near \\(x^\\star\\) would undercut the local neighborhood, contradiction. Boyd\u2019s early chapters emphasize this.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">What \u201ctraining\u201d means in DGM</p><p>VAE losses are not convex in neural parameters. The convexity we use is mostly <em>analytical</em>: to justify inequalities (Jensen, KL \u2265 0), not to claim SGD finds global minima of \\(\\phi\\). Confusing those two levels is a common \u201cI thought VAEs were convex?\u201d mistake.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Tiny contrast</p><p>Minimizing \\(x\\mapsto x^2\\) on \\(\\mathbb{R}\\) from any init with gradient descent reaches 0. Minimizing a two-layer net loss can land in different basins depending on init \u2014 nonconvex.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Applications</p><p>Course: ELBO derivation path. Outside: logistic regression / SVM convex programs in classical ML; Boyd exercises.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "CS229 Convex Optimization Overview",
+          "href": "https://web.stanford.edu/class/cs224n/readings/cs229-cvxopt.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: Jensen gap for \u2212log / log",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Feel convexity numerically</p><p>Compare the Jensen gap for convex \\(x^2\\) and concave \\(\\log\\) on editable two-point masses.</p></aside>\n<pre class=\"playground\">import math\n\nxs = [1.0, math.e]\nw = 0.5\n\ndef jensen_gap(f):\n    ex = w*xs[0] + (1-w)*xs[1]\n    return f(ex) - (w*f(xs[0]) + (1-w)*f(xs[1]))\n\nprint(\"gap for x^2 (convex; should be \u22640):\", round(jensen_gap(lambda x: x*x), 4))\nprint(\"gap for log (concave; should be \u22650):\", round(jensen_gap(math.log), 4))\nprint(\"gap for -log (convex; should be \u22640):\", round(jensen_gap(lambda x: -math.log(x)), 4))\n</pre>\n<aside class=\"box watch\"><p class=\"box-title\">What to try</p><p>Set both points equal \u2014 all gaps hit 0. Spread them apart \u2014 gaps grow. This is Boyd\u2019s chord picture in numbers.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if we optimize KL(q_\u03c6||p) over neural \u03c6?</p><p>Abstractly KL is convex in the distribution \\(q\\), but \\(\\phi\\mapsto q_\\phi\\) is a nonlinear map. Composition destroys convexity. Expect local minima, saddle points, and init sensitivity \u2014 normal deep learning, not a failure of Jensen.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if equality fails in Jensen?</p><p>Equality holds when the random variable is a.s. constant (for strictly convex/concave functions). Nondegenerate latents \u21d2 strict ELBO gap unless \\(q\\) matches the true posterior.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Operations that preserve convexity</p><p>Nonnegative weighted sums, pointwise maxima, partial minimization under conditions \u2014 Boyd Ch.3. Do not invent closure properties; look them up when composing losses.</p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">Strict vs nonstrict</p><p>\\(x\\mapsto |x|\\) is convex but not strictly convex; multiple minima exist. Strict convexity gives uniqueness.</p></aside><aside class=\"box think\"><p class=\"box-title\">Two levels of convexity</p><p>Level A: convexity in the abstract distribution \\(q\\). Level B: convexity in neural parameters \\(\\phi\\) that define \\(q_\\phi\\). Level A can hold while Level B fails spectacularly. Research gaps asked us to say this out loud so students stop claiming \u201cVAE training is convex because KL is.\u201d</p><p>Strict convexity gives unique minimizers; plain convexity allows flats. Softmax/log-sum-exp stories in Boyd exercises live here.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hard practice (Boyd Ch.3) &amp; further",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Real textbook exercises (Boyd Ch.3)</p><p>Verify convexity of standard examples; operations preserving convexity; Jensen applications; log-sum-exp. Published in the free book / additional exercises on Boyd\u2019s site \u2014 not fabricated contest problems.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Attack plan</p><p>Prefer epigraph or first-order characterizations. For Jensen problems, reduce to finite convex combinations first. Cite the book section you used so a behind-the-curve reader can flip to the same page.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Course sample</p><p>Using concave \\(\\log\\), write one line that turns \\(\\log\\mathbb{E}_{q}[p(x,z)/q(z)]\\) into an ELBO lower bound. Name the inequality; do not skip the direction. Equality case: when does the bound become tight?</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further study</p><p>Boyd Ch.2\u20133 + EE364a functions slides; StatProofBook Jensen; MacKay Gibbs excerpt; CS229 convex overview. Next: probability module\u2019s Jensen bridge, then KL. Keep the nonconvex-neural what-if in mind whenever someone claims \u201cVAEs are convex because KL is.\u201d</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Boyd Convex Optimization lectures",
+          "href": "https://www.youtube.com/playlist?list=PL3940DD9568612174"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Answer without scrolling. If convex-set definition, Jensen direction, or the neural nonconvex what-if still wobble, reopen hop 2 segments and the concave-log slide \u2014 this quiz assumes you can separate convex in \\(q\\) from nonconvex in \\(\\phi\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: convex set = every segment between members stays inside. Convex function = chord above graph; Jensen for concave \\(\\log\\) gives \\(\\mathbb{E}[\\log X]\\le\\log\\mathbb{E}[X]\\). Variational KL in \\(q\\) is convex for fixed \\(p\\), but \\(q_\\phi\\) reparameterization is not \u2014 local minima in \\(\\phi\\) are allowed.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item asks what fails if you pretend training a VAE is a convex optimization problem because KL is convex in abstract \\(q\\). SGD can stall in bad \\(\\phi\\) basins even when the ideal variational problem is convex.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Four items on sets, functions, Jensen, and the neural reparameterization trap. Draw a segment test before you read set-definition choices. Click for feedback tied back to Boyd Ch.2\u20133 vocabulary.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>Convex sets close under segments; convex functions have convex epigraphs; Jensen packages concavity into expectation inequalities; \\(-\\log\\) and KL pieces behave when distributions are honest; local=min global only in genuinely convex problems \u2014 not in end-to-end VAE training.</p></aside>",
+      "sources": [],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "A set C is convex when:",
+          "choices": [
+            "It is bounded",
+            "It contains every line segment between its points",
+            "It is a sublevel set of some function",
+            "Its boundary is smooth"
+          ],
+          "answer": "It contains every line segment between its points",
+          "why": "Definition: for x,y in C and t in [0,1], tx+(1-t)y stays in C (Boyd Ch.2)."
+        },
+        {
+          "q": "For convex f and weights w_i summing to 1, Jensen says:",
+          "choices": [
+            "f(E[X]) \u2265 E[f(X)]",
+            "f(E[X]) \u2264 E[f(X)]",
+            "f(E[X]) = E[f(X)] always",
+            "E[f(X)] \u2264 0"
+          ],
+          "answer": "f(E[X]) \u2264 E[f(X)]",
+          "why": "Convex functions lie below chords; expectation form is Jensen (StatProofBook / Boyd)."
+        },
+        {
+          "q": "Why can VAE training still have bad local minima even though KL(q||p) is convex in q?",
+          "choices": [
+            "Because KL is never convex",
+            "Because neural maps \u03c6 \u21a6 q_\u03c6 destroy convexity in the parameters \u03c6",
+            "Because Jensen does not apply to Gaussians",
+            "Because SGD cannot minimize convex functions"
+          ],
+          "answer": "Because neural maps \u03c6 \u21a6 q_\u03c6 destroy convexity in the parameters \u03c6",
+          "why": "Convexity in the distribution q does not imply convexity in neural parameters parameterizing q."
+        },
+        {
+          "q": "log is concave, so for X>0:",
+          "choices": [
+            "log E[X] \u2264 E[log X]",
+            "log E[X] \u2265 E[log X]",
+            "log E[X] = 0",
+            "E[log X] \u2265 log E[X\u00b2]"
+          ],
+          "answer": "log E[X] \u2265 E[log X]",
+          "why": "Flip Jensen\u2019s inequality for concave \u03c8=log \u2014 the ELBO engine."
+        }
+      ]
     }
   ]
 }

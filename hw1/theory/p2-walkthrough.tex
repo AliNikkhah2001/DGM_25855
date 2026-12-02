@@ -1,0 +1,761 @@
+\section{Problem 2 --- Information measures}
+
+%======================================================================
+% 2.1
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 2.1}]
+Let $x_1,\ldots,x_N$ be i.i.d.\ draws from a density $p$, and let
+$f_N = N^{-1}\sum_{n=1}^N f(x_n)$.
+Show that $f_N$ is unbiased for $\E_p[f]$ when $\E_p|f|<\infty$, derive $\Var(f_N)$ when $\mathrm{Var}_p(f)<\infty$, and use a variance bound to control tail probabilities and to relate sample size to accuracy (weak law / Chebyshev scale).
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.1}]
+\begin{thinkbox}
+Monte Carlo is the homework's first bridge from integrals to data.
+We want to know whether averaging $f(x_n)$ is a honest estimator of $\int f(x)\,p(x)\,dx$, how fast its uncertainty shrinks with $N$, and how to turn ``small variance'' into a \emph{guaranteed} statement about $|f_N-\E f|$.
+\end{thinkbox}
+
+\begin{exbox}
+Take $p$ uniform on $\{1,2,3,4\}$ and $f(x)=x$.
+Then $\E_p[f]=(1+2+3+4)/4=2.5$.
+If $N=1$, $f_N$ is just one random integer in $\{1,2,3,4\}$, so it is right \emph{on average} but can be off by up to $1.5$.
+If $N=4$ and we happen to draw every value once, $f_N=2.5$ exactly---but that is luck, not a theorem.
+\end{exbox}
+
+\stephead{Unbiasedness (linearity of expectation).}
+Assume $\E_p|f|<\infty$ so the target integral $\int f\,p$ is finite.
+Because $x_1,\ldots,x_N$ are independent copies of $x\sim p$,
+\[
+\E[f_N]
+=\E\Bigl[N^{-1}\sum_{n=1}^N f(x_n)\Bigr]
+=N^{-1}\sum_{n=1}^N \E[f(x_n)]
+=N^{-1}\cdot N\,\E_p[f]
+=\E_p[f].
+\]
+\why{Each $x_n$ has the same law as $x$, and expectation distributes over sums and over the constant $N^{-1}$.}
+
+\stephead{Variance scales like $1/N$.}
+Assume $\mathrm{Var}_p(f)=\sigma_f^2<\infty$.
+The samples are independent, so cross-terms in the variance of a sum vanish:
+\[
+\Var(f_N)
+=\Var\Bigl(N^{-1}\sum_{n=1}^N f(x_n)\Bigr)
+=N^{-2}\sum_{n=1}^N \Var(f(x_n))
+=N^{-2}\cdot N\,\sigma_f^2
+=\frac{\sigma_f^2}{N}.
+\]
+\why{Independence makes $\Cov(f(x_m),f(x_n))=0$ for $m\ne n$, and $\Var(cY)=c^2\Var(Y)$ for $c=N^{-1}$.}
+
+\stephead{From variance to a tail bound (Markov, then square the deviation).}
+Fix $\varepsilon>0$.
+Markov's inequality applied to the nonnegative random variable $(f_N-\E f)^2$ says
+\[
+\Prob\bigl(|f_N-\E f|\ge\varepsilon\bigr)
+=\Prob\bigl((f_N-\E f)^2\ge\varepsilon^2\bigr)
+\le \frac{\E[(f_N-\E f)^2]}{\varepsilon^2}
+=\frac{\Var(f_N)}{\varepsilon^2}
+=\frac{\sigma_f^2}{N\varepsilon^2}.
+\]
+\why{If a nonnegative quantity exceeds $\varepsilon^2$, its expectation cannot be smaller than $\varepsilon^2$ times that probability; inserting $\Var(f_N)=\sigma_f^2/N$ is the usual ``Chebyshev scale'' bound.}
+
+So for any desired tolerance $\varepsilon$ and failure probability $\delta$, it is enough to take
+\[
+N \ge \frac{\sigma_f^2}{\delta\,\varepsilon^2}.
+\]
+As $N\to\infty$ the bound $\sigma_f^2/(N\varepsilon^2)\to 0$ for fixed $\varepsilon>0$: this is the weak law of large numbers at rate $O(1/N)$ in \emph{probability}, and the root-mean-square error $\sqrt{\Var(f_N)}=\sigma_f/\sqrt{N}$ scales like $O(N^{-1/2})$.
+
+\begin{cornerbox}
+The bound uses only $\sigma_f^2$, not the full shape of $f(x)$.
+That is why it is safe but often pessimistic compared with a normal approximation (part~2.1(a)) or a Chernoff bound that knows the mgf.
+\end{cornerbox}
+
+\finalans{
+$f_N$ is unbiased: $\E[f_N]=\E_p[f]$.
+If $\mathrm{Var}_p(f)=\sigma_f^2<\infty$, then $\Var(f_N)=\sigma_f^2/N$.
+For all $\varepsilon>0$, $\Prob(|f_N-\E_p f|\ge\varepsilon)\le \sigma_f^2/(N\varepsilon^2)$, hence $N\ge\sigma_f^2/(\delta\varepsilon^2)$ suffices to force that probability below $\delta$.
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.1(a)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.1(a)}]
+Let $X\sim\N(1,4)$ and $f(X)=(X-1)^2$.
+For the Monte Carlo average $f_N$ of $N$ i.i.d.\ copies, find how large $N$ must be so that $\Prob(|f_N-4|\ge 1/2)\le 0.05$, using (i)~the variance bound from 2.1, (ii)~a normal quantile $1.96$, and (iii)~Chernoff bounds on $\chi^2_N$.
+Report which values are \emph{guaranteed} finite-sample bounds and which are only asymptotic approximations.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.1(a)}]
+\begin{thinkbox}
+This is the lecture's running numeric example.
+I first need $\E[f]$ and $\Var(f)$, then I rewrite $f_N$ as a scaled chi-squared variable so the event $|f_N-4|\ge 1/2$ becomes a statement about $\chi^2_N$.
+Three tools then give three different sample sizes: variance only, Gaussian tail, full mgf.
+\end{thinkbox}
+
+\begin{exbox}
+If $X=1$ almost surely, then $f=0$ always and $f_N=0$ always, so $|f_N-4|\ge 1/2$ with probability $1$.
+That is not our model, but it reminds you that ``Monte Carlo error'' is a random event, and we are bounding its probability.
+\end{exbox}
+
+\stephead{Moments of $f(X)=(X-1)^2$.}
+The variance of $X$ is $4$, so $\sigma_X=2$.
+Standardize: $Z=(X-1)/2\sim\N(0,1)$.
+Then
+\[
+f(X)=(X-1)^2 = 4Z^2.
+\]
+A squared standard normal has mean $1$ and variance $2$ (differentiate the mgf $e^{t^2/2}$ at $t=0$, or recall $\E[Z^4]=3$ so $\Var(Z^2)=3-1=2$).
+Therefore
+\[
+\E[f]=4\cdot 1=4,\qquad \Var(f)=16\cdot 2=32.
+\]
+\why{For a constant $c$, $\Var(cZ^2)=c^2\Var(Z^2)$; here $c=4$ and $\Var(Z^2)=2$.}
+
+\stephead{Distribution of $f_N$.}
+Each term $f(X_n)=4Z_n^2$ with i.i.d.\ $Z_n\sim\N(0,1)$, and $Z_n^2\sim\chi^2_1$.
+Sums of independent $\chi^2_1$ give $\chi^2_N$, so
+\[
+f_N=\frac{1}{N}\sum_{n=1}^N 4Z_n^2 = \frac{4}{N}\,\chi^2_N.
+\]
+
+The target event $|f_N-4|\ge 1/2$ is
+\[
+\Bigl|\frac{4}{N}\chi^2_N-4\Bigr|\ge\frac12
+\quad\Longleftrightarrow\quad
+|\chi^2_N-N|\ge\frac{N}{8},
+\]
+i.e.\ a \emph{relative} deviation $t=1/8$ from the mean $N$ of $\chi^2_N$.
+
+\stephead{(i) Variance bound (guaranteed).}
+From 2.1, $\Var(f_N)=32/N$.
+With $\varepsilon=1/2$,
+\[
+\Prob(|f_N-4|\ge 1/2)\le\frac{32/N}{(1/2)^2}=\frac{128}{N}.
+\]
+Require $128/N\le 0.05$, so $N\ge 128/0.05=2560$.
+\why{This is a theorem about the \emph{actual} law of $f_N$; we only plugged in $\Var(f)=32$.}
+
+\stephead{(ii) Normal quantile (not guaranteed).}
+If $f_N$ were approximately $\N(4,\,32/N)$, then $(f_N-4)/\sqrt{32/N}$ is standard normal.
+The $0.05$ two-sided Gaussian tail uses critical value $1.96$:
+\[
+\frac{1/2}{\sqrt{32/N}}\ge 1.96
+\quad\Longleftrightarrow\quad
+N\ge 32\cdot(1.96)^2\approx 491.72.
+\]
+So $N\ge 492$ is what the CLT \emph{suggests}.
+\why{The chi-squared law is skewed; a Gaussian tail is not an upper bound on the true probability at finite $N$, so this number is \textbf{not} guaranteed.}
+
+\stephead{(iii) Chernoff on $\chi^2_N$ (guaranteed).}
+For $Z\sim\N(0,1)$, $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ for $\lambda<1/2$.
+Independence gives the mgf of $\chi^2_N$ as $(1-2\lambda)^{-N/2}$.
+Optimizing Markov's inequality with this mgf yields, for $t\in(0,1)$,
+\begin{align*}
+\Prob(\chi^2_N\ge N(1+t))&\le \bigl((1+t)e^{-t}\bigr)^{N/2}=e^{-N I_+(t)},\\
+\Prob(\chi^2_N\le N(1-t))&\le \bigl((1-t)e^{t}\bigr)^{N/2}=e^{-N I_-(t)},
+\end{align*}
+with
+\[
+I_+(t)=\tfrac12\bigl(t-\log(1+t)\bigr),\qquad
+I_-(t)=\tfrac12\bigl(-\log(1-t)-t\bigr).
+\]
+At $t=1/8$, $I_+\approx 0.0036085$ and $I_-\approx 0.0042657$.
+The sum of the two tail bounds drops to $0.05$ or below at $N=950$ (check $N=949$ gives about $0.05002$).
+Nearest multiple of $50$ is $950$.
+\why{These inequalities follow from the exact mgf, so they remain valid bounds, not approximations.}
+
+\begin{cornerbox}
+\textbf{Guaranteed:} Chebyshev ($N\ge 2560$) and Chernoff ($N\ge 950$).
+\textbf{Not guaranteed:} CLT / normal quantile ($N\ge 492$).
+Chebyshev is loose because it ignores everything beyond the variance; Chernoff is tighter because it uses the whole mgf; the CLT is optimistic because it replaces a skewed law by a symmetric normal tail.
+\end{cornerbox}
+
+\finalans{
+$\E[f]=4$, $\Var(f)=32$, and $f_N=(4/N)\chi^2_N$.
+For $\Prob(|f_N-4|\ge 1/2)\le 0.05$: Chebyshev gives $N\ge 2560$ (guaranteed); CLT with $1.96$ gives $N\ge 492$ (not guaranteed); two-sided Chernoff at $t=1/8$ gives $N=950$ (guaranteed, nearest $50$).
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.1(b)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.1(b)}]
+Let $p=\N(0,1)$ and $q(\cdot)=\N(0,s^2)$.
+Estimate $\int x^2 p(x)\,dx$ by
+\[
+\hat I_N = N^{-1}\sum_{n=1}^N x_n^2\,\frac{p(x_n)}{q(x_n)},\qquad x_n\sim q.
+\]
+Discuss unbiasedness, finiteness of variance, the one-sample variance as a function of $s$, the best Gaussian scale $s$, and the optimal importance density over \emph{all} proposals.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.1(b)}]
+\begin{thinkbox}
+Sometimes direct sampling from $p$ is awkward, but we can sample from a \emph{proposal} $q$ and reweight.
+The identity $\E_q[f\,p/q]=\E_p[f]$ is the whole point; the variance of the weights $f\,p/q$ tells us whether that trick is helpful or worse than naive Monte Carlo.
+\end{thinkbox}
+
+\begin{exbox}
+Take $f(x)\equiv 1$, $p$ any density, $q=p$.
+Then every weight is $1$ and $\hat I_N=1$ always: zero variance, trivially unbiased.
+Importance sampling only becomes interesting when $q\ne p$ and we hope $q$ reduces weight variability.
+\end{exbox}
+
+\stephead{Unbiasedness for every $s>0$.}
+Define $f(x)=x^2$.
+Whenever $q(x)>0$ wherever we need the integrand (here $q=\N(0,s^2)$ is positive on $\R$),
+\[
+\E_q\Bigl[f(x)\frac{p(x)}{q(x)}\Bigr]
+=\int_{\R} f(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx
+=\int_{\R} x^2\,p(x)\,dx
+=\E_p[x^2]=1,
+\]
+because $X\sim\N(0,1)$ has $\E[X^2]=\Var(X)+\E[X]^2=1$.
+\why{This is literally the change-of-measure formula: multiply by $p/q$ and integrate against $q$ instead of $p$.}
+
+Hence $\E[\hat I_N]=1$ for every $s>0$, and $\Var(\hat I_N)=N^{-1}\Var_q(x^2 p/q)$.
+
+\stephead{When is the variance finite?}
+We need the second moment
+\[
+\E_q\Bigl[\Bigl(x^2\frac{p}{q}\Bigr)^2\Bigr]
+=\int x^4\,\frac{p(x)^2}{q(x)}\,dx.
+\]
+Write the Gaussian densities explicitly (up to the same normalizing constant $(2\pi)^{-1/2}$):
+\[
+\frac{p(x)^2}{q(x)}
+\propto \exp\Bigl(-x^2\Bigl(1-\tfrac{1}{2s^2}\Bigr)\Bigr).
+\]
+The integral $\int x^4 e^{-\beta x^2}dx$ converges iff the exponent $-\beta x^2$ at $|x|\to\infty$ is integrable on tails, i.e.\ $\beta>0$.
+Here $\beta = 1-\tfrac{1}{2s^2}$, so we need $1-\tfrac{1}{2s^2}>0$, equivalently $s>1/\sqrt{2}$.
+\why{If $s\le 1/\sqrt{2}$, the weight grows too fast at infinity and the second moment blows up---even though the \emph{first} moment (unbiasedness) stays finite.}
+
+Evaluating the Gaussian moment $\int x^4 e^{-\beta x^2}dx=(3/4)\sqrt{\pi/\beta^5}$ with $\beta=(2s^2-1)/(2s^2)$ gives the one-sample second moment
+\[
+\E_q\Bigl[\Bigl(x^2\frac{p}{q}\Bigr)^2\Bigr]=\frac{3s^6}{(2s^2-1)^{5/2}},
+\]
+so
+\[
+\Var_q\Bigl(x^2\frac{p}{q}\Bigr)=\frac{3s^6}{(2s^2-1)^{5/2}}-1.
+\]
+
+\stephead{Best Gaussian scale.}
+Set $u=s^2>1/2$ and minimize $v(u)=3u^3/(2u-1)^{5/2}$.
+On $(1/2,\infty)$, $\log v'(u)=3/u-5/(2u-1)$ vanishes at $u=3$, and $v\to\infty$ as $u\downarrow 1/2$ or $u\to\infty$, so this critical point is the minimum.
+Thus $s=\sqrt{3}$ is best among Gaussian proposals, with minimal one-sample variance
+\[
+\frac{81}{25\sqrt{5}}-1\approx 0.44897.
+\]
+Ordinary Monte Carlo from $p$ itself ($s=1$) has $\Var(x^2)=2$, much larger.
+\why{Differentiating $\log v$ is simpler than differentiating $v$ directly because $v>0$ on the admissible range.}
+
+\stephead{Optimal proposal over all densities.}
+For nonnegative $f$, the variance-minimizing choice is $q^\star(x)\propto f(x)p(x)=x^2 p(x)$.
+Here $\E_p[x^2]=1$, so $q^\star(x)=x^2 p(x)$ is already normalized.
+Then $f(x)p(x)/q^\star(x)=1$ for $x\ne 0$, so every importance weight is identically one and the estimator has variance $0$.
+\why{If the weight is constant, the sample average cannot fluctuate.}
+In practice we rarely know the normalizing constant $\int x^2 p$, so this $q^\star$ is a theoretical benchmark, not a black-box algorithm.
+
+\begin{cornerbox}
+Unbiasedness needs only $q>0$ on the support and integrability of $f p$ under $p$.
+Finite variance is a \emph{stricter} condition: $s>1/\sqrt{2}$.
+Among Gaussians, $s=\sqrt{3}$ beats $s=1$, but the zero-variance $q^\star$ shows what perfect importance sampling would look like.
+\end{cornerbox}
+
+\finalans{
+$\hat I_N$ is unbiased for every $s>0$, with $\Var(\hat I_N)=N^{-1}\bigl(3s^6/(2s^2-1)^{5/2}-1\bigr)$ when $s>1/\sqrt{2}$ (infinite otherwise).
+The best Gaussian scale is $s=\sqrt{3}$, minimal one-sample variance $(81\sqrt{5}-125)/125$.
+Over all proposals, $q^\star(x)\propto x^2 p(x)$ (here $q^\star(x)=x^2 p(x)$) gives zero variance.
+}
+\end{hwsolbox}
+
+%======================================================================
+% 2.2
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 2.2}]
+Let $\ell(x)=-\ln p_\theta(x)$ under a model $p_\theta$, draw $x_n\sim p_{\mathrm{data}}$, and define
+\[
+\widehat{\mathrm{PPL}}_N=\exp\Bigl(N^{-1}\sum_{n=1}^N \ell(x_n)\Bigr),\qquad
+\mathrm{PPL}=\exp(\E[\ell]).
+\]
+Show that $\widehat{\mathrm{PPL}}_N$ is biased above $\mathrm{PPL}$ for finite $N$, characterize when equality holds, and show consistency (convergence in probability) when $\E|\ell|<\infty$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.2}]
+\begin{thinkbox}
+Perplexity is an \emph{exponential} of an average log-loss.
+Averages behave nicely under the law of large numbers, but exponentials do not commute with expectations---that is Jensen's phenomenon.
+I need a clean bias statement plus a limit as $N\to\infty$.
+\end{thinkbox}
+
+\begin{exbox}
+Suppose $\ell(x)\equiv c$ almost surely (the model assigns the same density everywhere the data lives).
+Then $\widehat{\mathrm{PPL}}_N=e^c=\mathrm{PPL}$ exactly for every $N$: no randomness in the average, so no bias from the exponential.
+\end{exbox}
+
+\stephead{Convexity of $\exp$ and Jensen.}
+The map $t\mapsto e^t$ is convex on $\R$ because its second derivative $e^t$ is positive.
+For any random variable $Y$ and finite $N$,
+\[
+\E[e^Y]\ge e^{\E[Y]}
+\]
+with equality if and only if $Y$ is almost surely constant.
+\why{Convexity means the graph lies below the chord; averaging the inputs before applying $\exp$ always lowers the value compared with averaging after $\exp$, unless there is no variability.}
+
+Take $Y=\bar\ell_N=N^{-1}\sum_{n=1}^N \ell(x_n)$.
+Then
+\[
+\E[\widehat{\mathrm{PPL}}_N]
+=\E[\exp(\bar\ell_N)]
+\ge \exp(\E[\bar\ell_N])
+=\exp(\E[\ell])
+=\mathrm{PPL}.
+\]
+Equality holds iff $\bar\ell_N$ is a.s.\ constant, i.e.\ iff $\ell(x)$ is $p_{\mathrm{data}}$-a.s.\ constant (for $N\ge 1$ with continuous data, this means the negative log-density does not vary on the data support).
+
+\stephead{Consistency via the weak law and continuity.}
+If $\E|\ell|<\infty$, then $\E[\ell]$ is finite and the weak law of large numbers gives
+\[
+\bar\ell_N = N^{-1}\sum_{n=1}^N \ell(x_n)\xrightarrow{p}\E[\ell].
+\]
+The exponential is continuous, and convergence in probability is preserved under continuous maps, so
+\[
+\widehat{\mathrm{PPL}}_N=\exp(\bar\ell_N)\xrightarrow{p}\exp(\E[\ell])=\mathrm{PPL}.
+\]
+\why{If $\bar\ell_N$ is close to $\E[\ell]$ with high probability, then $\exp(\bar\ell_N)$ is close to $\exp(\E[\ell])$ with high probability.}
+The strong law upgrades to a.s.\ convergence if $\E|\ell|<\infty$ and we use the SLLN instead.
+
+\begin{cornerbox}
+Bias (finite $N$) and consistency ($N\to\infty$) answer different questions.
+You can be \emph{on average too high} at every finite sample size yet still \emph{concentrate} on the right limit as $N$ grows.
+Parts 2.2(a)--2.2(b) quantify how much ``too high'' in a $1/N$ expansion.
+\end{cornerbox}
+
+\finalans{
+For every finite $N$, $\E[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}$, with equality iff $\ell$ is $p_{\mathrm{data}}$-a.s.\ constant.
+If $\E|\ell|<\infty$, then $\widehat{\mathrm{PPL}}_N\to\mathrm{PPL}$ in probability (and a.s.\ under the SLLN).
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.2(a)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.2(a)}]
+Assume $\E|\ell|^3<\infty$.
+Show that
+\[
+\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\,\bigl(1+c/N+o(1/N)\bigr)
+\]
+and identify $c$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.2(a)}]
+\begin{thinkbox}
+The bias is small when $N$ is large, so I Taylor-expand $e^{\delta_N}$ around $\delta_N=\bar\ell_N-\E[\ell]$, which has mean zero and variance of order $1/N$.
+The linear term in $\delta_N$ vanishes on expectation; the quadratic term survives.
+\end{thinkbox}
+
+\begin{exbox}
+If $\ell$ is constant, $\delta_N=0$ and $\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}$ with no $1/N$ correction---consistent with $c=\Var(\ell)/2$ when $\Var(\ell)=0$.
+\end{exbox}
+
+Write $\delta_N=\bar\ell_N-\E[\ell]$.
+Then $\widehat{\mathrm{PPL}}_N=\mathrm{PPL}\cdot e^{\delta_N}$ because $\mathrm{PPL}=\exp(\E[\ell])$ and $\exp(\E[\ell]+\delta_N)=\mathrm{PPL}\,e^{\delta_N}$.
+
+Expand $e^{\delta_N}=1+\delta_N+\tfrac12\delta_N^2+\text{higher order}$.
+Taking expectations,
+\[
+\E[e^{\delta_N}]
+=1+\E[\delta_N]+\tfrac12\E[\delta_N^2]+\E[\text{cubic and beyond}].
+\]
+\why{$\E[\delta_N]=0$ kills the linear term.}
+Now $\E[\delta_N^2]=\Var(\bar\ell_N)=\Var(\ell)/N$.
+The third moment of a sample mean scales as $O(1/N^2)$ when $\E|\ell|^3<\infty$, so all terms after $\delta_N^2$ contribute $O(1/N^2)=o(1/N)$ to the expectation.
+Thus
+\[
+\E[e^{\delta_N}]=1+\frac{\Var(\ell)}{2N}+o(1/N).
+\]
+Multiply by $\mathrm{PPL}$:
+\[
+\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\Bigl(1+\frac{\Var(\ell)}{2N}+o(1/N)\Bigr),
+\]
+so $c=\Var(\ell)/2$.
+
+\begin{cornerbox}
+The coefficient $c$ depends only on the variance of the per-example loss $\ell$, not on higher moments beyond what is needed to control the remainder.
+Part 2.2(b) checks $c$ in a Gaussian model where $\Var(\ell)$ is explicit.
+\end{cornerbox}
+
+\finalans{
+$\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\,(1+c/N+o(1/N))$ with $c=\Var(\ell)/2$.
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.2(b)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.2(b)}]
+Let $p_{\mathrm{data}}=\N(0,s^2)$ and $p_\theta=\N(0,\sigma^2)$.
+Set $r=s^2/\sigma^2$.
+Derive $\mathrm{PPL}$, $\E[\widehat{\mathrm{PPL}}_N]$ in closed form, the $1/N$ bias coefficient, and discuss the regime $r>1$ (model narrower than data).
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.2(b)}]
+\begin{thinkbox}
+Here $\ell(x)$ is a quadratic in $x^2$ plus a constant, and $x_n^2$ ties to $\chi^2_N$.
+The mgf of $\chi^2_N$ will give an exact expectation of an exponential of a scaled chi-squared, not just a Taylor expansion.
+\end{thinkbox}
+
+\begin{exbox}
+If $\sigma=s$ so $r=1$, then $\ell(x)=\tfrac12\ln(2\pi s^2)+x^2/(2s^2)$ has random part proportional to a centered $\chi^2_1$ with mean contribution $1/2$ in the exponent---perplexity lines up with $\sqrt{2\pi s^2}\,e^{1/2}$ after taking the expectation.
+\end{exbox}
+
+\stephead{Per-example loss and population perplexity.}
+For $x\sim p_{\mathrm{data}}$,
+\[
+\ell(x)=\tfrac12\ln(2\pi\sigma^2)+\frac{x^2}{2\sigma^2}.
+\]
+Taking expectations under data with $\E[x^2]=s^2$,
+\[
+\E[\ell]=\tfrac12\ln(2\pi\sigma^2)+\frac{s^2}{2\sigma^2}
+=\tfrac12\ln(2\pi\sigma^2)+\frac{r}{2},
+\]
+so
+\[
+\mathrm{PPL}=\exp(\E[\ell])=\sqrt{2\pi\sigma^2}\,e^{r/2}.
+\]
+
+\stephead{Empirical perplexity as an exponential of $\chi^2_N$.}
+The sum $\sum_{n=1}^N x_n^2 = s^2 \chi^2_N$ with $\chi^2_N$ standard.
+Hence
+\[
+\widehat{\mathrm{PPL}}_N
+=\sqrt{2\pi\sigma^2}\,\exp\Bigl(\tfrac{r}{2N}\chi^2_N\Bigr).
+\]
+
+\stephead{Expectation via the chi-squared mgf.}
+For $\lambda<1/2$, $\E[e^{\lambda\chi^2_N}]=(1-2\lambda)^{-N/2}$.
+Here $\lambda=r/(2N)$.
+The expectation exists iff $r/N<1$, i.e.\ $N>r$.
+When $N>r$,
+\[
+\E[\widehat{\mathrm{PPL}}_N]
+=\sqrt{2\pi\sigma^2}\,\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}
+=\mathrm{PPL}\cdot e^{-r/2}\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}.
+\]
+For $N\le r$, the mgf parameter crosses the pole and $\E[\widehat{\mathrm{PPL}}_N]=\infty$.
+\why{Heavy tails in $x^2$ make $e^{\ell}$ have no finite mean until the sample is large enough to tame the exponential.}
+
+\stephead{Coefficient $c=r^2/4$.}
+For $N>r$, expand $\ln(1-r/N)=-r/N-r^2/(2N^2)+O(N^{-3})$:
+\[
+\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}
+=\exp\Bigl(-\frac{N}{2}\ln(1-r/N)\Bigr)
+=e^{r/2}\Bigl(1+\frac{r^2}{4N}+O(N^{-2})\Bigr).
+\]
+The factor $e^{-r/2}$ cancels $\mathrm{PPL}$, leaving
+\[
+\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\Bigl(1+\frac{r^2}{4N}+O(N^{-2})\Bigr),
+\]
+so $c=r^2/4$.
+Independently, $\Var(x^2)=2s^4$ under data and $\Var(\ell)=r^2/2$, hence $c=\Var(\ell)/2=r^2/4$, matching part~(a).
+
+\stephead{Interpretation when $r>1$.}
+Then $\sigma^2<s^2$: the model is \emph{narrower} than the data.
+Small $N\le r$ already yields infinite expected perplexity.
+Even when $N>r$, the asymptotic bias coefficient $r^2/4$ is large.
+Jensen still says $\E[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}$, extended to $\infty>\mathrm{PPL}$ when the mean is infinite.
+
+\begin{cornerbox}
+Closed form confirms Taylor: $c=r^2/4=\Var(\ell)/2$.
+The finiteness threshold $N>r$ is easy to miss if you only expand $e^{\delta_N}$ and forget that $\chi^2$ mgf integrals have a radius of convergence.
+\end{cornerbox}
+
+\finalans{
+$\mathrm{PPL}=\sqrt{2\pi\sigma^2}\,e^{r/2}$.
+For $N>r$, $\E[\widehat{\mathrm{PPL}}_N]=\sqrt{2\pi\sigma^2}\,(1-r/N)^{-N/2}$; for $N\le r$ the expectation is infinite.
+Asymptotic bias $c=r^2/4=\Var(\ell)/2$.
+If $r>1$, expect infinite mean for $N\le r$ and larger positive bias once $N>r$.
+}
+\end{hwsolbox}
+
+%======================================================================
+% 2.3
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 2.3}]
+For discrete pmfs $p,q$ on the same finite alphabet, define $m=(p+q)/2$ and Shannon entropy $H(\cdot)=-\sum_x (\cdot)\log(\cdot)$ in a fixed log base.
+Derive identities relating $\JS(p\|q)$, entropies of $p,q,m$, and mutual information $I(Z;X)$ for a mixture model that first flips a fair coin $Z$ then draws from $p$ or $q$.
+Deduce range and extremizers of $\JS$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.3}]
+\begin{thinkbox}
+Jensen--Shannon mixes the two distributions before taking logs, unlike KL which compares each distribution to the other head-on.
+The homework wants entropy algebra, then an interpretation as ``how much does a sample $X$ tell us about which source was used?''
+Log base matters for numeric upper bounds (part~2.3(a)).
+\end{thinkbox}
+
+\begin{exbox}
+On one point $\{x_0\}$, $p=q=\delta_{x_0}$, $m=p=q$, $\JS=0$: no way to tell which source you used because they are the same.
+On two points with $p(0)=1$, $q(1)=1$, supports are disjoint (handled in 2.3(a)).
+\end{exbox}
+
+\stephead{Definition and entropy rewrite.}
+By definition (with the same log throughout),
+\begin{align*}
+\JS(p\|q)
+&=\tfrac12\sum_x p(x)\log\frac{p(x)}{m(x)}
++\tfrac12\sum_x q(x)\log\frac{q(x)}{m(x)}\\
+&=\tfrac12\sum_x p(x)\log p(x)-\tfrac12\sum_x p(x)\log m(x)\\
+&\quad+\tfrac12\sum_x q(x)\log q(x)-\tfrac12\sum_x q(x)\log m(x).
+\end{align*}
+Recognizing $H(p)=-\sum p\log p$ and $\sum_x m(x)\log m(x)=\sum_x m\log m$,
+\[
+\JS(p\|q)=H(m)-\tfrac12 H(p)-\tfrac12 H(q).
+\]
+\why{Expand $\log(p/m)=\log p-\log m$ and collect terms; entropy signs flip because $H=-\sum p\log p$.}
+
+\stephead{Mixture and mutual information.}
+Let $Z\sim\mathrm{Bernoulli}(1/2)$, and $X\mid(Z=0)\sim p$, $X\mid(Z=1)\sim q$, independent of $Z$ given the branch.
+Then marginally $X\sim m$ because
+\[
+\Prob(X=x)=\tfrac12 p(x)+\tfrac12 q(x)=m(x).
+\]
+The conditional entropy $H(X\mid Z)$ averages the branch entropies:
+\[
+H(X\mid Z)=\tfrac12 H(X\mid Z=0)+\tfrac12 H(X\mid Z=1)=\tfrac12 H(p)+\tfrac12 H(q).
+\]
+Mutual information is $I(Z;X)=H(X)-H(X\mid Z)$, so
+\[
+I(Z;X)=H(m)-\tfrac12 H(p)-\tfrac12 H(q)=\JS(p\|q).
+\]
+\why{Knowing $Z$ tells you which entropy to use; removing that uncertainty is exactly the JS divergence.}
+
+\stephead{Bounds.}
+Since $I(Z;X)\ge 0$ always, $\JS(p\|q)\ge 0$, with equality iff $I(Z;X)=0$, i.e.\ $Z\perp X$, i.e.\ $p=q$.
+
+Also $Z$ is binary, so $I(Z;X)\le H(Z)$.
+For a fair coin, $H(Z)=\log 2$ when $\log$ is natural (nats); more generally $H(Z)=\log 2$ in whatever base is used for $H$.
+Thus $0\le \JS(p\|q)\le \log 2$ in that base.
+
+Equality at the upper bound means $H(Z\mid X)=0$: given $X$, you know $Z$.
+That happens when $p$ and $q$ have disjoint supports---wherever $p>0$, $q=0$, and vice versa---so $X$ reveals the branch with certainty.
+
+\begin{cornerbox}
+In \textbf{nats} ($\ln$), the sharp maximum is $\ln 2$.
+Lecture slides sometimes write $0\le\JS\le 1$ using $\log_2$; then the maximum is one \emph{bit}.
+Part~2.3(a) unpacks both statements.
+\end{cornerbox}
+
+\finalans{
+$\JS(p\|q)=H(m)-\tfrac12 H(p)-\tfrac12 H(q)=I(Z;X)$ for the fair mixture construction.
+Range: $0\le\JS\le\log 2$ (nats), with $\JS=0$ iff $p=q$ and $\JS=\log 2$ iff $p,q$ are mutually singular on the alphabet.
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.3(a)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.3(a)}]
+Give a pointwise argument that $\KL(p\|m)\le\log 2$ (same base), hence $\JS\le\log 2$.
+Exhibit $p,q$ with $\KL(p\|q)=\infty$ but finite $\JS$.
+Comment on $0\le\JS\le 1$ from the lecture versus nats.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.3(a)}]
+\begin{thinkbox}
+KL can blow up when $q$ is zero where $p$ is not; $m$ is a \emph{mixture} and always puts at least half the mass wherever $p$ or $q$ does, so $\log(p/m)$ cannot be too positive.
+The lecture's ``$\le 1$'' is a bits-vs-nats story.
+\end{thinkbox}
+
+\begin{exbox}
+If $p=q$ on two points, then $m=p$ and $\log(p/m)=0$ everywhere on the support: both KL terms vanish and $\JS=0$.
+\end{exbox}
+
+\stephead{Pointwise bound on $\KL(p\|m)$.}
+On $\{p>0\}$, $m=(p+q)/2\ge p/2$, so $p/m\le 2$ and $\log(p/m)\le \log 2$.
+Hence
+\[
+\KL(p\|m)=\sum_x p(x)\log\frac{p(x)}{m(x)}\le\sum_x p(x)\log 2=\log 2.
+\]
+The same argument with $q$ in place of $p$ gives $\KL(q\|m)\le\log 2$.
+Averaging,
+\[
+\JS(p\|q)=\tfrac12\KL(p\|m)+\tfrac12\KL(q\|m)\le\log 2.
+\]
+\why{We never divide by zero in $\log(p/m)$ on $\{p>0\}$ because $m\ge p/2>0$ there (and similarly for $q$).}
+
+Equality throughout requires $m=p/2$ $p$-a.s.\ and $m=q/2$ $q$-a.s., forcing disjoint supports (each atom carries all mass on its side).
+
+\stephead{Finite JS with infinite KL.}
+Let $p=\delta_0$, $q=\delta_1$ on $\{0,1\}$.
+Then $q(0)=0$ but $p(0)=1$, so the term $p(0)\log(p(0)/q(0))$ in $\KL(p\|q)$ involves $\log(1/0)$ and $\KL(p\|q)=\infty$.
+
+Yet $m(0)=m(1)=\tfrac12$, entropies are $H(p)=H(q)=0$, $H(m)=\log 2$, so
+\[
+\JS(p\|q)=H(m)-0-0=\log 2,
+\]
+finite and maximal.
+
+\stephead{Lecture bound $0\le\JS\le 1$.}
+If entropy uses $\log_2$, then $\log 2$ in the derivation becomes $1$ bit, and $0\le\JS\le 1$ is \emph{sharp}.
+If entropy uses $\ln$ (homework perplexity convention), the sharp upper bound is $\ln 2\approx 0.693$, while $1$ is still a valid but \emph{loose} upper bound because $\ln 2<1$.
+
+\begin{cornerbox}
+KL punishes ``surprise where the reference forbids mass'' asymmetrically; JS symmetrizes through $m$ and caps divergence even at disjoint supports.
+That is why JS is safer as a finite number, at the cost of not being a metric (though $\sqrt{\JS}$ can be).
+\end{cornerbox}
+
+\finalans{
+On $\{p>0\}$, $m\ge p/2\Rightarrow \KL(p\|m)\le\log 2$; same for $q$; hence $\JS\le\log 2$.
+Example: $\delta_0$ vs.\ $\delta_1$ gives $\KL=\infty$, $\JS=\log 2$.
+Bits: sharp $0\le\JS\le 1$; nats: sharp $0\le\JS\le\ln 2$, and $1$ is an upper bound but not tight.
+}
+\end{hwsolbox}
+
+%======================================================================
+% 2.4
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 2.4}]
+For $a\in(0,1)$ and $c\to 0^+$, describe the asymptotics of
+$\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$
+and $\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))$,
+including leading divergent terms and the finite limit in the reverse direction.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.4}]
+\begin{thinkbox}
+Bernoulli KL near $c=0$ is a standard ``one probability goes to zero'' story.
+The direction matters: charging mass where the other distribution has almost none is expensive in log-loss.
+I expand carefully and track which terms vanish as $c\to 0$.
+\end{thinkbox}
+
+\begin{exbox}
+Take $a=c=\tfrac12$: both KL directions equal $0$---identical distributions, no surprise either way.
+\end{exbox}
+
+\stephead{Forward KL $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$.}
+By definition (natural log, nats),
+\begin{align*}
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))
+&=a\log\frac{a}{c}+(1-a)\log\frac{1-a}{1-c}\\
+&=a\log a+(1-a)\log(1-a)-a\log c-(1-a)\log(1-c).
+\end{align*}
+The middle piece is $-H(\mathrm{Ber}(a))$, the entropy of $\mathrm{Ber}(a)$.
+
+As $c\to 0^+$, $\log(1-c)=-\log(1-c)$ expands as $c+O(c^2)$, so $(1-a)\log(1-c)=-(1-a)c+O(c^2)$ is negligible compared with the $-a\log c$ term.
+Meanwhile $-a\log c\to+\infty$ because $\log c\to-\infty$.
+Thus
+\[
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))
+=-a\log c-H(\mathrm{Ber}(a))+O(c).
+\]
+\why{The blow-up is entirely from requiring positive mass at $X=1$ while $c\to 0$ forbids that outcome under the reference.}
+
+\stephead{Reverse KL $\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))$.}
+\begin{align*}
+\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))
+&=c\log\frac{c}{a}+(1-c)\log\frac{1-c}{1-a}.
+\end{align*}
+Here $c\log c\to 0$ as $c\to 0^+$ (standard limit: $c$ goes to zero faster than $|\log c|$ grows).
+Also $(1-c)\log\frac{1-c}{1-a}\to\log\frac{1}{1-a}=-\log(1-a)$.
+Therefore
+\[
+\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))\to -\log(1-a),
+\]
+a finite positive number for $a\in(0,1)$.
+\why{Putting a vanishing atom at $1$ under $\mathrm{Ber}(c)$ costs only $c\log c$, which dies at $0$; the dominant penalty is mismatch on the event $\{0\}$, which stays probability $\approx 1-a$.}
+
+\begin{cornerbox}
+KL is not symmetric: exploding forward versus finite reverse is exactly the lecture's ``which zero is fatal?'' discussion.
+Near boundaries, always check \emph{both} directions before trusting a single number.
+\end{cornerbox}
+
+\finalans{
+As $c\to 0^+$: $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))=-a\log c-H(\mathrm{Ber}(a))+O(c)\to\infty$.
+$\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))\to -\log(1-a)\in(0,\infty)$.
+Leading divergence is $-a\log c$ (nats); the $c\log c$ piece in the reverse direction vanishes.
+}
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+% 2.4(a)
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 2.4(a)}]
+Show that KL divergence does \emph{not} satisfy the triangle inequality.
+Use Bernoulli laws with $1>a>b>0$ and small $c>0$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 2.4(a)}]
+\begin{thinkbox}
+A metric would require $\KL(p\|r)\le \KL(p\|q)+\KL(q\|r)$ for all $p,q,r$.
+Bernoulli parameters near zero let the \emph{same} $\log c$ term appear with different coefficients $a$ and $b$ on the two sides, so the gap can grow without bound.
+\end{thinkbox}
+
+\begin{exbox}
+For fixed $a,b\in(0,1)$ with $a\ne b$, $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))$ is a fixed positive finite number---no $\log c$ trap because both parameters stay bounded away from $0$ if we choose $b$ fixed.
+\end{exbox}
+
+Fix $1>a>b>0$.
+From 2.4, as $c\to 0^+$,
+\begin{align*}
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))&=-a\log c+O(1),\\
+\KL(\mathrm{Ber}(b)\|\mathrm{Ber}(c))&=-b\log c+O(1),
+\end{align*}
+while $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))$ stays finite (depends only on $a,b$).
+
+The proposed triangle inequality would require, for all small $c$,
+\[
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))
+\le
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))
++\KL(\mathrm{Ber}(b)\|\mathrm{Ber}(c)).
+\]
+Subtract the $-b\log c$ term on both sides:
+\[
+-(a-b)\log c + O(1)\le \KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))+O(1).
+\]
+Since $a>b$, we have $-(a-b)\log c\to+\infty$ as $c\to 0^+$ (because $\log c\to-\infty$).
+The right-hand side is bounded as $c\to 0$.
+\why{For sufficiently small $c$, the left side exceeds any fixed finite bound.}
+
+Hence for every sufficiently small $c>0$,
+\[
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))
+>
+\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))
++\KL(\mathrm{Ber}(b)\|\mathrm{Ber}(c)),
+\]
+so the triangle inequality fails.
+
+\stephead{Numerical witness (nats).}
+Take $(a,b,c)=(1/2,\,1/5,\,1/100)$.
+Then
+\[
+\KL(\mathrm{Ber}(1/2)\|\mathrm{Ber}(1/100))\approx 1.6145,
+\]
+\[
+\KL(\mathrm{Ber}(1/2)\|\mathrm{Ber}(1/5))+\KL(\mathrm{Ber}(1/5)\|\mathrm{Ber}(1/100))\approx 0.2231+0.4287=0.6518,
+\]
+and indeed $1.6145>0.6518$.
+
+\begin{cornerbox}
+This is not a pathological discrete construction on huge alphabets---just three Bernoullis.
+It is also different from JS, which \emph{is} bounded and whose square root can be a metric, though JS itself fails triangle inequality too (lecture footnote).
+\end{cornerbox}
+
+\finalans{
+KL is not a metric and obeys no triangle inequality in general.
+For $1>a>b>0$ and small $c$, $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$ grows like $-a\log c$ while the sum $\KL(\mathrm{Ber}(a)\|\mathrm{Ber}(b))+\KL(\mathrm{Ber}(b)\|\mathrm{Ber}(c))$ grows like $-b\log c$, so the inequality fails for small $c$.
+Example $(a,b,c)=(1/2,1/5,1/100)$: $1.6145>0.6518$ in nats.
+}
+\end{hwsolbox}

@@ -1,0 +1,357 @@
+\section{Problem 6 --- Generative vs discriminative}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.1}]
+Class-conditional Gaussians $x\mid y=c\sim\N(\mu_c,\Sigma_c)$ with $\Pr(y=1)=\pi$. Derive the Bayes classifier $\Pr(y=1\mid x)=\sigma(a(x))$ and simplify when $\Sigma_0=\Sigma_1=\Sigma$ vs.\ unequal covariances.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.1}]
+\begin{thinkbox}
+Bayes on labels compares $\Pr(y=1\mid x)$ to $\tfrac12$ by comparing log-odds. The generative pieces are $\log\pi$, $\log(1-\pi)$, and the two Gaussian log-densities. I expand the quadratic $(x-\mu)^\top\Sigma^{-1}(x-\mu)$ and collect terms in $x$.
+\end{thinkbox}
+
+\begin{exbox}
+1D equal variances: $\mu_0=0$, $\mu_1=2$, $\Sigma=1$, $\pi=\tfrac12$. Then $a(x)=2x-1$ and we predict class~$1$ when $x>1/2$---midpoint between means.
+\end{exbox}
+
+\stephead{Log-odds}
+\[
+a(x)=\log\frac{\Pr(y=1\mid x)}{\Pr(y=0\mid x)}
+=\log\frac{\pi}{1-\pi}+\log\frac{\N(x\given\mu_1,\Sigma_1)}{\N(x\given\mu_0,\Sigma_0)}.
+\]
+
+\why{Posterior odds = prior odds times likelihood ratio; log turns products into sums.}
+
+For $\N(x\given\mu,\Sigma)$,
+\[
+\log\N(x\given\mu,\Sigma)
+=-\tfrac12\log\det(2\pi\Sigma)-\tfrac12(x-\mu)^\top\Sigma^{-1}(x-\mu).
+\]
+
+\stephead{Expand quadratics}
+Let $\Delta=\mu_1-\mu_0$, $\bar\mu=\tfrac12(\mu_0+\mu_1)$. Subtracting class-0 from class-1 log-density,
+\[
+a(x)=\log\frac{\pi}{1-\pi}-\tfrac12\log\frac{\det\Sigma_1}{\det\Sigma_0}
++\tfrac12(x-\mu_0)^\top\Sigma_0^{-1}(x-\mu_0)
+-\tfrac12(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1).
+\]
+
+\stephead{Shared covariance}
+If $\Sigma_0=\Sigma_1=\Sigma$, the $x^\top\Sigma^{-1}x$ terms cancel and
+\[
+a(x)=w^\top x+b,\quad
+w=\Sigma^{-1}\Delta,\quad
+b=-w^\top\bar\mu+\log\frac{\pi}{1-\pi}.
+\]
+
+\why{Linear decision boundary: hyperplane perpendicular to $\Sigma^{-1}\Delta$ in Mahalanobis geometry.}
+
+\stephead{Unequal covariances}
+Keep the quadratic pieces:
+\[
+a(x)=x^\top Q x + L^\top x + c,
+\quad Q=\tfrac12(\Sigma_0^{-1}-\Sigma_1^{-1}),\quad
+L=\Sigma_1^{-1}\mu_1-\Sigma_0^{-1}\mu_0,
+\]
+with $c$ collecting $\log(\pi/(1-\pi))$, $\log\det$ terms, and $-\tfrac12\mu_1^\top\Sigma_1^{-1}\mu_1+\tfrac12\mu_0^\top\Sigma_0^{-1}\mu_0$.
+
+\begin{cornerbox}
+If $\Sigma_1$ is much ``wider'' than $\Sigma_0$, $Q\ne 0$ and the boundary can be a curve (quadratic discriminant), not a plane.
+\end{cornerbox}
+
+\finalans{
+$\Pr(y=1\mid x)=\sigma(a(x))$ with $a$ as above. Equal $\Sigma$: affine logit $a(x)=w^\top x+b$, $w=\Sigma^{-1}(\mu_1-\mu_0)$. Unequal $\Sigma$: quadratic discriminant with $Q=\tfrac12(\Sigma_0^{-1}-\Sigma_1^{-1})$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.1(a)}]
+Count parameters in the shared-covariance generative model vs.\ logistic regression; describe the fiber over fixed $(w,b)$ and surjectivity onto $\R^{D+1}$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.1(a)}]
+\begin{thinkbox}
+Shared-covariance generative story: one $\pi$, two means $\mu_0,\mu_1\in\R^D$, one $\Sigma\succ 0$. Logistic regression only stores $(w,b)\in\R^{D+1}$. When two generative settings lead to the same $(w,b)$, they lie in the same \emph{fiber}. I need dimension counts to match.
+\end{thinkbox}
+
+\begin{exbox}
+$D=1$: generative has $\pi$, $\mu_0,\mu_1$, $\sigma^2$ (four scalars) but only $(w,b)$ (two). Fix $w,b$; choose any $\sigma^2>0$ and midpoint $\bar\mu$, recover $\mu_{0,1}=\bar\mu\pm\sigma^2 w/2$ and $\pi$ from the logit---one degree per scale $\sigma^2$ and one per $\bar\mu$.
+\end{exbox}
+
+\stephead{Parameter counts}
+Generative (shared $\Sigma$):
+\[
+1\;(\pi)+2D\;(\text{means})+\frac{D(D+1)}{2}\;(\text{symmetric }\Sigma)
+=1+2D+\frac{D(D+1)}{2}.
+\]
+Logistic: $D+1$.
+
+\stephead{Map to $(w,b)$}
+From 6.1, $w=\Sigma^{-1}(\mu_1-\mu_0)$ and $b=-w^\top\bar\mu+\log\frac{\pi}{1-\pi}$.
+
+\stephead{Inverse from fixed $(w,b)$}
+Pick any $\Sigma\succ 0$ and any $\bar\mu\in\R^D$. Set $\Delta=\Sigma w$, hence $\mu_0=\bar\mu-\Delta/2$, $\mu_1=\bar\mu+\Delta/2$. Solve
+\[
+\log\frac{\pi}{1-\pi}=b+w^\top\bar\mu
+\quad\Rightarrow\quad
+\pi=\frac{1}{1+\exp(-(b+w^\top\bar\mu))}\in(0,1).
+\]
+
+\why{Different $(\Sigma,\bar\mu)$ generally give different $(\mu_0,\mu_1,\pi)$ but the same $(w,b)$.}
+
+The fiber is $\{(\Sigma,\bar\mu):\Sigma\succ 0,\,\bar\mu\in\R^D\}$ with dimension
+\[
+\frac{D(D+1)}{2}+D=\frac{D(D+3)}{2}.
+\]
+
+\stephead{Surjection}
+Difference of parameter counts:
+\[
+\Bigl(1+2D+\frac{D(D+1)}{2}\Bigr)-(D+1)=\frac{D(D+3)}{2},
+\]
+exactly the fiber dimension. The generative map onto $(w,b)$ is a submersion: every logistic parameter arises from some Gaussian generative model.
+
+\begin{cornerbox}
+Unequal $\Sigma_0,\Sigma_1$ would give a richer discriminant (quadratic); the fiber picture here is specific to shared covariance.
+\end{cornerbox}
+
+\finalans{
+Generative: $1+2D+D(D+1)/2$ parameters; logistic: $D+1$. Fiber over $(w,b)$ has dimension $D(D+3)/2$ (free $\Sigma\succ 0$ and $\bar\mu$). Counts differ by exactly that amount, so the map onto logistic parameters is onto.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.2}]
+Only coordinates in $V$ are observed; $M$ is missing. Under shared $\Sigma$, write the marginal classifier $\Pr(y=1\mid x_V)$ and clarify what role $S_{V\mid M}$ does \emph{not} play.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.2}]
+\begin{thinkbox}
+The Bayes rule does not ask what $x_M$ \emph{would} have been---it integrates irrelevant dimensions out. For a joint Gaussian, the marginal on $V$ is still Gaussian with block mean and block covariance $\Sigma_{VV}$.
+\end{thinkbox}
+
+\begin{exbox}
+Partition $x=(x_V,x_M)$ with $V=\{1\}$, $M=\{2\}$, scalar case. Marginal $x_V\mid y\sim\N(\mu_{c,V},\Sigma_{VV})$ uses only the $(1,1)$ entry of $\Sigma$, not the conditional variance of $x_V$ given $x_M$.
+\end{exbox}
+
+\stephead{Marginal class-conditional}
+Block the shared $\Sigma$ and means. For $y=c$,
+\[
+x_V\mid y=c \sim \N(\mu_{c,V},\,\Sigma_{VV}).
+\]
+
+\why{Marginal of a Gaussian is Gaussian with the corresponding mean and covariance block.}
+
+\stephead{Apply 6.1 on $V$}
+\[
+\Pr(y=1\mid x_V)=\sigma(w_V^\top x_V+b_V),
+\]
+\[
+w_V=\Sigma_{VV}^{-1}(\mu_{1,V}-\mu_{0,V})=\Sigma_{VV}^{-1}\Delta_V,
+\]
+\[
+b_V=-\Delta_V^\top\Sigma_{VV}^{-1}\bar\mu_V+\log\frac{\pi}{1-\pi},
+\quad \bar\mu_V=\tfrac12(\mu_{0,V}+\mu_{1,V}).
+\]
+
+\stephead{Schur complement warning}
+$S_{V\mid M}=\Sigma_{VV}-\Sigma_{VM}\Sigma_{MM}^{-1}\Sigma_{MV}$ is the covariance of $x_V$ \emph{given} $x_M$, not the covariance of the marginal on $V$. The masked Bayes rule inverts $\Sigma_{VV}$, not $S_{V\mid M}$.
+
+\begin{cornerbox}
+Confusing marginal and conditional covariances is exactly what breaks if you ``fill in'' missing values and reuse the full-data formula---see 6.2(a).
+\end{cornerbox}
+
+\finalans{
+$x_V\mid y=c\sim\N(\mu_{c,V},\Sigma_{VV})$; Bayes on $V$ uses $w_V=\Sigma_{VV}^{-1}\Delta_V$ and the same logit offset as 6.1 with $V$-blocks. $S_{V\mid M}$ is for conditioning on $x_M$, not for this marginal classifier.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.2(a)}]
+Replace missing $x_M$ by $\bar\mu_M$ and evaluate the \emph{full-data} affine logit. Compare the $V$-coefficient to the Bayes rule of 6.2; state when they agree.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.2(a)}]
+\begin{thinkbox}
+Mean imputation plugs $\bar\mu_M$ into the full discriminant as if we had observed the typical missing values. The algebra should peel off what multiplier hits $x_V$ and see whether it equals $\Sigma_{VV}^{-1}\Delta_V$.
+\end{thinkbox}
+
+\begin{exbox}
+Independent blocks $\Sigma_{VM}=0$: full $w=\Sigma^{-1}\Delta$ has $V$-block $\Sigma_{VV}^{-1}\Delta_V$ only. Imputation does not mix $M$ into the $V$ coefficient, so plug-in matches Bayes on $V$.
+\end{exbox}
+
+\stephead{Full classifier}
+$w=\Sigma^{-1}\Delta$, $b=-w^\top\bar\mu+\log(\pi/(1-\pi))$. Impute $\tilde x=(x_V,\bar\mu_M)$:
+\begin{align*}
+w^\top\tilde x+b
+&=w_V^\top x_V+w_M^\top\bar\mu_M-w_V^\top\bar\mu_V-w_M^\top\bar\mu_M+\log\frac{\pi}{1-\pi}\\
+&=w_V^\top(x_V-\bar\mu_V)+\log\frac{\pi}{1-\pi}.
+\end{align*}
+
+\why{The mask means cancel: imputing at the pooled mean removes the $w_M^\top x_M$ term from the score.}
+
+So the decision depends on $x_V$ through the \emph{full} block $w_V=(\Sigma^{-1}\Delta)_V$, not through $\Sigma_{VV}^{-1}\Delta_V$ alone.
+
+\stephead{Block inverse}
+Partition $\Sigma^{-1}$:
+\[
+(\Sigma^{-1})_{VV}=S_{V\mid M}^{-1},\qquad
+(\Sigma^{-1})_{VM}=-S_{V\mid M}^{-1}\Sigma_{VM}\Sigma_{MM}^{-1}.
+\]
+Hence the imputed coefficient on $x_V$ is
+\[
+w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}\Bigl(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M\Bigr).
+\]
+Bayes on $V$ uses $w_V^{\mathrm{Bayes}}=\Sigma_{VV}^{-1}\Delta_V$.
+
+\stephead{When they match}
+Equality $w_V^{\mathrm{plug}}=w_V^{\mathrm{Bayes}}$ for all problems is equivalent to
+\[
+\Sigma_{VM}\Sigma_{MM}^{-1}\Bigl(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V\Bigr)=0.
+\]
+In particular: $\Sigma_{VM}=0$ (missing block uncorrelated with observed), or $\Delta_M=\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V$ (class mean shift on $M$ is the $\Sigma$-regression of the shift on $V$).
+
+\begin{cornerbox}
+Imputation uses conditional precision $S_{V\mid M}^{-1}$ and corrects $\Delta_V$ by how $\Delta_M$ aligns with cross-covariance---that mimics ``pretend we saw typical $M$'' rather than marginalizing $M$ out.
+\end{cornerbox}
+
+\finalans{
+Imputed logit uses $w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M)$ on $(x_V-\bar\mu_V)$. Bayes on $V$ uses $\Sigma_{VV}^{-1}\Delta_V$. They agree iff $\Sigma_{VM}\Sigma_{MM}^{-1}(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V)=0$ (includes $\Sigma_{VM}=0$).
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.3}]
+Shared-covariance Gaussian classification MLE from data $(x_n,y_n)$: derive $\hat\pi$, $\hat\mu_c$, $\hat\Sigma$ and justify uniqueness when $\hat\Sigma\succ 0$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.3}]
+\begin{thinkbox}
+The complete-data likelihood splits into Bernoulli $\pi$ and two Gaussian clouds with one shared $\Sigma$. I maximize each piece, then for $\Sigma$ reduce to a function of eigenvalues only.
+\end{thinkbox}
+
+\begin{exbox}
+$N=4$ points, two per class in 1D. $\hat\pi=1/2$, means at sample centers, $\hat\sigma^2$ is the pooled average squared distance to class means.
+\end{exbox}
+
+\stephead{Class prior}
+Label log-likelihood $N_1\log\pi+N_0\log(1-\pi)$ has derivative $N_1/\pi-N_0/(1-\pi)=0$, so
+\[
+\hat\pi=\frac{N_1}{N}.
+\]
+
+\stephead{Class means}
+For fixed $\Sigma$, Gaussian log-likelihood in $\mu_c$ is smooth quadratic; derivative gives sample mean
+\[
+\hat\mu_c=\frac{1}{N_c}\sum_{n:y_n=c}x_n,\qquad N_c\ge 1.
+\]
+
+\stephead{Pooled scatter}
+Plugging $\hat\mu_c$ in, the profile over $\Sigma\succ 0$ (up to constants) is
+\[
+L(\Sigma)=-\frac{N}{2}\log\det\Sigma-\frac{N}{2}\tr(\Sigma^{-1}\hat\Sigma),
+\quad \hat\Sigma=\frac{1}{N}\sum_c\sum_{n:y_n=c}(x_n-\hat\mu_c)(x_n-\hat\mu_c)^\top.
+\]
+
+\stephead{Eigenvalue argument}
+Let $\lambda_i>0$ be eigenvalues of $\Sigma^{-1/2}\hat\Sigma\Sigma^{-1/2}$. Then $\tr(\Sigma^{-1}\hat\Sigma)=\sum_i\lambda_i$ and $\log\det\Sigma=\log\det\hat\Sigma-\sum_i\log\lambda_i$, so
+\[
+L(\hat\Sigma)-L(\Sigma)=\frac{N}{2}\sum_{i=1}^D(\lambda_i-1-\log\lambda_i).
+\]
+
+\why{For $t>0$, $t-1-\log t\ge 0$ with equality only at $t=1$ (derivative $1-1/t$ vanishes at $t=1$, second derivative $1/t^2>0$).}
+
+Thus $L(\Sigma)\le L(\hat\Sigma)$ with equality iff every $\lambda_i=1$, i.e.\ $\Sigma=\hat\Sigma$ when $\hat\Sigma\succ 0$.
+
+\begin{cornerbox}
+If pooled scatter is singular (data live in a subspace), $\hat\Sigma$ is not invertible and the MLE over $\Sigma\succ 0$ may not exist in the interior---the homework assumes $\hat\Sigma\succ 0$.
+\end{cornerbox}
+
+\finalans{
+$\hat\pi=N_1/N$; $\hat\mu_c$ = class sample means; $\hat\Sigma=N^{-1}\sum_c\sum_{n:y_n=c}(x_n-\hat\mu_c)(x_n-\hat\mu_c)^\top$. Unique maximizer when $\hat\Sigma\succ 0$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.3(a)}]
+Logistic regression NLL: convexity, behavior under linear separation, contrast with generative MLE 6.3.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.3(a)}]
+\begin{thinkbox}
+Logistic loss per point is $-y\log\sigma(z)-(1-y)\log(1-\sigma(z))$ with $z=w^\top x+b$. I need second derivatives (Hessian PSD) and what happens if a hyperplane perfectly separates classes---can loss go to $0$ at finite $(w,b)$?
+\end{thinkbox}
+
+\begin{exbox}
+One point $(x,y)=(1,1)$: loss $\log(1+e^{-z})$. As $z\to+\infty$ loss $\to 0$; at any finite $z$, $\sigma(z)<1$ so loss $>0$. No finite minimizer---only $w\to+\infty$ helps.
+\end{exbox}
+
+\stephead{Loss and gradient}
+\[
+L(w,b)=\sum_{n=1}^N\bigl(\log(1+e^{z_n})-y_n z_n\bigr),\quad z_n=w^\top x_n+b.
+\]
+\[
+\nabla_w L=\sum_n(\sigma(z_n)-y_n)x_n,\qquad \frac{\partial L}{\partial b}=\sum_n(\sigma(z_n)-y_n).
+\]
+
+\why{Derivative of $\log(1+e^z)$ is $\sigma(z)$; chain rule on $z_n$.}
+
+\stephead{Convexity}
+$\sigma'(z)=\sigma(z)(1-\sigma(z))\ge 0$. Each term's Hessian is $\sigma(z_n)(1-\sigma(z_n))\,\varphi_n\varphi_n^\top$ with $\varphi_n=(x_n,1)$, positive semidefinite. Sum over $n$ is PSD, so $L$ is convex.
+
+\stephead{Separation}
+Suppose $(w_0,b_0)$ has $z_n>0$ whenever $y_n=1$ and $z_n<0$ when $y_n=0$. Scale $(w,b)=t(w_0,b_0)$, $t\to\infty$: correct-label logits go to $+\infty$, others to $-\infty$, each summand $\to 0^+$, so $L\to 0$. For finite $(w,b)$, $\sigma(z)\in(0,1)$ strictly, so every term is $>0$ and $L>0$. Infimum $0$ is not attained---no MLE.
+
+\stephead{Generative contrast}
+Gaussian MLE penalizes exploding means through $\tr(\Sigma^{-1}\cdots)$ and $-\log\det\Sigma$. With $\hat\Sigma\succ 0$, the optimum stays finite even if data are linearly separable. Logistic has no covariance normalizer to push back on $\|w\|\to\infty$.
+
+\begin{cornerbox}
+Convex plus ``loss approaches $0$ but never equals $0$'' is the standard separable-data pathology; $t(w_0,b_0)$ with $t\to\infty$ is a minimizing \emph{sequence}, not a minimizer.
+\end{cornerbox}
+
+\finalans{
+$L$ is convex (Hessian $\sum_n\sigma(1-\sigma)\varphi_n\varphi_n^\top\succeq 0$). Perfect separation $\Rightarrow$ $L\downarrow 0$ along $t(w_0,b_0)$ but $L>0$ always at finite parameters $\Rightarrow$ no minimizer. Generative Gaussian MLE from 6.3 remains unique with finite $(w,b)$ when $\hat\Sigma\succ 0$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 6.3(b)}]
+Add penalty $\tfrac{\lambda}{2}\|w\|^2$ ($\lambda>0$), leave $b$ unpenalized. Prove existence and uniqueness of the minimizer even under separation.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 6.3(b)}]
+\begin{thinkbox}
+The penalty stops $\|w\|$ from racing to infinity. I need strict convexity (unique) and coercivity (minimum attained). Hessian = logistic part + $\lambda I$ on $w$-coordinates.
+\end{thinkbox}
+
+\begin{exbox}
+1D separable data with penalty: objective $\ge \tfrac{\lambda}{2}w^2$, so as $|w|\to\infty$ the objective $\to\infty$ even if logistic part $\to 0$. A finite minimizer must exist.
+\end{exbox}
+
+\stephead{Penalized objective}
+\[
+J(w,b)=L(w,b)+\frac{\lambda}{2}\|w\|^2.
+\]
+
+\stephead{Strict convexity}
+Logistic Hessian is PSD. Adding $\lambda I_D$ on the $w$-block makes the Hessian positive definite in any direction with $w\ne 0$.
+
+For a direction $(0,c)$ with $c\ne 0$ only shifting bias: $\sum_n\sigma(z_n)(1-\sigma(z_n))>0$ if $N\ge 1$ and logits are finite, so curvature in $b$ is positive. Hence $\nabla^2 J\succ 0$ everywhere---at most one minimizer.
+
+\stephead{Coercivity (existence)}
+If $\|w\|\to\infty$, then $J\ge \tfrac{\lambda}{2}\|w\|^2\to\infty$ because $L\ge 0$.
+
+If $w$ bounded but $b\to+\infty$, every class-$0$ point has $z_n\to+\infty$ and $\log(1+e^{z_n})\to\infty$. If $b\to-\infty$, class-$1$ terms blow up. So $J\to\infty$ along all rays to infinity.
+
+\why{A convex function that tends to $+\infty$ at infinity on $\R^{D+1}$ attains its minimum (can't sneak off to infinity).}
+
+With both classes present, separation only makes the unpenalized $L$ small at large $\|w\|$---the penalty forbids that escape.
+
+\begin{cornerbox}
+$\lambda=0$ recovers 6.3(a); any $\lambda>0$ is enough for existence, not a particular large value.
+\end{cornerbox}
+
+\finalans{
+$J=L+\tfrac{\lambda}{2}\|w\|^2$ has Hessian $\sum_n\sigma(1-\sigma)\varphi_n\varphi_n^\top+\lambda\,\mathrm{diag}(I_D,0)\succ 0$, so strict convexity and unique minimizer. Coercivity: $J\to\infty$ as $\|w\|\to\infty$ or $|b|\to\infty$. Minimizer exists even under separation.
+}
+\end{hwsolbox}

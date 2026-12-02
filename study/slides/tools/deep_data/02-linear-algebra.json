@@ -1,0 +1,290 @@
+{
+  "id": "02-linear-algebra",
+  "title": "Linear algebra for flows",
+  "slides": [
+    {
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Normalizing flows need one linear-algebra habit above all: treat a matrix as a <strong>linear map</strong>, and treat its <strong>determinant</strong> as a signed volume scale factor. Change-of-variables for densities then multiplies by \\(|\\det J|\\). Glow\u2019s invertible \\(1\\times 1\\) convolutions go further: parameterize the channel-mixing matrix via <strong>LU</strong> so \\(\\log|\\det|\\) is a cheap sum of log absolute diagonals.</p><p>This module builds maps \u2192 volumes \u2192 triangular dets \u2192 LU, with hop-2 basis/orientation/change-of-basis language so those slogans become pictures.</p></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> matrices-as-maps; det-as-volume; LU for Glow. <strong>Hop 1:</strong> matrix-as-map, determinant-volume, triangular det product, LU factorization, Jacobian triangle. <strong>Hop 2:</strong> basis and coordinates, linear independence, orientation/sign of det, change of basis (numeric). You need hop 2 because \u201cvolume scale\u201d assumes you know what a unit cube in a basis is, and because the Jacobian is the local change-of-basis matrix for a nonlinear map.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>linear map</em> sends \\(x\\mapsto Ax\\). The <em>determinant</em> \\(\\det A\\) scales volumes (sign tracks orientation). <em>LU factorization</em> writes \\(A=PLU\\) with triangular \\(L,U\\) (and permutation \\(P\\)). The <strong>Jacobian</strong> of a map \\(f:\\mathbb{R}^n\\to\\mathbb{R}^n\\) is the matrix of first partials \\(J_f(x)=(\\partial f_i/\\partial x_j)\\); for linear \\(f(x)=Ax\\) one has \\(J=A\\). <strong>Glow</strong> (Kingma &amp; Dhariwal, 2018) is an invertible flow model whose channel-mixing \\(1\\times 1\\) convolutions use LU so \\(\\log|\\det|\\) stays cheap.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+          "kind": "web"
+        },
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flow models (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+      ]
+    },
+    {
+      "title": "History: volumes to Glow\u2019s 1\u00d71 convs",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did these ideas show up?</p><p>Determinants as signed volumes are classical (19th-century linear algebra; the visual story is told beautifully in 3Blue1Brown\u2019s determinant video). Change-of-variables for densities is standard probability (StatProofBook\u2019s invertible-function PDF page). The deep-learning twist is Glow (Kingma &amp; Dhariwal, NeurIPS 2018): invertible \\(1\\times 1\\) convolutions as channel mixing, parameterized with LU (+ permutation) so the log-determinant stays \\(O(c)\\) in the number of channels rather than \\(O(c^3)\\) naively each step.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why history helps</p><p><em>Why</em> bother with LU instead of \u201cjust take det in autodiff\u201d? Because flows evaluate \\(\\log|\\det J|\\) every training step on large channel counts; structure is a computational necessity, not aesthetics.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course arc</p><p>Guide chapter on Jacobians \u2192 Lecture 5 flows \u2192 HW2 change-of-variables / shear examples \u2192 Glow-style cheap log-dets. Outside: any normalizing-flow architecture that mixes channels.</p></aside>",
+      "sources": [
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 The determinant",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 invertible PDF",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 The determinant",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: basis, coordinates, independence",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: basis and coordinates</p><p>A <strong>basis</strong> of \\(\\mathbb{R}^n\\) is a linearly independent spanning set. Once you fix a basis, a vector\u2019s <strong>coordinates</strong> are the weights that rebuild it as a linear combination of basis vectors. The standard basis \\(e_1,\\ldots,e_n\\) is the default grid; other bases are just different grids.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: linear independence</p><p>Vectors \\(v_1,\\ldots,v_k\\) are <strong>linearly independent</strong> if \\(c_1 v_1+\\cdots+c_k v_k=0\\) forces all \\(c_i=0\\). Dependence means one vector lies in the span of others \u2014 the parallelepiped they span has collapsed volume 0.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>In \\(\\mathbb{R}^2\\), \\((1,0)\\) and \\((0,1)\\) independent; \\((1,1)\\) and \\((2,2)\\) dependent. The unit square has area 1; the collapsed parallelogram of the dependent pair has area 0 \u2014 a preview of \\(\\det=0\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop exists</p><p>You need \u201cbasis\u201d because a matrix\u2019s columns are the images of the basis vectors. Volume scaling is about what happens to the unit cube spanned by that basis.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this hop because\u2026</p><p>Volume language (\u201cunit cube \u2192 parallelepiped\u201d) presupposes a basis. Linear independence is exactly \u201cthe parallelepiped has not collapsed.\u201d Without that, det-as-volume is a memorized sticker rather than a picture.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: orientation &amp; change of basis",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: orientation (sign of det)</p><p>An invertible linear map either preserves or reverses orientation. In 2-D, reversing flips clockwise \u2194 counterclockwise. The sign of \\(\\det A\\) tracks that: positive preserves, negative reverses. Absolute value \\(|\\det A|\\) is the pure volume scale.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: change of basis</p><p>Fix the standard basis of \\(\\mathbb{R}^n\\). Let new basis vectors be the columns of an invertible matrix \\(P\\). A vector with new-basis coordinates \\(c\\) has standard coordinates \\(x=Pc\\). Solving for coordinates in the new basis: \\(c=P^{-1}x\\). So changing basis is \u201cmultiply by \\(P\\) or \\(P^{-1}\\)\u201d \u2014 no off-module deferral needed for the 2-D story we use in flows.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric warm-up (2-D)</p><p>Let \\(P=\\begin{pmatrix}2&amp;0\\\\0&amp;0.5\\end{pmatrix}\\) (new basis = scaled axes). Take a point whose new coordinates are \\(c=(1,1)\\). Then standard coordinates are \\(x=Pc=(2,0.5)\\). Recovering: \\(P^{-1}x=\\begin{pmatrix}1/2&amp;0\\\\0&amp;2\\end{pmatrix}\\begin{pmatrix}2\\\\0.5\\end{pmatrix}=(1,1)\\). Volume check: \\(|\\det P|=|2\\cdot 0.5|=1\\), so the unit square in new coordinates still has area 1 in standard coordinates after the map \\(c\\mapsto Pc\\). If instead \\(P=\\begin{pmatrix}2&amp;1\\\\0&amp;1\\end{pmatrix}\\) (shear + stretch), \\(|\\det P|=2\\): areas double. <em>Why</em> densities care: a nonlinear change of variables has a <strong>local</strong> matrix of partials \u2014 the Jacobian \u2014 playing exactly this role of \\(P\\) in a tiny neighborhood.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Flow likelihoods multiply by \\(|\\det J|\\). That factor is the infinitesimal version of \u201c\\(|\\det P|\\) for a change of basis.\u201d If change-of-basis is only a slogan, \\(\\log|\\det J|\\) stays a ritual. Reflection \\(\\mathrm{diag}(-1,1)\\) has det \\(-1\\): areas stay size 1 but orientation flips \u2014 hence the absolute value inside likelihoods.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if det = 0? (singular)</p><p>A matrix is <strong>singular</strong> when it is non-invertible, equivalently when \\(\\det=0\\). Orientation talk fails because the map collapses dimension; no continuous inverse exists; \\(P^{-1}\\) does not exist. Flows forbid this \u2014 invertibility is required to push densities both ways.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 The determinant",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 invertible PDF",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: matrices as linear maps",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: matrix as map</p><p>Multiplying \\(Ax\\) applies a linear map: stretch, shear, rotate, project, or mix coordinates. The \\(j\\)-th column of \\(A\\) is \\(A e_j\\) \u2014 where the \\(j\\)-th standard basis vector lands. 3Blue1Brown\u2019s \u201clinear transformations\u201d episode is the visual you want.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: 2\u00d72 stretch</p><p>Let \\(A=\\mathrm{diag}(2,0.5)\\). The unit square becomes a \\(2\\times 0.5\\) rectangle of area 1. A shear \\(A=\\begin{pmatrix}1 &amp; 1\\\\ 0 &amp; 1\\end{pmatrix}\\) tilts the square into a parallelogram of area 1 (det 1). HW2\u2019s shear example in the Jacobian guide is this geometric story with densities attached.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Flows reading</p><p>Each flow layer is an invertible map \\(f_\\theta\\). Stacking layers composes maps; the overall Jacobian determinant multiplies (chain rule for dets). Keeping each layer\u2019s \\(\\log|\\det J|\\) cheap keeps training feasible.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Draw where \\(A=\\begin{pmatrix}2 &amp; 1\\\\ 0 &amp; 2\\end{pmatrix}\\) sends the unit square. Guess the area before multiplying \\(2\\cdot 2-1\\cdot 0\\).</p></aside><aside class=\"box think\"><p class=\"box-title\">Columns are where basis vectors go</p><p>Once that sentence sticks, reading a Jacobian as \u201chow basis directions stretch\u201d becomes natural. Flows stack many such maps; each layer\u2019s cheap log-det is a statement about how much that layer expands volume, not a mysterious regularizer.</p><p>Try describing a shear in words without matrices: \u201ckeep the first coordinate, add the first into the second.\u201d The matrix just records that recipe. HW2\u2019s shear is that recipe with a density riding along.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: determinant as volume scale",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 460 180\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Unit square stretched\">\n  <rect x=\"40\" y=\"60\" width=\"70\" height=\"70\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"52\" y=\"100\" font-size=\"12\">unit square</text>\n  <text x=\"55\" y=\"118\" font-size=\"11\" fill=\"#5c564c\">area 1</text>\n  <text x=\"140\" y=\"85\" font-size=\"12\">A \u2192</text>\n  <polygon points=\"220,40 360,40 320,140 180,140\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <text x=\"230\" y=\"95\" font-size=\"12\">image parallelogram</text>\n  <text x=\"240\" y=\"115\" font-size=\"11\" fill=\"#5c564c\">area = |det A|</text>\n</svg><div class=\"cap\">Columns of A are the edges of the image parallelogram; |det A| is its area.</div></figure>\n<aside class=\"box result\"><p class=\"box-title\">Determinant = signed volume scale</p><p>For a linear map on \\(\\mathbb{R}^n\\), \\(|\\det A|\\) multiplies n-dimensional volumes. Sign tracks orientation. In 2-D, \\(\\det\\begin{pmatrix}a&amp;b\\\\c&amp;d\\end{pmatrix}=ad-bc\\) equals the signed area of the parallelogram spanned by the columns.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric</p><p>\\(A=\\mathrm{diag}(2,3)\\) has det 6: areas scale by 6. \\(A=\\begin{pmatrix}1&amp;1\\\\0&amp;1\\end{pmatrix}\\) has det 1: shear preserves area. \\(A=\\begin{pmatrix}1&amp;2\\\\2&amp;4\\end{pmatrix}\\) has det 0: columns dependent, collapse to a line.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Density change-of-variables</p><p>StatProofBook: if \\(Y=g(X)\\) invertible, \\(f_Y(y)=f_X(g^{-1}(y))\\,|J_{g^{-1}}(y)|\\). The absolute Jacobian determinant is exactly the local volume correction \u2014 the nonlinear cousin of \\(|\\det A|\\).</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 The determinant",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 invertible PDF",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 The determinant",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1: triangular dets &amp; LU",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Triangular determinant</p><p>If \\(T\\) is triangular, \\(\\det T\\) equals the product of diagonal entries. <em>Why</em>: expand along zeros below/above the diagonal, or see the parallelepiped edges as axis-aligned in an ordered basis after shear accounting. So \\(\\log|\\det T|=\\sum_i\\log|T_{ii}|\\).</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: LU factorization</p><p>Under standard pivoting assumptions, \\(A=PLU\\) with permutation \\(P\\), unit lower-triangular \\(L\\), upper-triangular \\(U\\). Then \\(\\det A=\\det(P)\\det(L)\\det(U)\\), and \\(\\det(L)=1\\) if unit diagonal, so the cost collapses to signs from \\(P\\) plus \\(\\prod U_{ii}\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up 2\u00d72</p><p>Let \\(A=\\begin{pmatrix}2&amp;1\\\\4&amp;3\\end{pmatrix}\\). Then \\(L=\\begin{pmatrix}1&amp;0\\\\2&amp;1\\end{pmatrix}\\), \\(U=\\begin{pmatrix}2&amp;1\\\\0&amp;1\\end{pmatrix}\\) (no permutation). Det \\(=2\\cdot 1=2\\), matching \\(2\\cdot3-1\\cdot4=2\\). Log-abs-det \\(=\\log 2+\\log 1\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Glow\u2019s move</p><p>Parameterize the \\(1\\times 1\\) conv\u2019s channel matrix directly via LU factors (plus a permutation). Training never forms a dense det from scratch; it sums log diagonals. See Glow paper \u00a7 invertible \\(1\\times 1\\) convolutions.</p></aside><aside class=\"box think\"><p class=\"box-title\">Why diagonals decide the volume</p><p>Triangular structure means each new basis edge only adds height in one new axis after previous shears. Volume multiplies those heights \u2014 the diagonal. That is why coupling layers with triangular Jacobians report \\(\\sum \\log|\\mathrm{diag}|\\) and why Glow\u2019s LU parameterization spends its capacity on making the expensive channel mix look triangular in factors.</p><p>If a diagonal entry hits zero, volume collapses and invertibility dies. Softplus/exp on diagonal parameters is not cosmetics; it is how you refuse singular layers.</p></aside>",
+      "sources": [
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "Glow local PDF",
+          "href": "../sources/papers/glow.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Matrix Cookbook",
+          "href": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Jacobian triangle for flows",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Connecting LA to densities</p><p>A flow layer \\(x\\mapsto y=f(x)\\) has Jacobian \\(J(x)=\\partial f/\\partial x\\). Change-of-variables needs \\(\\log p_x(x)=\\log p_y(f(x))+\\log|\\det J(x)|\\) (or the inverse-Jacobian form \u2014 be consistent with whether you track forward or inverse maps). <strong>RealNVP</strong> (Dinh et al.) is a normalizing-flow architecture whose <em>coupling layers</em> split coordinates and transform one part as a function of the other, making \\(J\\) triangular by construction; \\(1\\times 1\\) convs make a full channel mix tractable via LU.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Shear numeric (guide/HW2 flavor)</p><p>Let \\(y_1=x_1\\), \\(y_2=x_2+x_1\\). Jacobian \\(\\begin{pmatrix}1&amp;0\\\\1&amp;1\\end{pmatrix}\\) has det 1, so densities keep the same height after the shear \u2014 probability mass is rearranged without local expansion. <em>Why</em> det 1? Triangular with ones on the diagonal.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Volume scale (det) + tractable structure (triangular / LU) = usable flow likelihoods. Lecture 5 stacks these layers; HW2 asks you to compute a concrete Jacobian log-det.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>For \\(y_1=2x_1\\), \\(y_2=x_2/2\\), compute \\(\\log|\\det J|\\). Does probability mass concentrate or spread in the \\(x_1\\) direction?</p></aside><aside class=\"box think\"><p class=\"box-title\">Forward vs inverse bookkeeping</p><p>Papers flip between \u201cpush density through \\(f\\)\u201d and \u201cpull back through \\(f^{-1}\\).\u201d Both are fine if you match the Jacobian you differentiate. Mixing a forward map with an inverse Jacobian (or forgetting the absolute value) is a classic homework foot-gun.</p><p>RealNVP-style couplings make the Jacobian triangular on purpose so you never pay for a dense determinant. Glow\u2019s \\(1\\times 1\\) convs reintroduce a small dense mix but hide it behind LU so the bill stays a sum of logs.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flow models (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 invertible PDF",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: 2\u00d72 det &amp; LU log-det",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Compute with Pyodide</p><p>Edit the matrix entries. Compare the direct determinant to the product of U diagonals after a tiny LU without pivoting (works for this well-conditioned example).</p></aside>\n<pre class=\"playground\"># 2x2 det and a manual LU (no pivoting)\n\ndef det2(a,b,c,d):\n    return a*d - b*c\n\na,b,c,d = 2.0, 1.0, 4.0, 3.0\nprint(\"det =\", det2(a,b,c,d))\n\n# LU: L = [[1,0],[c/a,1]], U = [[a,b],[0, d - (c/a)*b]]\nL21 = c/a\nu11, u12 = a, b\nu22 = d - L21*b\nprint(\"U diagonals\", u11, u22)\nprint(\"product Uii\", u11*u22)\nprint(\"log|det|\", __import__('math').log(abs(u11*u22)))\n</pre>\n<aside class=\"box watch\"><p class=\"box-title\">What to try</p><p>Set the matrix singular (non-invertible, det 0) (\\(d=b\\cdot c/a\\)) and watch det hit 0. Try a shear with det 1 and confirm \\(\\log|\\det|=0\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if a learned matrix becomes singular mid-training?</p><p>Then the layer stops being invertible, change-of-variables breaks, and likelihoods become undefined. LU parameterizations with constrained nonzero diagonals (e.g., via exp or softplus on diag entries) are one mitigation Glow-style models use.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we ignore the absolute value on det?</p><p>Densities need a positive volume factor. Sign belongs to orientation, not to probability mass. Always use \\(|\\det|\\) inside likelihoods; track sign separately if you care about orientation.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Permutations</p><p>\\(\\det(P)=\\pm 1\\) for a permutation matrix. Forgetting \\(P\\) in \\(A=PLU\\) can flip the sign you report; absolute det is unchanged.</p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">No fabricated contest problems</p><p>Research found no olympiad/qual specifically on LU-for-flows; we leave hard_problems empty rather than invent one. Use Glow paper algebra + HW2 Jacobian drills instead.</p></aside><aside class=\"box think\"><p class=\"box-title\">Invertibility is a training invariant</p><p>Unlike a classifier that can limp with a weird feature scale, a flow that goes singular mid-training produces undefined likelihoods. Watch log-det trends; exploding negative log-dets often signal near-singular layers. Constraining diagonals and using permutations carefully are engineering answers to a linear-algebra fact: det zero is irreversible collapse.</p></aside>",
+      "sources": [
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Sample from homework / further",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">HW2-style Jacobian sample</p><p>For a specified invertible map (often a shear or diagonal stretch), compute \\(\\log|\\det J|\\) and write the density change-of-variables formula carefully with forward vs inverse Jacobians.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Approach</p><p>Write \\(y=f(x)\\) componentwise, form \\(J=\\partial f/\\partial x\\), simplify using triangular structure if present, then plug into \\(p_x(x)=p_y(f(x))|\\det J(x)|\\) or the inverse form used in the problem statement. Guide chapter \u201cMatrix calculus and Jacobians\u201d walks a shear.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further study</p><p>3Blue1Brown Essence of LA + determinant video; StatProofBook invertible PDF; Glow paper \u00a71\u00d71 convs; Matrix Cookbook log-det identities; Lecture 5. Next generative module after probability/KL: flows deck.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Self-check</p><p>In one breath: why does a unit-diagonal lower-triangular Jacobian make \\(\\log|\\det J|=0\\)? Why does Glow still need the \\(U\\) diagonal logs?</p></aside><aside class=\"box think\"><p class=\"box-title\">Before you compute, pick a convention</p><p>Write whether you differentiate the forward map or the inverse. Expand the Jacobian matrix even if it is 2\u00d72. Only then take \\(\\log|\\det|\\). If the problem gives a triangular map, say out loud \u201cproduct of diagonals\u201d before multiplying \u2014 that sentence is the whole point of this module.</p><p>Further: 3Blue1Brown for pictures, Glow paper for the LU trick, Lecture 5 for course notation.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Glow arXiv",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flow models (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of linear algebra",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Answer without scrolling back. If an item feels unfair, revisit hop 2: \\(|\\det|\\) as volume scale, triangular log-determinants, \\(P^{-1}x\\) for change of basis, or why a zero Jacobian determinant kills invertible change-of-variables.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: \\(\\mathrm{diag}(2,3)\\) has \\(|\\det|=6\\) \u2014 areas scale by six, not five. A triangular Jacobian makes \\(\\log|\\det|\\) a sum of diagonal logs \u2014 that is why Glow's LU story matters. For 2-D basis change, columns of \\(P\\) are the new basis vectors; coordinates recover via \\(P^{-1}x\\). Keep RealNVP's block-triangular picture in mind for the coupling question.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item asks what fails when \\(\\det J=0\\) somewhere on the map. The transformation is not locally invertible \u2014 density pushforward and flow log-det bookkeeping need a nonsingular Jacobian almost everywhere.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Predict from geometry, then click. Four quiz items: diagonal det meaning, triangular \\(\\log|\\det|\\), Glow LU motivation, and the \\(\\det=0\\) break. Wrong feedback still teaches \u2014 read the why line and remap it onto the 3Blue1Brown volume cartoon.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>A matrix is a linear map; \\(|\\det|\\) scales volumes; change of basis uses columns of \\(P\\); triangular determinants multiply diagonals; Glow channels LU for cheap log-dets; the Jacobian is the local linearization \\(P\\); singular means \\(\\det=0\\); coupling layers force triangular Jacobians.</p></aside>",
+      "sources": [],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "For A=diag(2,3), what is |det A| and what does it mean geometrically?",
+          "choices": [
+            "5; sum of stretches",
+            "6; areas/volumes scale by 6",
+            "1; always preserves volume",
+            "0; diagonal maps are singular"
+          ],
+          "answer": "6; areas/volumes scale by 6",
+          "why": "Product of diagonal entries is 6; |det| multiplies volumes (3Blue1Brown determinant story)."
+        },
+        {
+          "q": "If T is triangular, log|det T| equals:",
+          "choices": [
+            "log of the trace",
+            "sum of log|diagonal entries|",
+            "product of off-diagonal entries",
+            "always 0"
+          ],
+          "answer": "sum of log|diagonal entries|",
+          "why": "det T = product of diagonals, so log absolute det sums log|T_ii|."
+        },
+        {
+          "q": "Why does Glow parameterize 1\u00d71 convolutions with LU?",
+          "choices": [
+            "To make the network non-invertible on purpose",
+            "To make log|det| cheap via diagonal logs instead of a dense determinant each step",
+            "Because LU removes the need for Jacobians entirely",
+            "Only for visualization"
+          ],
+          "answer": "To make log|det| cheap via diagonal logs instead of a dense determinant each step",
+          "why": "Glow (Kingma & Dhariwal) uses LU (+permutation) so channel-mixing log-dets stay tractable."
+        },
+        {
+          "q": "What breaks for change-of-variables if det J = 0 at a point?",
+          "choices": [
+            "Nothing; densities ignore Jacobians",
+            "The local map is not invertible there; the density formula fails",
+            "Only the sign of the density flips",
+            "Monte Carlo estimates become biased but the density is fine"
+          ],
+          "answer": "The local map is not invertible there; the density formula fails",
+          "why": "StatProofBook invertible-function PDF assumes an invertible map; singular Jacobians collapse volume."
+        }
+      ]
+    }
+  ]
+}

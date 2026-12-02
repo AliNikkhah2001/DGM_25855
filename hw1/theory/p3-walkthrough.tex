@@ -1,0 +1,488 @@
+\section{Problem 3 --- Markov models and graphs}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.1}]
+Count the free parameters in an inhomogeneous order-$m$ Markov model and in the homogeneous subfamily on $n$ positions with alphabet size $K$. Explain when the two families coincide.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.1}]
+\begin{thinkbox}
+Autoregressive models store one conditional distribution per position. The \emph{context} at position $i$ is the last $\ell_i=\min(m,i-1)$ symbols. Each conditional over $K$ outcomes has $K-1$ free probabilities because the $K$ entries must sum to one. I need to add those $(K-1)K^{\ell_i}$ terms over $i=1,\ldots,n$, then compare to the case where every position after $m$ shares the \emph{same} transition table.
+\end{thinkbox}
+
+\begin{exbox}
+Take $K=2$, $n=4$, $m=1$. At $i=1$ there is no past, so one free marginal ($\ell_1=0$, table size $2^0=1$). At $i=2$ the context is one bit ($2^1=2$ contexts, one free per context). At $i=3,4$ the full window has length $m=1$, so each position costs $(2-1)\cdot 2=2$. Total $1+2+2+2=7$. Homogeneous: arbitrary first row ($2^1-1=1$) plus one shared kernel $(2-1)2^1=2$, total $1+2=3$. Difference $(4-1-1)(2-1)2^1=4$.
+\end{exbox}
+
+\stephead{Inhomogeneous count}
+For each $i$, the context has $K^{\ell_i}$ strings and each needs $K-1$ free parameters, so position $i$ costs $(K-1)K^{\ell_i}$.
+
+\why{This is just ``simplex dimension $K-1$'' times the number of contexts.}
+
+For $i\le m$ the context grows: $1+K+\cdots+K^{m-1}=(K^m-1)/(K-1)$ free numbers per coordinate slot, hence a prefix contribution of $(K-1)\cdot\frac{K^m-1}{K-1}=K^m-1$.
+
+\why{Geometric series: each new position adds one more digit of memory until the window is full.}
+
+For $i=m+1,\ldots,n$ we always see $m$ past symbols, so each of the $n-m$ positions costs $(K-1)K^m$.
+
+\[
+N_m^{\mathrm{nh}}=(K^m-1)+(n-m)(K-1)K^m.
+\]
+
+\stephead{Homogeneous count}
+Pick any legal distribution on the first $m$ symbols: that simplex has dimension $K^m-1$. After time $m$, every conditional is the \emph{same} map $T(k\mid c)$ with $K^m$ contexts and $K-1$ free entries each, so $(K-1)K^m$ more parameters.
+
+\[
+N_m^{\mathrm{h}}=(K^m-1)+(K-1)K^m=K^{m+1}-1.
+\]
+
+\stephead{Difference and coincidence}
+Subtracting,
+\[
+N_m^{\mathrm{nh}}-N_m^{\mathrm{h}}=(n-m-1)(K-1)K^m.
+\]
+When $n=m+1$ only one index uses the shared kernel, so tying the kernels does nothing: both families are the full simplex on $n$ symbols (dimension $K^n-1$).
+
+\begin{cornerbox}
+Sanity: $m=0$ gives $N_m^{\mathrm{nh}}=n(K-1)$ (separate marginals) and $N_m^{\mathrm{h}}=K-1$ (one shared marginal). $m=n-1$ gives $K^n-1$ in both formulas---an arbitrary joint on $n$ letters.
+\end{cornerbox}
+
+\finalans{
+\[
+N_m^{\mathrm{nh}}=(K^m-1)+(n-m)(K-1)K^m,\qquad
+N_m^{\mathrm{h}}=K^{m+1}-1,\qquad
+N_m^{\mathrm{nh}}-N_m^{\mathrm{h}}=(n-m-1)(K-1)K^m.
+\]
+The families agree exactly when $n=m+1$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.1(a)}]
+Binary variables $x_{i-2},x_{i-1},x_i\in\{0,1\}$ with
+\[
+\Pr(x_i=1\mid x_{i-1}=a,\,x_{i-2}=b)=c_{ab}=\lambda t_1(a)+(1-\lambda)t_2(b).
+\]
+Describe the image in $[0,1]^4$, its dimension, fibers, and what tables cannot be represented.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.1(a)}]
+\begin{thinkbox}
+A fully general conditional on $(x_{i-2},x_{i-1})$ has four numbers $c_{00},c_{01},c_{10},c_{11}$ in $[0,1]$. The model mixes a function of the \emph{older} bit and a function of the \emph{newer} bit only---no genuine interaction between the two parents. I should find the linear constraint that encodes ``no interaction'', then see whether every feasible $c$ on that constraint is reachable.
+\end{thinkbox}
+
+\begin{exbox}
+Let $\lambda=\tfrac12$, $t_1(0)=t_1(1)=\tfrac12$, $t_2(0)=0$, $t_2(1)=1$. Then $c_{00}=c_{01}=\tfrac14$ and $c_{10}=c_{11}=\tfrac34$: the second parent fully determines the transition, regardless of the first.
+\end{exbox}
+
+\stephead{The interaction constraint}
+Compute the checkerboard combination
+\[
+c_{00}-c_{01}-c_{10}+c_{11}
+=\lambda\bigl(t_1(0)-t_1(1)\bigr)+(1-\lambda)\bigl(t_2(0)-t_2(1)\bigr)
+-\lambda\bigl(t_1(0)-t_1(1)\bigr)-(1-\lambda)\bigl(t_2(0)-t_2(1)\bigr)=0.
+\]
+
+\why{Each parent contributes the same difference to the row and column pair, so the signs cancel---this is the ``no $2\times2$ interaction'' condition for a $0$--$1$ table.}
+
+So every attainable $c$ lies on the hyperplane $c_{00}-c_{01}-c_{10}+c_{11}=0$ inside $\R^4$.
+
+\stephead{Converse construction}
+Assume $c\in[0,1]^4$ satisfies that identity. Because the model is additive in $a$ and $b$, look for $c_{ab}=A_a+B_b$. Set $B_b=\min_{a\in\{0,1\}}c_{ab}$ and $A_a=c_{ab}-B_b\ge 0$.
+
+\why{Taking the smaller column entry makes both $A_a,B_b$ nonnegative; the hyperplane identity guarantees this split is consistent for both columns.}
+
+Let $M=\max(A_0,A_1,B_0,B_1)$. If $M\le 1$, pick $\lambda=A_{\max}/M$ (or the analogous split when $A_{\max}=0$) and rescale $A,B$ into $t_1,t_2\in[0,1]$. That reproduces $c$.
+
+\stephead{Dimension and fibers}
+A free conditional has four parameters. The hyperplane removes one degree of freedom, so the \emph{affine} part of the model has dimension $3$. Intersecting with the cube gives a 3D slice. Five nominal parameters $(\lambda,t_1(0),t_1(1),t_2(0),t_2(1))$ map onto this slice; generically the fiber has dimension $5-3=2$ (different mixtures can yield the same $c$).
+
+\stephead{What is missing}
+The table $c=(1,0,0,1)$ has checkerboard $1-0-0+1=2\ne 0$: probability $1$ when both bits agree and $0$ when they disagree. No additive split $A_a+B_b$ can produce that pattern while staying in $[0,1]^4$.
+
+\begin{cornerbox}
+At $c=(\tfrac12,\tfrac12,\tfrac12,\tfrac12)$ the interior of the slice is nonempty, so the image is not just a thin curve---it is a full 3D piece of the hyperplane inside the cube.
+\end{cornerbox}
+
+\finalans{
+Valid $c$ satisfy $c_{00}-c_{01}-c_{10}+c_{11}=0$; every such $c\in[0,1]^4$ on that hyperplane is attainable. Image dimension $3$; typical fibers dimension $2$. Tables with nonzero interaction (e.g.\ $c=(1,0,0,1)$) are impossible.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.2}]
+Let $Q_m^{\mathrm{nh}}$ be inhomogeneous order-$m$ autoregressive tables $q(x)=\prod_i q_i(x_i\mid c_i)$ with context $c_i$ of length $\ell_i$. For a positive law $p$, show that $\KL(p\|q)$ is minimized uniquely at $q^\star$ using the conditionals of $p$ itself.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.2}]
+\begin{thinkbox}
+$\KL(p\|q)=\E_p[\log p]-\E_p[\log q]$. The first term does not depend on $q$. So I am maximizing $\E_p[\log q]=\E_p[\sum_i \log q_i(x_i\mid c_i)]$. Because $q$ factors, maybe I can compare each conditional separately and show each inner piece is minimized when $q_i$ matches $p(\cdot\mid c_i)$.
+\end{thinkbox}
+
+\begin{exbox}
+Two bits, $m=0$ (no memory): $q(x_1,x_2)=q_1(x_1)q_2(x_2)$. Then $\KL(p\|q)=\E_p\log p + H(p_1)+H(p_2)-\E_p[\log p_1+\log p_2]$ only if we expand---equivalently $-\E_p\log q=H(p_1\mid x_1\text{ wrong})$. Directly: $-\E_p\log q_i$ is minimized over $q_i$ by $p_i$ because $-\E_p\log q_i=H(p_i)+\KL(p_i\|q_i)$ for the marginal at $i$ when contexts are trivial.
+\end{exbox}
+
+\stephead{Define the plug-in candidate}
+Let $q^\star(x)=\prod_i p(x_i\mid c_i)$ use the \emph{true} conditionals of $p$ (same window $c_i$ as in the model class).
+
+\stephead{KL decomposition}
+Both $p$ and $q$ factor through the chain rule in the fixed order:
+\[
+\log p(x)=\sum_{i=1}^n \log p(x_i\mid x_{<i}),\qquad
+\log q(x)=\sum_{i=1}^n \log q_i(x_i\mid c_i).
+\]
+Subtract under $\E_p$:
+\[
+\KL(p\|q)=\KL(p\|q^\star)+\sum_{i=1}^n \E_p\Bigl[\log\frac{p(x_i\mid c_i)}{q_i(x_i\mid c_i)}\Bigr].
+\]
+
+\why{The term for $i$ depends on $x$ only through $(x_i,c_i)$, so expectation under $p$ turns into expectation over contexts of a KL between conditionals.}
+
+For fixed context $c$, define the inner term $\KL\bigl(p(\cdot\mid c)\,\|\,q_i(\cdot\mid c)\bigr)$. It is a sum of $p(c,k)\log\frac{p(k\mid c)}{q_i(k\mid c)}$. Over $q_i(\cdot\mid c)$ this is minimized at $q_i=p(\cdot\mid c)$ because expanding gives $H(p(\cdot\mid c))+\KL(p\|q_i)$ for that slice.
+
+\why{Same trick as ``entropy plus KL'': for fixed $p$, $-\E_p\log q = H(p)+\KL(p\|q)$ on a finite set.}
+
+Each inner KL is $\ge 0$, zero iff $q_i(\cdot\mid c)=p(\cdot\mid c)$ for every $c$ with $p(c)>0$. Since $p>0$ on the full space, every context at every position occurs, so equality forces $q=q^\star$.
+
+\begin{cornerbox}
+If some context had zero $p$-probability, multiple $q$ could agree on the support of $p$; the problem assumes $p>0$, so there is no slack.
+\end{cornerbox}
+
+\finalans{
+$\KL(p\|q)=\KL(p\|q^\star)+\sum_i \E[\KL(p(\cdot\mid c_i)\|q_i(\cdot\mid c_i))]\ge \KL(p\|q^\star)$, with equality iff each table matches $p$'s conditional. The unique minimizer is $q^\star(x)=\prod_i p(x_i\mid c_i)$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.2(a)}]
+Express $\KL(p\|q^\star)$ from 3.2 as a sum of conditional mutual informations and interpret $m=0$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.2(a)}]
+\begin{thinkbox}
+At positions where the model context equals the full past, $p(x_i\mid c_i)$ and $p(x_i\mid x_{<i})$ are the \emph{same} object, so those summands in the KL difference vanish. The mismatch only starts when the window is shorter than the full history---I need a log-ratio that measures how much \emph{older} bits matter given the recent window.
+\end{thinkbox}
+
+\begin{exbox}
+$m=1$, $n=3$, alphabet anything. For $i=2$, context length $\ell_2=1$ equals full past length. For $i=3$, context is only $x_2$ but full past is $(x_1,x_2)$. The extra term is $\E\log\frac{p(x_3\mid x_1,x_2)}{p(x_3\mid x_2)}$, whose expectation is $I(X_3;X_1\mid X_2)$.
+\end{exbox}
+
+\stephead{Where the logs differ}
+For $i\le m+1$, $\ell_i=i-1$, so $c_i$ is exactly $(x_1,\ldots,x_{i-1})$ and $p(x_i\mid c_i)=p(x_i\mid x_{<i})$.
+
+\why{The model is not forgetting anything yet.}
+
+For $i\ge m+2$, the window $c_i$ is $(x_{i-m},\ldots,x_{i-1})$ but the full past is longer. The integrand in the KL gap is
+\[
+\log\frac{p(x_i\mid x_{<i})}{p(x_i\mid c_i)}.
+\]
+
+\stephead{Recognize conditional mutual information}
+By definition,
+\[
+I(X_i;X_{1:i-m-1}\mid X_{i-m:i-1})
+=\E\Bigl[\log\frac{p(x_i\mid x_{<i})}{p(x_i\mid x_{i-m:i-1})}\Bigr],
+\]
+because the denominator is the conditional that forgets only the \emph{distant} block while keeping the length-$m$ window. Summing from $i=m+2$ to $n$,
+\[
+\KL(p\|q^\star)=\sum_{i=m+2}^{n} I\bigl(X_i;X_{1:i-m-1}\mid X_{i-m:i-1}\bigr).
+\]
+
+\stephead{$m=0$}
+Then $c_i$ is empty for $i\ge 2$, so the gap is $I(X_i;X_{1:i-1})$---how much the entire past tells you about $x_i$ beyond nothing. Summing gives total correlation $\sum_i H(X_i)-H(X)$.
+
+\begin{cornerbox}
+The gap is zero iff every displayed conditional mutual information is zero, i.e.\ $p$ is itself an order-$m$ Markov law.
+\end{cornerbox}
+
+\finalans{
+\[
+\KL(p\|q^\star)=\sum_{i=m+2}^{n} I\bigl(X_i;X_{1:i-m-1}\mid X_{i-m:i-1}\bigr),
+\]
+zero iff $p$ has Markov order $\le m$. For $m=0$, this is total correlation $\sum_{i=2}^{n}I(X_i;X_{1:i-1})$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.2(b)}]
+Show that maximum-likelihood estimates of the conditional tables from $N$ i.i.d.\ sequences are the empirical conditionals $\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.2(b)}]
+\begin{thinkbox}
+The log-likelihood is a sum over positions, contexts, and symbols. For a fixed $(i,c)$ it looks like $\sum_k N_i(c,k)\log q_i(k\mid c)$ with a constraint $\sum_k q_i(k\mid c)=1$. That is the same shape as maximizing entropy / minimizing KL to the empirical slice.
+\end{thinkbox}
+
+\begin{exbox}
+One position, one context $c$ observed $10$ times, symbol ``$a$'' appeared $7$ times. Maximizing $7\log q(a)+3\log q(b)$ under $q(a)+q(b)=1$ by Lagrange multiplier gives $q(a)=0.7$, $q(b)=0.3$.
+\end{exbox}
+
+\stephead{Average log-likelihood}
+For $N$ sequences, let $N_i(c,k)$ count how often context $c$ is followed by symbol $k$ at position $i$. The average log-likelihood is
+\[
+\frac{1}{N}\sum_{i,c,k} N_i(c,k)\log q_i(k\mid c).
+\]
+
+\stephead{Optimize one table at a time}
+Fix $(i,c)$ with $N_i(c)>0$. Maximize $\sum_k N_i(c,k)\log q_k$ subject to $\sum_k q_k=1$, $q_k\ge 0$. Introduce multiplier $\alpha$:
+\[
+\frac{\partial}{\partial q_k}\Bigl[\sum_j N_i(c,j)\log q_j+\alpha\bigl(1-\textstyle\sum_j q_j\bigr)\Bigr]
+=\frac{N_i(c,k)}{q_k}-\alpha=0
+\Rightarrow q_k=\frac{N_i(c,k)}{\alpha}.
+\]
+Summing over $k$ gives $\alpha=N_i(c)$, hence $q_k=N_i(c,k)/N_i(c)$.
+
+\why{This is the unique interior maximizer because the log is strictly concave in $q$ on the simplex.}
+
+\stephead{Connection to 3.2}
+Let $\hat p$ be the empirical distribution on sequences. Minimizing $\KL(\hat p\|q)$ over the model class picks the same conditionals by the projection formula of 3.2 applied to $\hat p$. Contexts never seen have no data constraint---they stay unidentified.
+
+\begin{cornerbox}
+If $N_i(c)=0$, the MLE of that row is undefined (any probability vector is equally good on the support of the data).
+\end{cornerbox}
+
+\finalans{
+$\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$ for every observed $(i,c)$; this is the MLE and equals the KL projection of $\hat p$ onto $Q_m^{\mathrm{nh}}$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.2(c)}]
+For the homogeneous family (shared kernel after an arbitrary length-$m$ prefix), give $T^\star$, the extra KL over $q^\star$, and when that extra term vanishes.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.2(c)}]
+\begin{thinkbox}
+Now $q(x)=\pi(x_{1:m})\prod_{i>m}T(x_i\mid c_i)$ with the \emph{same} $T$ every time. The prefix $\pi$ should mimic the true $m$-block marginal; $T$ must compromise between position-specific conditionals $p_i(\cdot\mid c)$.
+\end{thinkbox}
+
+\begin{exbox}
+$m=1$, two positions after the prefix, same context $c$ appears once at $i=2$ with conditional $(0.6,0.4)$ and at $i=3$ with $(0.8,0.2)$. The optimal shared table at $c$ is the count-weighted average $(0.7,0.3)$ if both contexts occur equally often.
+\end{exbox}
+
+\stephead{Prefix}
+$\E_p[\log\pi(X_{1:m})]$ is maximized by $\pi^\star=p_{1:m}$, the true marginal on the first $m$ symbols.
+
+\stephead{Shared kernel}
+For fixed $T$, the part after $m$ is $\sum_{i>m}\sum_{c,k}p_i(c,k)\log T(k\mid c)$. For each context $c$, this is linear in $\log T(\cdot\mid c)$ on the simplex, so again the maximizer is the empirical ratio:
+\[
+T^\star(k\mid c)=\frac{\sum_{i>m}p_i(c,k)}{\sum_{i>m}p_i(c)}
+=\sum_{i=m+1}^{n} w_i(c)\,p_i(k\mid c),
+\quad w_i(c)=\frac{p_i(c)}{\sum_{j>m}p_j(c)}.
+\]
+
+\why{Same Lagrange argument as 3.2(b), but pooled over time.}
+
+\stephead{Extra KL}
+The prefix already matches in $q^\star$, so the homogeneous best $q_h^\star$ differs only in tied kernels. The excess is
+\[
+\KL(p\|q_h^\star)-\KL(p\|q^\star)
+=\sum_{i=m+1}^{n}\sum_c p_i(c)\,\KL\bigl(p_i(\cdot\mid c)\,\|\,T^\star(\cdot\mid c)\bigr).
+\]
+This is zero iff $p_i(\cdot\mid c)$ does not depend on $i$ for every context that appears after time $m$---exactly \emph{time-homogeneous} order-$m$ Markov structure.
+
+\begin{cornerbox}
+If only one position has $i>m$, $T^\star$ equals that position's conditional and the extra KL is $0$ even when other positions would disagree---but there \emph{are} no other positions.
+\end{cornerbox}
+
+\finalans{
+$\pi^\star=p_{1:m}$,
+$T^\star(k\mid c)=\sum_{i>m}p_i(c,k)/\sum_{i>m}p_i(c)$.
+Extra cost $\sum_{i,c}p_i(c)\KL(p_i(\cdot\mid c)\|T^\star(\cdot\mid c))$, which vanishes iff $p$ is homogeneous order-$m$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.3}]
+For Figure~1 (edges $B\to E$, $B\to G$, $E\to G$; $A\to C$, $A\to D$, $D\to F$, $C\to F$), write the joint factorization, count binary parameters, and explain why any DAG joint sums to~$1$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.3}]
+\begin{thinkbox}
+A Bayesian network multiplies a conditional for each node given its parents. I read parents off the arrows, then count $2^{|\mathrm{pa}(v)|}$ free Bernoulli parameters per node (one table entry per parent pattern). Normalization should follow by summing variables in an order where parents always come first.
+\end{thinkbox}
+
+\begin{center}
+\begin{tikzpicture}[
+  every node/.style={circle,draw,minimum size=7mm,inner sep=0pt},
+  >=Stealth, thick]
+  \node (A) at (0,1.2) {$A$};
+  \node (B) at (0,-1.2) {$B$};
+  \node (C) at (1.6,1.2) {$C$};
+  \node (D) at (-1.6,1.2) {$D$};
+  \node (F) at (0,2.4) {$F$};
+  \node (E) at (-1.6,-1.2) {$E$};
+  \node (G) at (1.6,-1.2) {$G$};
+  \draw[->] (A) -- (C);
+  \draw[->] (A) -- (D);
+  \draw[->] (B) -- (E);
+  \draw[->] (B) -- (G);
+  \draw[->] (E) -- (G);
+  \draw[->] (C) -- (F);
+  \draw[->] (D) -- (F);
+\end{tikzpicture}
+\end{center}
+
+\begin{exbox}
+One root $X$ with no parents: $p(x)=p(x_X)$ is any Bernoulli marginal (one free parameter). A child $Y\to Z$: $p(y,z)=p(y)p(z\mid y)$ sums to $1$ because $\sum_z p(z\mid y)=1$ for each $y$.
+\end{exbox}
+
+\stephead{Parents and factorization}
+Roots: $A,B$. Otherwise $\mathrm{pa}(C)=\mathrm{pa}(D)=\{A\}$, $\mathrm{pa}(E)=\{B\}$, $\mathrm{pa}(F)=\{C,D\}$, $\mathrm{pa}(G)=\{B,E\}$.
+\[
+p(x)=p(x_A)p(x_B)\,p(x_C\!\mid\!x_A)\,p(x_D\!\mid\!x_A)\,p(x_E\!\mid\!x_B)\,p(x_F\!\mid\!x_C,x_D)\,p(x_G\!\mid\!x_B,x_E).
+\]
+
+\stephead{Parameter count}
+Binary node with $|\mathrm{pa}|=r$ needs $2^r$ probabilities minus one constraint per parent pattern, i.e.\ $2^r$ free numbers in the unconstrained parameterization used in class---here each table is independent entries that sum to $1$ per row, giving $2^r$ parameters for a child (one per parent configuration for $P(x_v=1\mid\cdot)$).
+
+\[
+1+1+2+2+2+4+4=16.
+\]
+
+\stephead{Why the product is a pmf}
+Take a topological order, e.g.\ $A,B,C,D,E,F,G$. Induct on $t$: suppose the product of the first $t-1$ factors sums to $1$ over their variables. The next factor $p(x_{v_t}\mid x_{\mathrm{pa}(v_t)})$ sums to $1$ in $x_{v_t}$ for each fixed parent assignment; parents lie among earlier variables, so
+\[
+\sum_{x_{v_t}}\;p(\text{first }t\text{ factors})
+=\sum_{\text{parents}} p(\text{first }t-1)\underbrace{\sum_{x_{v_t}}p(x_{v_t}\mid\cdot)}_{=1}=1.
+\]
+
+\why{This is just ``sum out the last variable; conditional rows normalize.'' Acyclicity guarantees such an order exists.}
+
+\begin{cornerbox}
+If you reversed an edge and created a cycle, this inductive summation order need not exist---part (c) shows normalization can fail with only two nodes.
+\end{cornerbox}
+
+\finalans{
+$p(x)=p_A p_B p_{C|A} p_{D|A} p_{E|B} p_{F|C,D} p_{G|B,E}$ with $16$ binary free parameters. Summing along any topological order proves $\sum_x p(x)=1$.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.3(a)}]
+How many topological orderings of $\{A,B,C,D,E,F,G\}$ respect Figure~1? What fraction of all $7!$ permutations are valid?
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.3(a)}]
+\begin{thinkbox}
+A valid ordering must place every parent before each child. The subgraph on the right ($A,C,D,F$) and on the left ($B,E,G$) are almost independent---I can count orders inside each piece, then interleave the two chains.
+\end{thinkbox}
+
+\begin{exbox}
+Triangle $X\to Y$, $X\to Z$: orders are $X,Y,Z$ or $X,Z,Y$---$2$ of $3!=6$ permutations.
+\end{exbox}
+
+\stephead{Left block $\{B,E,G\}$}
+Constraints: $B$ before $E$ and $G$; $E$ before $G$. That is a total order $B,E,G$---only $1$ way.
+
+\stephead{Right block $\{A,C,D,F\}$}
+$A$ must be first (parent of $C,D$). $F$ must be last (child of both). $C$ and $D$ can sit in either order in the middle: $2$ ways.
+
+\stephead{Interleave}
+We have a chain of length $3$ and one of length $4$. Choose which $3$ of the $7$ timeline slots hold the left block: $\binom{7}{3}$ ways, then fill internal orders ($1\cdot 2$).
+
+\[
+\binom{7}{3}\cdot 1\cdot 2 = 35\cdot 2 = 70.
+\]
+
+\why{Once slots for the left block are chosen, increasing time within each block is forced.}
+
+\begin{cornerbox}
+$70/5040=1/72$. Exhaustive enumeration of all $7!$ orders matches $70$.
+\end{cornerbox}
+
+\finalans{
+$70$ valid topological orderings; probability $70/5040=1/72$ under uniform permutations.
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.3(b)}]
+Delete edges $C\to F$ and $E\to G$, count valid orderings via the rooted-forest formula, then restore edges one at a time. Compare the both-edges count with 3.3(a) (``compare with (b)'' in the PDF means this check).
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.3(b)}]
+\begin{thinkbox}
+Without those two edges, each connected component is a \emph{rooted tree} (each node has at most one parent). The homework gives a counting formula $n!/\prod_v h_v$ where $h_v$ is the size of the subtree hanging from $v$ toward its descendants. Restoring an edge adds a constraint ``parent before child''; I should count what fraction of forest orders still satisfy it.
+\end{thinkbox}
+
+\begin{exbox}
+Path $R\to U\to V$: $h_R=3$, $h_U=2$, $h_V=1$, product $6$, count $3!/6=1$ (only $R,U,V$). Star $R$ with two leaves $U,V$: $h_R=3$, $h_U=h_V=1$, product $3$, count $6/3=2$ (swap the leaves after $R$).
+\end{exbox}
+
+\stephead{Forest after deletions}
+Left tree: root $B$, leaves $E,G$ --- $h_B=3$, $h_E=h_G=1$.
+Right tree: root $A$, child $C$, chain $D\to F$ --- $h_A=4$, $h_D=2$, $h_C=h_F=1$.
+\[
+\prod_v h_v = 4\cdot 3\cdot 2 = 24,\qquad \frac{7!}{24}=\frac{5040}{24}=210.
+\]
+
+\stephead{Formula justification (one line)}
+In a rooted tree, the root is first; interleave its $k$ child subtrees of sizes $h_1,\ldots,h_k$ in $\binom{n-1}{h_1,\ldots,h_k}$ ways and recurse. Induction collapses to $n!/\prod_v h_v$ with $h_{\mathrm{root}}=n$. A forest interleaves whole trees the same way.
+
+\stephead{Restore $E\to G$}
+Before the edge, $E$ and $G$ are symmetric leaves under $B$---swapping their labels is a bijection on valid forest orders. Exactly half have $E$ before $G$: fraction $1/2$, count $210/2=105$.
+
+\stephead{Restore $C\to F$}
+Inside the $A$-tree, with $D$ already before $F$, the three nodes $C,D,F$ admit three relative orders; $C$ before $F$ in $2$ of them ($CDF$, $DCF$). Fraction $2/3$, count $210\cdot\frac{2}{3}=140$.
+
+\why{The left tree's $105$ orders are unchanged; constraints on disjoint vertex sets multiply.}
+
+\stephead{Restore both}
+Fractions multiply: $\tfrac12\cdot\tfrac23=\tfrac13$, count $210/3=70$.
+
+\stephead{Compare with 3.3(a)}
+The direct DAG count in part (a) was also $70$. The forest shortcut with two edge restorations reproduces the same number---that is exactly what ``compare with (b)'' in the problem statement is asking you to verify.
+
+\begin{cornerbox}
+If you only restored one edge you get $105$ or $140$, not $70$; both constraints are needed to match the full DAG.
+\end{cornerbox}
+
+\finalans{
+Forest: $210$ orders. After $E\to G$: $105$; after $C\to F$: $140$; after both: $70$, matching 3.3(a).
+}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 3.3(c)}]
+Two binary variables with cyclic conditionals $x_1\mid x_2$ and $x_2\mid x_1$. When does the product normalize? What goes wrong for MLE if it does not?
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 3.3(c)}]
+\begin{thinkbox}
+On a DAG we always get a pmf. Here there is \emph{no} topological order---both tables try to be the forward and backward kernel at once. I should write the four joint atoms and see when they sum to $1$ without forcing parameters.
+\end{thinkbox}
+
+\begin{exbox}
+Take $\theta_0=0.2$, $\theta_1=0.8$ for $P(x_1=1\mid x_2)$ and $\varphi_0=0.3$, $\varphi_1=0.9$ for $P(x_2=1\mid x_1)$. Tabulating gives $Z=1.36\ne 1$---the four numbers do not form a joint pmf.
+\end{exbox}
+
+\stephead{Joint entries}
+Let $\theta_{x_2}=\Pr(x_1=1\mid x_2)$ and $\varphi_{x_1}=\Pr(x_2=1\mid x_1)$.
+\begin{align*}
+q(0,0)&=(1-\theta_0)(1-\varphi_0), & q(1,0)&=\theta_0(1-\varphi_1),\\
+q(0,1)&=(1-\theta_1)\varphi_0, & q(1,1)&=\theta_1\varphi_1.
+\end{align*}
+
+\stephead{Normalizer}
+Expand and collect:
+\[
+Z=\sum_{x_1,x_2}q(x_1,x_2)=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1).
+\]
+
+\why{Cross-terms $(\theta_0-\theta_1)(\varphi_0-\varphi_1)$ measure mismatch between how each variable ``wants'' to follow the other.}
+
+So $Z\equiv 1$ for all parameters iff $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$---at least one conditional ignores its parent.
+
+\stephead{MLE issue}
+The true likelihood is $q(x)/Z(\theta)$. Dropping $Z$ and maximizing $\sum\log q(x)$ is a different objective: the gradient misses $-\nabla\log Z$, so critical points need not balance observed counts. Parameters stay tied through $Z$ in a way a DAG factorization would have separated into independent tables.
+
+\begin{cornerbox}
+If $\theta_0=\theta_1$, the cycle degenerates to $x_1$ independent of $x_2$ given the table---one direction becomes Markov in name only.
+\end{cornerbox}
+
+\finalans{
+$Z=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1)$; proper pmf only if $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$. Otherwise MLE must include $\log Z$; omitting it yields the wrong score and coupled parameters.
+}
+\end{hwsolbox}

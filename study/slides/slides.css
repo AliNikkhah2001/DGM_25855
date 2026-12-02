@@ -162,6 +162,19 @@ button.nav:disabled { opacity: 0.4; cursor: not-allowed; }
 .box.prereq .box-title { color: var(--amber); }
 .box.sources { background: var(--plum-soft); border-color: #ddd0e4; }
 .box.sources .box-title { color: var(--plum); }
+/* Student-walkthrough aliases (see courses/_shared/student-walkthrough/) */
+.box.practice { background: var(--amber-soft); border-color: #ead7b4; }
+.box.practice .box-title { color: var(--amber); }
+.box.think { background: var(--plum-soft); border-color: #ddd0e4; }
+.box.think .box-title { color: var(--plum); }
+.box.example { background: var(--navy-soft); border-color: #c5d7e8; }
+.box.example .box-title { color: var(--navy); }
+.box.whatif { background: #fff; border: 1px solid var(--burgundy); border-left: 6px solid var(--burgundy); }
+.box.whatif .box-title { color: var(--burgundy); }
+.box.hwq { background: var(--amber-soft); border-color: #ead7b4; }
+.box.hwq .box-title { color: var(--amber); }
+.box.hwsol { background: var(--plum-soft); border-color: #ddd0e4; }
+.box.hwsol .box-title { color: var(--plum); }
 
 .slide .katex-display { margin: 1rem 0; overflow-x: auto; }
 .figure {

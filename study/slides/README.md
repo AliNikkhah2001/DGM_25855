@@ -2,6 +2,8 @@
 
 Fullscreen, full-width HTML session with TOC, prev/next controls, KaTeX, source chips, and video links. Content is catalog-driven so you can add modules without editing the shell.
 
+**Student-walkthrough standard.** Every topic deck (00–10) follows the shared format in [`courses/_shared/student-walkthrough/README.md`](../../../_shared/student-walkthrough/README.md) and root [`AGENTS.md`](../../../../AGENTS.md): orient → warm-up → derivation with italic *why* → course bridge → corner/what-if → practice → short HW sample (link to walkthrough) → further study. Prefer more slides over one mega-slide; use box classes `think|example|practice|intuition|result|whatif|watch|prereq|hwq|hwsol`.
+
 ## Run locally
 
 From the course root:
@@ -46,7 +48,7 @@ Each slide object:
 }
 ```
 
-Use box classes already styled: `prereq`, `def`, `result`, `intuition`, `watch`, `sources`.
+Use box classes already styled: `prereq`, `def`, `result`, `intuition`, `watch`, `sources`, plus walkthrough roles `think`, `example`, `practice`, `whatif`, `hwq`, `hwsol`.
 
 ## Curriculum order
 

@@ -151,9 +151,23 @@ function renderSlide() {
     article.appendChild(row);
   }
 
+  // Slide-level quiz field → data-quiz host for CoursePlayground
+  if (slide.quiz && slide.quiz.length) {
+    const body = article.querySelector(".slide-body");
+    if (body && !body.querySelector("[data-quiz]")) {
+      const host = document.createElement("div");
+      host.setAttribute("data-quiz", JSON.stringify(slide.quiz));
+      body.appendChild(host);
+    }
+  }
+
   stage.replaceChildren(article);
   renderMath(article);
   renderSourcesForSlide(slide);
+  if (window.CoursePlayground) {
+    window.CoursePlayground.enhance(article);
+    window.CoursePlayground.enhanceQuizzes(article);
+  }
 
   $("deck-title").textContent = state.deck.title;
   $("slide-pos").textContent = `${state.index + 1} / ${state.deck.slides.length}`;

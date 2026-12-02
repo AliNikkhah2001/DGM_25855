@@ -1,0 +1,716 @@
+\section{Problem 1 --- Gaussians}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.1}]
+Let $x\sim\N(\mu,\Sigma)$ and $y=Ax+b$. Using the moment generating function, derive the law of $y$, allowing singular $A\Sigma A^\top$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.1}]
+\begin{thinkbox}
+I keep mixing up ``multiply the mean'' and ``multiply the covariance.'' The fix for me is: a Gaussian is pinned down by $\E[e^{t^\top y}]$, not by dividing by $\det\Sigma$. If the mgf is $\exp(t^\top m+\tfrac12 t^\top C t)$, then $y\sim\N(m,C)$ even when $C$ is singular and no density exists on all of $\R^m$.
+\end{thinkbox}
+
+\begin{exbox}
+Take $d=1$, $x\sim\N(2,4)$, $y=3x-1$. Then $\E[y]=3\cdot 2-1=5$ and $\mathrm{Var}(y)=9\cdot 4=36$, so $y\sim\N(5,36)$. The same answer falls out of the mgf below with $A=3$, $b=-1$.
+\end{exbox}
+
+\stephead{Mgf of $y$ for arbitrary $s\in\R^m$}
+Start from the definition $\E[e^{s^\top y}]$ and substitute $y=Ax+b$:
+\begin{align*}
+\E[e^{s^\top y}]
+&=\E\bigl[e^{s^\top(Ax+b)}\bigr]
+=e^{s^\top b}\,\E\bigl[e^{(A^\top s)^\top x}\bigr].
+\end{align*}
+\why{Factoring out $e^{s^\top b}$ is legal because $b$ is a fixed vector, not random.}
+
+\stephead{Use the Gaussian mgf of $x$}
+Since $x\sim\N(\mu,\Sigma)$, for every $t\in\R^d$ we have
+\[
+\E[e^{t^\top x}]=\exp\Bigl(t^\top\mu+\tfrac12 t^\top\Sigma t\Bigr).
+\]
+Plug in $t=A^\top s$:
+\begin{align*}
+\E[e^{s^\top y}]
+&=e^{s^\top b}\exp\Bigl((A^\top s)^\top\mu+\tfrac12(A^\top s)^\top\Sigma A^\top s\Bigr)\\
+&=\exp\Bigl(s^\top(A\mu+b)+\tfrac12 s^\top(A\Sigma A^\top)s\Bigr).
+\end{align*}
+\why{The exponent is quadratic in $s$ with linear term $s^\top(A\mu+b)$ and quadratic form $s^\top(A\Sigma A^\top)s$. That is exactly the mgf shape of a Gaussian with mean $A\mu+b$ and covariance $A\Sigma A^\top$.}
+
+\begin{cornerbox}
+If $A$ throws away a direction (singular $A\Sigma A^\top$), $y$ still has a well-defined law on the affine subspace $\{Ax+b:x\in\R^d\}$. There is simply no density with respect to Lebesgue measure on all of $\R^m$; the mgf argument does not need a density.
+\end{cornerbox}
+
+\finalans{For every $s\in\R^m$, $\E[e^{s^\top y}]=\exp\bigl(s^\top(A\mu+b)+\tfrac12 s^\top(A\Sigma A^\top)s\bigr)$, hence $y\sim\N(A\mu+b,\,A\Sigma A^\top)$, possibly degenerate.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.1(a)}]
+Let $a,b\in\R$ and let $(x,y)$ be jointly Gaussian with cross-covariance $C=\mathrm{Cov}(x,y)$. Derive the law of $z=ax+by$. Discuss singularity when $x\perp y$ or $y=x$, and deduce $|\rho|\le 1$ in dimension one.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.1(a)}]
+\begin{thinkbox}
+A linear combination of jointly Gaussian variables is still Gaussian; I only need the mean and covariance of $z$. The tricky part is tracking every cross term $\mathrm{Cov}(ax,by)$ and remembering that $\mathrm{Cov}(y,x)=C^\top$ when the blocks are not symmetric.
+\end{thinkbox}
+
+\begin{exbox}
+If $x$ and $y$ are independent $\N(0,1)$ and $z=x+y$, then $z\sim\N(0,2)$. Here $a=b=1$, $C=0$, and $1^2\cdot 1+1^2\cdot 1=2$.
+\end{exbox}
+
+\stephead{Mean of $z$}
+By linearity of expectation,
+\[
+\E[z]=a\,\E[x]+b\,\E[y]=a\mu_x+b\mu_y.
+\]
+
+\stephead{Variance / covariance of $z$}
+Expand
+\[
+\mathrm{Cov}(z)=\mathrm{Cov}(ax+by)=\mathrm{Cov}(ax,ax)+\mathrm{Cov}(by,by)+\mathrm{Cov}(ax,by)+\mathrm{Cov}(by,ax).
+\]
+Scalars pull out squared:
+\[
+\mathrm{Cov}(ax,ax)=a^2\Sigma_x,\quad \mathrm{Cov}(by,by)=b^2\Sigma_y,
+\]
+and bilinearity gives $\mathrm{Cov}(ax,by)=ab\,C$, $\mathrm{Cov}(by,ax)=ab\,C^\top$. Therefore
+\[
+z\sim\N\bigl(a\mu_x+b\mu_y,\; a^2\Sigma_x+b^2\Sigma_y+ab\,C+ab\,C^\top\bigr).
+\]
+\why{This is the same affine-image rule as 1.1 with row $[a,b]$ when $(x,y)$ is stacked.}
+
+\stephead{Case $x\perp y$}
+Independence implies $\mathrm{Cov}(x,y)=0$, so $C=0$ and
+\[
+\mathrm{Cov}(z)=a^2\Sigma_x+b^2\Sigma_y.
+\]
+If $\Sigma_x,\Sigma_y\succ 0$ and $(a,b)\ne(0,0)$, this is a positive linear combination of positive definite matrices, hence positive definite---not singular.
+
+\stephead{Case $y=x$}
+Then $z=(a+b)x$ and $\mathrm{Cov}(z)=(a+b)^2\Sigma_x$. This is singular when $a+b=0$ (then $z=a x-a x=0$ a.s.) or when $\Sigma_x$ is already singular.
+
+\stephead{One-dimensional correlation bound}
+Let $d=1$, $\mathrm{Var}(x)=\sigma_x^2>0$, $\mathrm{Var}(y)=\sigma_y^2>0$, and write $C=\rho\sigma_x\sigma_y$. For any $(a,b)$,
+\[
+\mathrm{Var}(z)=a^2\sigma_x^2+b^2\sigma_y^2+2ab\rho\sigma_x\sigma_y.
+\]
+The right-hand side must be $\ge 0$ for every choice of $(a,b)$ (variances cannot be negative). Test $a=\sigma_y$, $b=-\rho\sigma_x$:
+\[
+0\le \sigma_y^2\sigma_x^2+\rho^2\sigma_x^2\sigma_y^2-2\rho^2\sigma_x^2\sigma_y^2
+=\sigma_x^2\sigma_y^2(1-\rho^2).
+\]
+\why{If $v^\top M v\ge 0$ for all $v$, the symmetric matrix $M$ is positive semidefinite; the special choice of $(a,b)$ above reads off $\det M=\sigma_x^2\sigma_y^2(1-\rho^2)\ge 0$, so $|\rho|\le 1$.}
+
+Equality $|\rho|=1$ makes that quadratic form hit zero for some nonzero $(a,b)$, which means the centered pair $(x-\mu_x,y-\mu_y)$ lies on a single line: one centered variable is a fixed scalar multiple of the other (slope $+1$ if $\rho=+1$, $-1$ if $\rho=-1$). Geometrically, if $u,v$ are vectors in an inner product space, then $|{\langle u,v\rangle}|^2\le \|u\|^2\|v\|^2$ with equality iff they are parallel; scaling $u$ by $a$ and $v$ by $b$ is the same idea.
+
+\begin{cornerbox}
+At $|\rho|=1$, $y-\mu_y$ is an affine function of $x-\mu_x$ almost surely; the joint law is degenerate on a line in the plane.
+\end{cornerbox}
+
+\finalans{$z=ax+by\sim\N(a\mu_x+b\mu_y,\; a^2\Sigma_x+b^2\Sigma_y+ab(C+C^\top))$. Independent case: nonsingular unless $a=b=0$. With $y=x$: variance $(a+b)^2\Sigma_x$. In 1D, $\mathrm{Var}(z)=a^2\sigma_x^2+b^2\sigma_y^2+2ab\rho\sigma_x\sigma_y$ for all $(a,b)$ forces $|\rho|\le 1$, with equality iff one variable is an affine function of the other.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.1(b)}]
+Let $x\sim\N(0,I_d)$ and $A\in\R^{m\times d}$ with $m>d$ and full column rank. Show that $Ax$ has no density on $\R^m$. Using thin QR $A=QR$, relate $\E[\|Ax\|^2]$ to $\|A\|_F^2$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.1(b)}]
+\begin{thinkbox}
+Full column rank means $A$ stretches $\R^d$ into a $d$-dimensional slice inside $\R^m$. A continuous density on all of $\R^m$ would have to spread mass over $m$ directions, but $Ax$ only wiggles in $d$ directions---so something has to be singular.
+\end{thinkbox}
+
+\begin{exbox}
+Let $d=2$, $m=3$, $A=\begin{pmatrix}1&0\\0&1\\0&0\end{pmatrix}$. Then $Ax=(x_1,x_2,0)^\top$---never leaves the $x_3=0$ plane, so there is no density on $\R^3$.
+\end{exbox}
+
+\stephead{Rank of $\mathrm{Cov}(Ax)$}
+From 1.1, $\mathrm{Cov}(Ax)=A\,\mathrm{Cov}(x)\,A^\top=AI_dA^\top=AA^\top$.
+If $A$ has full column rank $d$, then for every nonzero $v\in\R^d$, $Av\ne 0$, so $AA^\top$ has rank $d$.
+\why{Standard fact: $\mathrm{rank}(AA^\top)=\mathrm{rank}(A)$ when columns are independent.}
+
+Since $d<m$, $\mathrm{rank}(AA^\top)=d<m$. A covariance matrix on $\R^m$ with rank $<m$ means the law is supported on a proper linear subspace (here $\mathrm{col}(A)$), so it is not absolutely continuous with respect to $m$-dimensional Lebesgue measure and admits no density on $\R^m$.
+
+\stephead{Thin QR factorization}
+Write $A=QR$ with $Q\in\R^{m\times d}$, $Q^\top Q=I_d$, and $R\in\R^{d\times d}$ invertible. Then
+\[
+Ax=Q(Rx),\qquad Rx\sim\N(0,R^\top R)=\N(0,RR^\top)
+\]
+with $RR^\top\succ 0$ on $\R^d$. Set $z=Rx$; then $Ax=Qz$ where $z$ is a genuine $d$-dimensional nondegenerate Gaussian and $Q$ is an isometric embedding into $\R^m$.
+
+\stephead{Two ways to compute $\E[\|Ax\|^2]$}
+\textbf{Trace route:}
+\[
+\E[\|Ax\|^2]=\E[x^\top A^\top Ax]=\E[\tr(A^\top Ax)]=\tr\bigl(\E[xx^\top]A^\top A\bigr)=\tr(A^\top A)=\|A\|_F^2.
+\]
+\why{For fixed matrix $M$, $\E[\tr(Mx x^\top)]=\tr(M\,\E[xx^\top])$; here $\E[xx^\top]=I_d$.}
+
+\textbf{QR route:} orthonormal columns of $Q$ give $\|Ax\|^2=\|Qz\|^2=\|z\|^2$, so
+\[
+\E[\|Ax\|^2]=\E[\|z\|^2]=\tr(\mathrm{Cov}(z))=\tr(RR^\top)=\|R\|_F^2=\|A\|_F^2,
+\]
+because $\|A\|_F^2=\tr(A^\top A)=\tr(R^\top Q^\top Q R)=\tr(R^\top R)$.
+
+\begin{cornerbox}
+The Frobenius norm does not see the ambient dimension $m$ blow up the variance in extra coordinates---it only sums squared entries of $A$, matching the intrinsic $d$-dimensional variability.
+\end{cornerbox}
+
+\finalans{$\mathrm{Cov}(Ax)=AA^\top$ has rank $d<m$, so $Ax$ has no density on $\R^m$; thin QR gives $Ax=Qz$ with $z\sim\N(0,RR^\top)$ nondegenerate in $\R^d$. Both $\E[\|Ax\|^2]$ and $\E[\|z\|^2]$ equal $\|A\|_F^2$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.2}]
+Derive the product identity for two nondegenerate Gaussian densities, including parallel-sum forms of $(c,C)$ and $Z=\N(a\given b,A+B)$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.2}]
+\begin{thinkbox}
+Multiplying two Gaussian bells in $x$ should give another bell times a number that does not depend on $x$. Completing the square in precision form is the mechanical step: add the two quadratic forms in $x$.
+\end{thinkbox}
+
+\begin{exbox}
+In $d=1$, $\N(x\mid 0,1)\N(x\mid 1,1)$ is proportional to $\N(x\mid \tfrac12,\tfrac12)$; integrating $x$ leaves $Z=\N(0\mid 1,2)=\frac{1}{\sqrt{2\pi}}\exp(-\tfrac12)$.
+\end{exbox}
+
+\stephead{Write the densities in precision form}
+For $A,B\succ 0$,
+\[
+\N(x\mid a,A)=(2\pi)^{-d/2}(\det A)^{-1/2}\exp\Bigl(-\tfrac12(x-a)^\top A^{-1}(x-a)\Bigr),
+\]
+and similarly for $(b,B)$. Expanding,
+\[
+-\tfrac12(x-a)^\top A^{-1}(x-a)=-\tfrac12 x^\top A^{-1}x + x^\top A^{-1}a - \tfrac12 a^\top A^{-1}a.
+\]
+When I multiply the two exponentials, the $x$-quadratic term collects as $-\tfrac12 x^\top(A^{-1}+B^{-1})x$ and the linear term as $x^\top(A^{-1}a+B^{-1}b)$.
+\why{Exponent of a product is a sum; like terms in $x$ add.}
+
+\stephead{Complete the square}
+Define precision $P=A^{-1}+B^{-1}$ and vector $v=A^{-1}a+B^{-1}b$. A Gaussian with covariance $C=P^{-1}$ and mean $c$ has the same $x$-dependence iff $C^{-1}c=v$, i.e.
+\[
+C=(A^{-1}+B^{-1})^{-1},\qquad c=C(A^{-1}a+B^{-1}b).
+\]
+So
+\[
+\N(x\mid a,A)\,\N(x\mid b,B)=\text{(constants in $x$)}\times \N(x\mid c,C).
+\]
+
+\stephead{Parallel-sum identities}
+Use
+\[
+A^{-1}+B^{-1}=B^{-1}(A+B)A^{-1}
+\quad\Rightarrow\quad
+C=(A^{-1}+B^{-1})^{-1}=A(A+B)^{-1}B=B(A+B)^{-1}A.
+\]
+For the mean, check $CA^{-1}a=B(A+B)^{-1}a$ and $CB^{-1}b=A(A+B)^{-1}b$, giving
+\[
+c=B(A+B)^{-1}a+A(A+B)^{-1}b.
+\]
+\why{Both forms solve the same linear system $C^{-1}c=A^{-1}a+B^{-1}b$; matrix algebra shows they coincide.}
+
+\stephead{Normalizing constant $Z$}
+Integrate $\N(x\mid c,C)$ over $x$ to get $1$, so
+\[
+\int \N(x\mid a,A)\,\N(x\mid b,B)\,dx = Z
+\]
+equals all the $x$-independent prefactors. If $U\sim\N(a,A)$ and $V\sim\N(b,B)$ independent, this integral is the density of $U-V$ at $0$, and $U-V\sim\N(a-b,A+B)$, hence
+\[
+Z=\N(a\mid b,A+B)=\N(b\mid a,A+B).
+\]
+
+\begin{cornerbox}
+The constant $Z$ is a genuine overlap measure: it blows up when $(a,A)$ and $(b,B)$ align, and shrinks when they disagree.
+\end{cornerbox}
+
+\finalans{$\N(x\mid a,A)\N(x\mid b,B)=\N(a\mid b,A+B)\,\N(x\mid c,C)$ with $C=(A^{-1}+B^{-1})^{-1}=A(A+B)^{-1}B$ and $c=B(A+B)^{-1}a+A(A+B)^{-1}b$; equivalently $Z=\N(a\mid b,A+B)$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.2(a)}]
+With prior $\theta\sim\N(m_0,s_0^2)$ and i.i.d.\ observations $x_i\given\theta\sim\N(\theta,s^2)$, derive the Gaussian posterior, the marginal of the sample, MLE, and MAP. Discuss $n\to\infty$ and $s_0\to\infty$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.2(a)}]
+\begin{thinkbox}
+Conjugate prior means posterior $\propto$ prior $\times$ likelihood is still Gaussian. I reduce the whole sample to $\bar x$ because the likelihood depends on $\theta$ only through the sample mean when observations are i.i.d.\ normal.
+\end{thinkbox}
+
+\begin{exbox}
+One observation $x_1$, prior $\N(0,1)$, noise variance $s^2=1$. Posterior precision $1+1=2$, mean $\tfrac12 x_1$---halfway between prior mean $0$ and data $x_1$.
+\end{exbox}
+
+\stephead{Likelihood as a function of $\theta$}
+For $\bar x=\frac1n\sum_i x_i$, standard calculation gives $\bar x\mid\theta\sim\N(\theta,s^2/n)$. Viewing the Gaussian density as a function of $\theta$ with data $\bar x$ fixed,
+\[
+\N(\bar x\mid\theta,s^2/n)=\N(\theta\mid\bar x,s^2/n).
+\]
+
+\stephead{Multiply prior and likelihood}
+Prior: $\N(\theta\mid m_0,s_0^2)$. Apply 1.2 with $a=m_0$, $A=s_0^2$, $b=\bar x$, $B=s^2/n$:
+\[
+\frac{1}{s_n^2}=\frac{1}{s_0^2}+\frac{n}{s^2},
+\qquad
+s_n^2=\frac{s_0^2 s^2}{s^2+n s_0^2},
+\]
+\[
+m_n=s_n^2\Bigl(\frac{m_0}{s_0^2}+\frac{n\bar x}{s^2}\Bigr)
+=\frac{s^2}{s^2+n s_0^2}\,m_0+\frac{n s_0^2}{s^2+n s_0^2}\,\bar x.
+\]
+\why{Precision adds; mean is precision-weighted average of prior mean and $\bar x$.}
+
+So $\theta\given x_{1:n}\sim\N(m_n,s_n^2)$.
+
+\stephead{Marginal of the full sample}
+From the hierarchical model: $\E[x_i]=\E[\E[x_i\mid\theta]]=\E[\theta]=m_0$. Also
+\[
+\mathrm{Cov}(x_i,x_j)=\E[\mathrm{Cov}(x_i,x_j\mid\theta)]+\mathrm{Cov}(\E[x_i\mid\theta],\E[x_j\mid\theta])
+=s^2\mathbf 1_{i=j}+\mathrm{Var}(\theta)=s^2\mathbf 1_{i=j}+s_0^2.
+\]
+Thus $(x_1,\ldots,x_n)\sim\N(m_0\mathbf 1,\; s^2 I+s_0^2\mathbf 1\mathbf 1^\top)$.
+
+\stephead{MLE and MAP}
+The likelihood $\prod_i \N(x_i\mid\theta,s^2)$ is maximized at $\hat\theta_{\mathrm{MLE}}=\bar x$ (derivative in $\theta$ vanishes at the sample mean).
+For a Gaussian posterior, the mode equals the mean, so $\hat\theta_{\mathrm{MAP}}=m_n$.
+
+\stephead{Limits}
+As $n\to\infty$: weight on $m_0$ goes to $0$, weight on $\bar x$ to $1$, and $s_n^2\sim s^2/n\to 0$---data overwhelm the prior; MAP $\to$ MLE.
+As $s_0\to\infty$: prior precision $1/s_0^2\to 0$, so $s_n^2\to s^2/n$ and $m_n\to\bar x$---flat prior, posterior $\N(\bar x,s^2/n)$, MAP $=$ MLE.
+
+\begin{cornerbox}
+Large $s_0$ mimics ``I pretended to know almost nothing about $\theta$ before seeing data.''
+\end{cornerbox}
+
+\finalans{Posterior $\N(m_n,s_n^2)$ with displayed $(m_n,s_n^2)$; marginal $\N(m_0\mathbf 1,s^2 I+s_0^2\mathbf 1\mathbf 1^\top)$; MLE $=\bar x$, MAP $=m_n$; $n\to\infty$ and $s_0\to\infty$ both drive MAP to MLE (first also collapses uncertainty).}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.3}]
+Derive the conditional law of a Gaussian block $y$ given $x$ without inverting the full joint covariance. Show the conditional covariance does not depend on the observation and that $\mathrm{Cov}(y\given x)\preceq\Sigma_{yy}$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.3}]
+\begin{thinkbox}
+I want the formula people write as ``regression coefficient times residual.'' The trick: pick $K$ so that $y-\mu_y-K(x-\mu_x)$ has zero covariance with $x$; then joint Gaussianity turns uncorrelated into independent.
+\end{thinkbox}
+
+\begin{exbox}
+Bivariate $(x,y)$ with means $0$, variances $1$, correlation $\rho$. Take $K=\rho$; residual $r=y-\rho x$ has $\mathrm{Cov}(r,x)=\rho-\rho\cdot 1=0$. Then $y\given x=x_0\sim\N(\rho x_0,1-\rho^2)$.
+\end{exbox}
+
+\stephead{Choose the regression coefficient}
+Assume $\Sigma_{xx}\succ 0$ and set $K=\Sigma_{yx}\Sigma_{xx}^{-1}$. Define
+\[
+r=y-\mu_y-K(x-\mu_x).
+\]
+
+\stephead{Residual is uncorrelated with $x$}
+\[
+\mathrm{Cov}(r,x)=\mathrm{Cov}(y,x)-K\,\mathrm{Cov}(x,x)=\Sigma_{yx}-K\Sigma_{xx}=\Sigma_{yx}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xx}=0.
+\]
+\why{This is exactly why $K$ was defined that way.}
+
+\stephead{Upgrade to independence}
+$(r,x)$ is jointly Gaussian (affine image of $(x,y)$), and jointly Gaussian plus uncorrelated implies independent: $r\perp x$.
+
+\stephead{Read off the conditional}
+Condition on $x=x_0$. Since $r$ does not depend on $x_0$,
+\[
+y\given x=x_0 = \mu_y+K(x_0-\mu_x)+r
+\]
+with $r\sim\N(0,\mathrm{Cov}(r))$ independent of $x_0$, hence
+\[
+y\given x=x_0\sim\N\bigl(\mu_y+K(x_0-\mu_x),\;\mathrm{Cov}(r)\bigr),
+\]
+\[
+\mathrm{Cov}(r)=\mathrm{Cov}(y)-K\,\mathrm{Cov}(x,y)=\Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}.
+\]
+The covariance part does not involve $x_0$.
+
+\stephead{Loewner order}
+The matrix $\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}$ is positive semidefinite (it equals $K\Sigma_{xx}K^\top$). Subtracting it from $\Sigma_{yy}$ gives $\mathrm{Cov}(y\given x)\preceq\Sigma_{yy}$, with equality iff $\Sigma_{yx}=0$, which for jointly Gaussian vectors is equivalent to $x\perp y$.
+
+\begin{cornerbox}
+Knowing $x$ cannot increase uncertainty about $y$ under a Gaussian joint model---conditioning removes a explainable part.
+\end{cornerbox}
+
+\finalans{$y\given x=x_0\sim\N(\mu_y+K(x_0-\mu_x),\,\Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy})$ with $K=\Sigma_{yx}\Sigma_{xx}^{-1}$; conditional covariance is constant in $x_0$ and $\preceq\Sigma_{yy}$, with equality iff $x,y$ independent.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.3(a)}]
+For $y=Ax+b+\varepsilon$ with $\varepsilon\sim\N(0,S)$ independent of $x\sim\N(\mu,\Sigma)$, derive both posterior forms for $x\given y$ and prove they agree. Interpret the coefficient on the innovation $y-(A\mu+b)$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.3(a)}]
+\begin{thinkbox}
+This is the graphical-model pattern ``prior on $x$, linear measurement $y$.'' I can condition using block formulas from 1.3, or add precisions in information form. Woodbury is the bridge when I hate inverting huge joint matrices.
+\end{thinkbox}
+
+\begin{exbox}
+Scalar $x\sim\N(0,1)$, $y=x+\varepsilon$, $\varepsilon\sim\N(0,S)$, $A=1$, $b=0$. Then $\E[x\given y]=\frac{1}{1+S}y$, variance $\frac{S}{1+S}$---shrink $y$ toward $0$ because prior was tight.
+\end{exbox}
+
+\stephead{Joint Gaussian of $(x,y)$}
+Stack means and covariances:
+\[
+\begin{pmatrix}x\\ y\end{pmatrix}
+\sim\N\Bigg(
+\begin{pmatrix}\mu\\ A\mu+b\end{pmatrix},
+\begin{pmatrix}\Sigma & \Sigma A^\top\\ A\Sigma & S+A\Sigma A^\top\end{pmatrix}
+\Bigg).
+\]
+\why{$\mathrm{Cov}(x,y)=\mathrm{Cov}(x,Ax+\varepsilon)=\Sigma A^\top$; $\mathrm{Cov}(y)=A\Sigma A^\top+S$.}
+
+Marginal: $y\sim\N(A\mu+b,\,S+A\Sigma A^\top)$. Write $R:=S+A\Sigma A^\top$.
+
+\stephead{Covariance form (condition on $y$)}
+Apply 1.3 with $x$ as the ``$y$ block'' and $y$ as conditioner (swap roles in the formula):
+\[
+\mathrm{Cov}(x\given y)=\Sigma-\Sigma A^\top R^{-1}A\Sigma,
+\]
+\[
+\E[x\given y]=\mu+\Sigma A^\top R^{-1}\bigl(y-(A\mu+b)\bigr).
+\]
+
+\stephead{Information form}
+Treat prior precision $\Sigma^{-1}$ plus likelihood precision from $\N(y\mid Ax+b,S)$ for unknown $x$:
+\[
+\Sigma_{x\given y}=(\Sigma^{-1}+A^\top S^{-1}A)^{-1},
+\qquad
+\E[x\given y]=\Sigma_{x\given y}\bigl(\Sigma^{-1}\mu+A^\top S^{-1}(y-b)\bigr).
+\]
+
+\stephead{Woodbury makes covariances match}
+The identity
+\[
+(\Sigma^{-1}+A^\top S^{-1}A)^{-1}=\Sigma-\Sigma A^\top R^{-1}A\Sigma
+\]
+is what people call Woodbury: expand $(\Sigma^{-1}+A^\top S^{-1}A)^{-1}$ and simplify with $R=S+A\Sigma A^\top$. I verify means agree by noting
+\[
+\Sigma_{x\given y}\Sigma^{-1}=I-\Sigma_{x\given y}A^\top S^{-1}A,
+\]
+so the information mean rewrites to
+\[
+\mu+\Sigma_{x\given y}A^\top S^{-1}\bigl(y-(A\mu+b)\bigr).
+\]
+Multiply $(\Sigma^{-1}+A^\top S^{-1}A)$ on the left of $\Sigma A^\top R^{-1}$:
+\begin{align*}
+(\Sigma^{-1}+A^\top S^{-1}A)\Sigma A^\top R^{-1}
+&=A^\top R^{-1}+A^\top S^{-1}A\Sigma A^\top R^{-1}
+=A^\top S^{-1}(S+A\Sigma A^\top)R^{-1}=A^\top S^{-1}.
+\end{align*}
+Hence $\Sigma_{x\given y}A^\top S^{-1}=\Sigma A^\top R^{-1}$, and both means use the same gain on the innovation.
+
+\stephead{Interpretation}
+The matrix $\Sigma A^\top R^{-1}$ equals $\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}$---the linear regression of $x$ on $y$. It tells how far to move the prior mean when $y$ surprises us by $(y-(A\mu+b))$.
+
+\begin{cornerbox}
+If $S$ is tiny (precise measurements), $R\approx S$ and the posterior hugs the measurement; if $\Sigma$ is tiny, the prior dominates regardless of $y$.
+\end{cornerbox}
+
+\finalans{Joint as above; posterior $\mathrm{Cov}(x\given y)=\Sigma-\Sigma A^\top R^{-1}A\Sigma=(\Sigma^{-1}+A^\top S^{-1}A)^{-1}$, mean $\mu+\Sigma A^\top R^{-1}(y-(A\mu+b))=\Sigma_{x\given y}(\Sigma^{-1}\mu+A^\top S^{-1}(y-b))$; innovation gain is $\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.4}]
+For a Gaussian mixture with weights $\pi_k$ and components $\N(\mu_k,\Sigma_k)$, derive the mean and the within/between decomposition of the covariance.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.4}]
+\begin{thinkbox}
+Mixture mean is easy---weighted average of component means. Covariance needs care: $\E[xx^\top]$ is not just the average of $\Sigma_k$; component means spread things apart (between-component variance).
+\end{thinkbox}
+
+\begin{exbox}
+Two-point distribution: $K\in\{1,2\}$ equally likely, $\mu_1=-1$, $\mu_2=+1$, both $\Sigma_k=0$. Mean $0$, but $\mathrm{Var}(x)=1$ from jumping between $-1$ and $+1$---pure ``between'' term.
+\end{exbox}
+
+\stephead{Mean}
+\[
+\E[x]=\sum_k \pi_k\,\E[x\mid K=k]=\sum_k \pi_k \mu_k =: \mu.
+\]
+
+\stephead{Second moment}
+For each component, $\E[xx^\top\mid K=k]=\Sigma_k+\mu_k\mu_k^\top$ (standard identity $\E[xx^\top]=\mathrm{Cov}(x)+\mu\mu^\top$ inside the component). Law of total expectation:
+\[
+\E[xx^\top]=\sum_k \pi_k(\Sigma_k+\mu_k\mu_k^\top).
+\]
+
+\stephead{Covariance}
+\[
+\mathrm{Cov}(x)=\E[xx^\top]-\mu\mu^\top
+=\sum_k\pi_k\Sigma_k+\sum_k\pi_k(\mu_k\mu_k^\top-\mu\mu^\top).
+\]
+The second sum rewrites with centered means:
+\[
+\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top.
+\]
+\why{Expand $(\mu_k-\mu)(\mu_k-\mu)^\top=\mu_k\mu_k^\top-\mu_k\mu^\top-\mu\mu_k^\top+\mu\mu^\top$ and use $\sum\pi_k\mu_k=\mu$ to cancel cross terms.}
+
+\begin{cornerbox}
+``Within'' is average internal component noise; ``between'' is how far component centers sit from the global mean---same picture as ANOVA.
+\end{cornerbox}
+
+\finalans{$\E[x]=\sum_k\pi_k\mu_k$ and $\mathrm{Cov}(x)=\sum_k\pi_k\Sigma_k+\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top$ (within plus between).}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.4(a)}]
+For the equal mixture of $\N(-a,1)$ and $\N(a,1)$, compute mean, variance, excess kurtosis; show $p$ is not Gaussian; determine the number of modes for $a>0$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.4(a)}]
+\begin{thinkbox}
+Symmetry forces mean $0$. Variance splits into unit variances inside each bell plus $a^2$ from separation. Kurtosis compares to Gaussian; modes need calculus on the sum of two exponentials.
+\end{thinkbox}
+
+\begin{exbox}
+At $a=0$ this is just $\N(0,1)$---one component duplicated. At $a=2$ the density has a dent at $0$ and two humps near $\pm 2$.
+\end{exbox}
+
+\stephead{Mean and variance}
+$\E[x]=\tfrac12(-a)+\tfrac12(a)=0$. From 1.4, within part $=\tfrac12(1)+\tfrac12(1)=1$, between part $=a^2$, so $\mathrm{Var}(x)=1+a^2$.
+
+\stephead{Fourth moment and excess kurtosis}
+For $Z\sim\N(a,1)$, expand $(Z-a+a)^4$ or use known moment $\E[Z^4]=a^4+6a^2+3$. By symmetry the same at $-a$, so $\E[x^4]=a^4+6a^2+3$. Excess kurtosis (Gaussian $=0$):
+\[
+\frac{\E[x^4]}{\mathrm{Var}(x)^2}-3
+=\frac{a^4+6a^2+3}{(1+a^2)^2}-3
+=\frac{-2a^4}{(1+a^2)^2}<0\quad(a>0).
+\]
+\why{A nondegenerate Gaussian on the line has excess kurtosis $0$; strictly negative rules out Gaussianity. The mgf $\tfrac12 e^{-a t+t^2/2}+\tfrac12 e^{a t+t^2/2}=\cosh(at)e^{t^2/2}$ is another witness---not of the form $e^{c t+d t^2}$ only.}
+
+\stephead{Critical points of the density}
+Unnormalized $h(x)=e^{-(x+a)^2/2}+e^{-(x-a)^2/2}$. For $x>a$, both exponentials decrease as $x$ grows, so $h'(x)<0$; for $x<-a$, both increase with $x$, so $h'(x)>0$. Any critical point lies in $(-a,a)$.
+
+There $h'(x)=0$ iff
+\[
+\frac{a+x}{a-x}=e^{2ax}.
+\]
+Set $k(x)=\log(a+x)-\log(a-x)-2ax$. Then $k(0)=0$ and
+\[
+k'(x)=2a\frac{x^2-(a^2-1)}{a^2-x^2}.
+\]
+
+\stephead{Mode count by $a$}
+Also $h''(0)=2(a^2-1)e^{-a^2/2}$.
+\begin{itemize}
+\item $a<1$: $k'(x)>0$ on $(0,a)$, so $k$ has only the root $x=0$; $h''(0)<0$ $\Rightarrow$ one local maximum at $0$.
+\item $a=1$: still one root at $0$; near $0$, Taylor expansion of the two Gaussian pieces gives $h''(x)=-2x^2+O(x^4)$, so $x=0$ remains a strict local max---one mode.
+\item $a>1$: $k'$ negative then positive on $(0,a)$, and $k(a^-)=+\infty$, so exactly one positive root besides $0$; symmetry gives three critical points, $h''(0)>0$ makes $0$ a minimum, the other two are maxima---two modes.
+\end{itemize}
+
+\begin{cornerbox}
+Threshold $a=1$: component centers $\pm a$ are one standard deviation apart internally; bimodality needs their separation to exceed twice the component scale---here gap $2a$ vs.\ width $2$, so $a>1$.
+\end{cornerbox}
+
+\finalans{Mean $0$, variance $1+a^2$, excess kurtosis $-2a^4/(1+a^2)^2<0$ (not Gaussian). One mode if $a\le 1$, two modes if $a>1$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.4(b)}]
+(i) Derive multivariate Gaussian KL. (ii) Prove $\KL(p\Vert q)=\KL(p\Vert g)+\KL(g\Vert q)$ for moment-matched $g$, deduce maximum entropy, and apply Gaussian KL to the pair $(g,q)$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.4(b)}]
+\begin{thinkbox}
+KL for Gaussians is algebra on quadratic forms. Part (ii) is geometric: projecting $p$ onto the Gaussian family splits KL into ``how non-Gaussian is $p$'' plus ``how far is $q$ from the projection.'' The PDF line ``apply it to (b)'' means plug $(g,q)$ into the formula from (i).
+\end{thinkbox}
+
+\begin{exbox}
+1D KL $\N(\mu_0,\sigma_0^2)$ to $\N(\mu_1,\sigma_1^2)$: $\tfrac12\bigl(\frac{\sigma_0^2}{\sigma_1^2}+\frac{(\mu_0-\mu_1)^2}{\sigma_1^2}-1+\log\frac{\sigma_1^2}{\sigma_0^2}\bigr)$---the $d=1$ slice of the matrix formula.
+\end{exbox}
+
+\stephead{(i) KL between $\N(\mu_0,\Sigma_0)$ and $\N(\mu_1,\Sigma_1)$}
+By definition $\KL(p_0\Vert p_1)=\E_{p_0}[\log p_0-\log p_1]$. For $p_1$,
+\[
+-\log p_1(x)=\tfrac12\log\det\Sigma_1+\tfrac12(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)+\text{const}.
+\]
+Under $x\sim p_0$, use $\E[(x-\mu_1)(x-\mu_1)^\top]=\Sigma_0+(\mu_0-\mu_1)(\mu_0-\mu_1)^\top$:
+\[
+\E_{p_0}\bigl[(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)\bigr]
+=\tr(\Sigma_1^{-1}\Sigma_0)+(\mu_0-\mu_1)^\top\Sigma_1^{-1}(\mu_0-\mu_1).
+\]
+Subtract $h(p_0)=\frac d2\log(2\pi e)+\frac12\log\det\Sigma_0$; the $\frac d2\log(2\pi)$ pieces cancel. Result:
+\[
+\KL(p_0\Vert p_1)
+=\tfrac12\Bigl[
+\tr(\Sigma_1^{-1}\Sigma_0)
++(\mu_0-\mu_1)^\top\Sigma_1^{-1}(\mu_0-\mu_1)
+-d
++\log\frac{\det\Sigma_1}{\det\Sigma_0}
+\Bigr].
+\]
+
+\stephead{(ii) Pythagorean decomposition}
+Let $p$ have mean $\mu_p$ and covariance $\Sigma_p$, let $g=\N(\mu_p,\Sigma_p)$, and let $q$ be any Gaussian.
+\[
+\KL(p\Vert q)-\KL(p\Vert g)=\E_p\log\frac{g}{q}.
+\]
+The function $\log(g/q)$ is a polynomial in $x$ of degree $\le 2$ (ratio of Gaussians). Such a polynomial is determined by expectations of $1,x,xx^\top$; $p$ and $g$ share those through order $2$, so
+\[
+\E_p\log\frac{g}{q}=\E_g\log\frac{g}{q}=\KL(g\Vert q).
+\]
+Hence $\KL(p\Vert q)=\KL(p\Vert g)+\KL(g\Vert q)$.
+
+Since $\KL(g\Vert q)\ge 0$ with equality iff $q=g$, the unique KL-closest Gaussian is $g$. Moreover $\KL(p\Vert g)=\E_p\log\frac{p}{g}=\E_p\log p-\E_p\log g$; for $g$, $\E_g\log g=-h(g)$ and the shared moments give $\E_p\log g=\E_g\log g$, so $\KL(p\Vert g)=h(g)-h(p)$. Thus $h(p)\le h(g)$: fixed mean and covariance, Gaussian maximizes differential entropy.
+
+\stephead{Apply (i) to $(g,q)$}
+The excess $\KL(g\Vert q)$ in the decomposition is exactly the closed form from (i) with $(\mu_0,\Sigma_0)=(\mu_p,\Sigma_p)$ and $(\mu_1,\Sigma_1)$ those of $q$. On mixture (a), moment-matched $g=\N(0,1+a^2)$ yields minimal $\KL(p\Vert g)=h(g)-h(p)>0$.
+
+\begin{cornerbox}
+Entropy gap $h(g)-h(p)$ measures how much structure (modes, skew, etc.) the mixture keeps that no Gaussian with the same first two moments can encode.
+\end{cornerbox}
+
+\finalans{(i) Displayed Gaussian KL. (ii) $\KL(p\Vert q)=\KL(p\Vert g)+\KL(g\Vert q)$; best Gaussian is $g=\N(\mu_p,\Sigma_p)$ with gap $h(g)-h(p)$ and maximum-entropy characterization; $\KL(g\Vert q)$ from (i). For (a), $g=\N(0,1+a^2)$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.5}]
+Show every $\N(0,\Sigma)$ with $\Sigma\succ 0$ factors as $\prod_d\N(x_d\mid w_d^\top x_{<d},\sigma_d^2)$, prove $\det\Sigma=\prod_d\sigma_d^2$, and recover $\Sigma$ from $(W,\Delta)$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.5}]
+\begin{thinkbox}
+An autoregressive Gaussian is ``each coordinate is Gaussian given the past.'' For a true joint Gaussian, those conditionals are unique linear regressions---that's the Cholesky story without naming it.
+\end{thinkbox}
+
+\begin{exbox}
+$D=2$, $\Sigma=\begin{pmatrix}4&2\\2&3\end{pmatrix}$. Then $w_2=\Sigma_{11}^{-1}\Sigma_{12}=2/4=\tfrac12$, $\sigma_2^2=3-2\cdot\tfrac12=2$.
+\end{exbox}
+
+\stephead{Last coordinate conditional}
+Partition so $x_d$ is last. With $x_{<d}$ as conditioner, 1.3 gives
+\[
+w_d=\Sigma_{<d}^{-1}\Sigma_{<d,d},\qquad
+\sigma_d^2=\Sigma_{dd}-\Sigma_{d,<d}\Sigma_{<d}^{-1}\Sigma_{<d,d},
+\]
+and $x_d\given x_{<d}\sim\N(w_d^\top x_{<d},\sigma_d^2)$. For $d=1$, factor $\N(x_1\mid 0,\Sigma_{11})$.
+
+Repeat after peeling off $x_d$; uniqueness of Gaussian conditionals fixes $(w_d,\sigma_d^2)$, hence the whole factorization $p(x)=\prod_d \N(x_d\mid w_d^\top x_{<d},\sigma_d^2)$.
+
+\stephead{Determinant product}
+$\sigma_d^2$ is the Schur complement of $\Sigma_{1:d-1}$ in $\Sigma_{1:d}$. Determinant identity for Schur complements: $\det\Sigma_{1:d}=\det\Sigma_{1:d-1}\cdot\sigma_d^2$, with $\det\Sigma_{1:0}=1$, so $\det\Sigma=\prod_{d=1}^D \sigma_d^2$.
+
+\stephead{Parameter count}
+Strictly lower-triangular $W$ has $D(D-1)/2$ free entries; there are $D$ positive $\sigma_d^2$. Total $D(D+1)/2$, matching $\Sigma\succ 0$.
+
+\stephead{Converse construction}
+Define $x_d=w_d^\top x_{<d}+\varepsilon_d$ with independent $\varepsilon_d\sim\N(0,\sigma_d^2)$. Stack as $x=(I-W)^{-1}\varepsilon$ ($I-W$ unit lower triangular, invertible). With $\varepsilon\sim\N(0,\Delta)$, $\Delta=\diag(\sigma_d^2)$,
+\[
+x\sim\N\bigl(0,\;(I-W)^{-1}\Delta(I-W)^{-\top}\bigr).
+\]
+
+\begin{cornerbox}
+Changing variable order changes which $w_d$ are sparse---same $\Sigma$, different autoregressive graphs.
+\end{cornerbox}
+
+\finalans{Unique factorization via regressions $(w_d,\sigma_d^2)$; $\det\Sigma=\prod_d\sigma_d^2$; conversely $(I-W)^{-1}\Delta(I-W)^{-\top}$ is the covariance.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.5(a)}]
+Identify the autoregressive factorization of $\Sigma_{ij}=\dfrac{\sigma^2}{1-\rho^2}\rho^{|i-j|}$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.5(a)}]
+\begin{thinkbox}
+Toeplitz matrix screams AR(1): each variable should depend only on its left neighbor with weight $\rho$. I verify normal equations instead of guessing the process law.
+\end{thinkbox}
+
+\begin{exbox}
+$\rho=0$: matrix is $\sigma^2 I$---independent coordinates, all conditional variances $\sigma^2$, $w_d=0$ for $d\ge 2$.
+\end{exbox}
+
+\stephead{Candidate process}
+\[
+x_1\sim\N\Bigl(0,\frac{\sigma^2}{1-\rho^2}\Bigr),\qquad
+x_d=\rho x_{d-1}+\varepsilon_d,\quad \varepsilon_d\sim\N(0,\sigma^2)\ \text{i.i.d.}
+\]
+Stationary theory produces the displayed Toeplitz $\Sigma$.
+
+\stephead{First factor}
+$\sigma_1^2=\Sigma_{11}=\sigma^2/(1-\rho^2)$.
+
+\stephead{$d\ge 2$: only $x_{d-1}$ matters}
+Guess $w_d=\rho e_{d-1}$. Normal equations $\Sigma_{1:d-1}w_d=\Sigma_{1:d-1,d}$: the $(d-1)$-st column of $\Sigma_{1:d-1}$, times $\rho$, equals $(\Sigma_{1d},\ldots,\Sigma_{d-1,d})^\top$ because
+\[
+\rho\cdot\frac{\sigma^2}{1-\rho^2}\rho^{|(j)-(d-1)|}
+=\frac{\sigma^2}{1-\rho^2}\rho^{|d-j|}.
+\]
+Conditional variance:
+\[
+\sigma_d^2=\frac{\sigma^2}{1-\rho^2}-\rho\cdot\frac{\sigma^2}{1-\rho^2}\rho=\sigma^2.
+\]
+
+\begin{cornerbox}
+Long-range correlation in $\Sigma$ does not create long regression vectors---Markov structure in time keeps only one parent per node.
+\end{cornerbox}
+
+\finalans{AR(1) with innovation variance $\sigma^2$; $\sigma_1^2=\sigma^2/(1-\rho^2)$; for $d\ge 2$, $w_d=\rho e_{d-1}$, $\sigma_d^2=\sigma^2$.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.5(b)}]
+Hub-and-leaves covariance: compute autoregressive factorization in hub-first and leaf-first orders; show $\prod\sigma_d^2=\det\Sigma$ both ways; explain sparsity obstruction for $D\ge 3$.
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.5(b)}]
+\begin{thinkbox}
+Hub-first should look like a star graph: every leaf talks only to the hub. Leaf-first forces later leaves to borrow from earlier leaves, crowding the regression vectors.
+\end{thinkbox}
+
+\begin{exbox}
+$D=2$: hub $x_1$, one leaf $x_2$. Hub-first $w_2=\beta$, $\sigma_2^2=s^2$; leaf-first reverses roles with one nonzero weight---both orders agree on sparsity pattern.
+\end{exbox}
+
+\stephead{Covariance matrix}
+\[
+\Sigma=\begin{pmatrix}1 & \beta\mathbf 1^\top\\ \beta\mathbf 1 & s^2 I+\beta^2\mathbf 1\mathbf 1^\top\end{pmatrix},
+\]
+with $\mathrm{Var}(x_1)=1$, $\mathrm{Cov}(x_1,x_j)=\beta$, $\mathrm{Var}(x_j)=\beta^2+s^2$, $\mathrm{Cov}(x_j,x_k)=\beta^2$ for distinct leaves.
+
+\stephead{Order $(1,2,\ldots,D)$---hub first}
+$\sigma_1^2=1$. Each leaf satisfies $x_j=\beta x_1+\varepsilon_j$ with $\varepsilon_j\perp$ everything before $x_j$ in this order, so $w_j=\beta e_1$, $\sigma_j^2=s^2$. Nonzeros in $W$: $D-1$. Product: $(s^2)^{D-1}$.
+
+\stephead{Order $(D,D-1,\ldots,1)$---leaves first}
+Index leaves as they enter. When position $m+1$ ($0\le m\le D-2$) is a new leaf given $m$ previous leaves, the $m\times m$ leaf block has covariance $s^2 I+\beta^2\mathbf 1\mathbf 1^\top$, cross to the newcomer is $\beta^2\mathbf 1$. Constant
+\[
+c=\frac{\beta^2}{s^2+m\beta^2}
+\]
+solves the normal equations: each of the $m$ prior leaves gets weight $c$, and
+\[
+\sigma^2=\beta^2+s^2-\frac{m\beta^4}{s^2+m\beta^2}
+=\frac{s^2\bigl(s^2+(m+1)\beta^2\bigr)}{s^2+m\beta^2}.
+\]
+For $m=0$, marginal variance $\beta^2+s^2$.
+
+Hub last: conditioned on all $D-1$ leaves, Sherman--Morrison on the leaf Gram matrix gives weight $\beta/(s^2+(D-1)\beta^2)$ on every leaf and
+\[
+\sigma_{\mathrm{hub}}^2=\frac{s^2}{s^2+(D-1)\beta^2}.
+\]
+Nonzeros: $\sum_{m=1}^{D-2}m+(D-1)=D(D-1)/2$ (all nonzero if $\beta\ne 0$).
+
+\stephead{Product of conditional variances}
+Always equals $\det\Sigma$. Leaf-first product telescopes: $(s^2)^{D-2}(s^2+(D-1)\beta^2)$ times hub factor $s^2/(s^2+(D-1)\beta^2)$ leaves $(s^2)^{D-1}$, matching hub-first.
+
+\stephead{Sparsity cannot be transplanted}
+For fixed order, $(W,\Delta)$ is unique (1.5). Hub-first: at most one nonzero per row ($D-1$ total). Leaf-first at position $m+1$: $m$ nonzero weights; for $D\ge 3$, $m\ge 2$ already means a row with $\ge 2$ nonzeros. Same $\Sigma$ cannot admit both patterns when $D\ge 3$ and $\beta\ne 0$.
+
+\begin{cornerbox}
+At $D=2$ the obstruction vanishes---only one off-diagonal tie, so one nonzero is enough either way.
+\end{cornerbox}
+
+\finalans{Displayed block $\Sigma$; hub-first $(w_j=\beta e_1,\sigma_j^2=s^2)$, $\prod\sigma^2=(s^2)^{D-1}$; leaf-first formulas with $c=\beta^2/(s^2+m\beta^2)$ and hub-last variance $s^2/(s^2+(D-1)\beta^2)$, $\prod\sigma^2$ same; for $D\ge 3$, hub-first sparsity cannot realize the law in leaf-first order.}
+\end{hwsolbox}
+
+%======================================================================
+\begin{hwqbox}[title={Homework 1, problem 1.5(c)}]
+Can $x_1\sim\N(0,1)$, $x_2\given x_1\sim\N(0,e^{ux_1})$ with $u\ne 0$ come from a jointly nondegenerate Gaussian?
+\end{hwqbox}
+\begin{hwsolbox}[title={Homework 1, problem 1.5(c)}]
+\begin{thinkbox}
+Gaussian conditionals have constant variance---that's 1.3 again. A variance that grows or shrinks with $x_1$ is already incompatible.
+\end{thinkbox}
+
+\begin{exbox}
+If $u=0$, conditional variance $1$ everywhere---fine: take independent $\N(0,1)$ pair.
+\end{exbox}
+
+\stephead{Constant conditional covariance requirement}
+From 1.3, if $(x_1,x_2)$ is jointly nondegenerate Gaussian, $\mathrm{Cov}(x_2\given x_1)$ is a fixed number, not a function of $x_1$. Here $\mathrm{Var}(x_2\given x_1=x_1)=e^{ux_1}$, which varies with $x_1$ when $u\ne 0$. Contradiction.
+
+\stephead{Optional moment check}
+Under the proposed law, $\E[x_2^2\mid x_1]=e^{ux_1}$ gives $\E[x_2^2]=\E[e^{ux_1}]$, $\E[x_2^4]=3\E[e^{2ux_1}]$, excess kurtosis $3(e^{u^2}-1)>0$, while jointly Gaussian $(x_1,x_2)$ would force excess kurtosis $0$.
+
+\begin{cornerbox}
+Heteroscedastic conditional variance is a sign you need a latent variable or a non-Gaussian joint---not a bigger covariance matrix.
+\end{cornerbox}
+
+\finalans{No. A joint nondegenerate Gaussian has $\mathrm{Cov}(x_2\given x_1)$ independent of $x_1$; $e^{ux_1}$ is not constant for $u\ne 0$.}
+\end{hwsolbox}

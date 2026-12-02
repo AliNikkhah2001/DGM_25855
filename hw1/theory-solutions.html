@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 1 — Theory walkthrough · DGM 25855</title>
+<link rel="stylesheet" href="../assets/student-theory.css">
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body class="theory-hw">
+<div class="wrap">
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../homeworks/">Homeworks</a>
+    <a href="./">Homework 1</a>
+    <a href="theory-solutions.html" aria-current="page">Theory walkthrough</a>
+    <a href="study.html">Study sheet</a>
+  </nav>
+  <p class="crumb">Homework 1 · student walkthrough · course 25732-1</p>
+  <h1>Homework 1 — Theory walkthrough</h1>
+  <p class="lede">
+    Slow Master's-student solutions for Problems 1–6: motivation, a tiny warm-up,
+    full derivation with italic “why” notes, corner cases, then a put-together answer.
+    Collapsible per subpart. PDF: <a href="theory/hw1-theory-qa.pdf">hw1-theory-qa.pdf</a>.
+  </p>
+  <div class="meta-bar">
+    <span>DGM 25855 · Fall 2026</span>
+    <span>Canonical package: <code>hw1/theory/</code></span>
+    <span>Terse archive: <a href="theory/solutions-archive.md">solutions-archive.md</a></span>
+    <span>Lecture check: <a href="validated.md">validated.md</a></span>
+  </div>
+  <nav aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#p1">Problem 1 — Gaussians</a> (14 parts)</li><li><a href="#p2">Problem 2 — Information measures</a> (10 parts)</li><li><a href="#p3">Problem 3 — Markov models and graphs</a> (10 parts)</li><li><a href="#p4">Problem 4 — Autoregressive nets</a> (11 parts)</li><li><a href="#p5">Problem 5 — RealNADE</a> (11 parts)</li><li><a href="#p6">Problem 6 — Generative vs discriminative</a> (7 parts)</li>
+    </ol>
+  </nav>
+  <section id="p1"><h2>Problem 1 — Gaussians</h2>
+<details class="qa" id="p1-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.1</span></summary>
+<div class="qa-body"><p>Let $x\sim\mathcal{N}(\mu,\Sigma)$ and $y=Ax+b$. Using the moment generating function, derive the law of $y$, allowing singular $A\Sigma A^\top$.</p></div>
+</details>
+<details class="qa a" id="p1-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.1</span></summary>
+<div class="qa-body"><div class="think">I keep mixing up “multiply the mean” and “multiply the covariance.” The fix for me is: a Gaussian is pinned down by $\mathbb{E}[e^{t^\top y}]$, not by dividing by $\det\Sigma$. If the mgf is $\exp(t^\top m+\frac12 t^\top C t)$, then $y\sim\mathcal{N}(m,C)$ even when $C$ is singular and no density exists on all of $\mathbb{R}^m$.</div>
+<div class="example">Take $d=1$, $x\sim\mathcal{N}(2,4)$, $y=3x-1$. Then $\mathbb{E}[y]=3\cdot 2-1=5$ and $\mathrm{Var}(y)=9\cdot 4=36$, so $y\sim\mathcal{N}(5,36)$. The same answer falls out of the mgf below with $A=3$, $b=-1$.</div>
+<p class="step"><span class="step-title">Mgf of $y$ for arbitrary $s\in\mathbb{R}^m$.</span></p>
+Start from the definition $\E[e^{s^\top y}]$ and substitute $y=Ax+b$:
+$$\begin{align}
+\mathbb{E}[e^{s^\top y}]
+&=\mathbb{E}\bigl[e^{s^\top(Ax+b)}\bigr]
+=e^{s^\top b}\,\mathbb{E}\bigl[e^{(A^\top s)^\top x}\bigr].
+\end{align}$$
+<span class="why">Factoring out $e^{s^\top b}$ is legal because $b$ is a fixed vector, not random.</span>
+<p class="step"><span class="step-title">Use the Gaussian mgf of $x$.</span></p>
+Since $x\sim\N(\mu,\Sigma)$, for every $t\in\R^d$ we have
+\[
+\E[e^{t^\top x}]=\exp\Bigl(t^\top\mu+\tfrac12 t^\top\Sigma t\Bigr).
+\]
+Plug in $t=A^\top s$:
+$$\begin{align}
+\mathbb{E}[e^{s^\top y}]
+&=e^{s^\top b}\exp\Bigl((A^\top s)^\top\mu+\frac12(A^\top s)^\top\Sigma A^\top s\Bigr)\\
+&=\exp\Bigl(s^\top(A\mu+b)+\frac12 s^\top(A\Sigma A^\top)s\Bigr).
+\end{align}$$
+<span class="why">The exponent is quadratic in $s$ with linear term $s^\top(A\mu+b)$ and quadratic form $s^\top(A\Sigma A^\top)s$. That is exactly the mgf shape of a Gaussian with mean $A\mu+b$ and covariance $A\Sigma A^\top$.</span>
+<div class="corner">If $A$ throws away a direction (singular $A\Sigma A^\top$), $y$ still has a well-defined law on the affine subspace $\{Ax+b:x\in\mathbb{R}^d\}$. There is simply no density with respect to Lebesgue measure on all of $\mathbb{R}^m$; the mgf argument does not need a density.</div>
+<div class="final">For every $s\in\mathbb{R}^m$, $\mathbb{E}[e^{s^\top y}]=\exp\bigl(s^\top(A\mu+b)+\frac12 s^\top(A\Sigma A^\top)s\bigr)$, hence $y\sim\mathcal{N}(A\mu+b, A\Sigma A^\top)$, possibly degenerate.</div></div>
+</details>
+<details class="qa" id="p1-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.1(a)</span></summary>
+<div class="qa-body"><p>Let $a,b\in\mathbb{R}$ and let $(x,y)$ be jointly Gaussian with cross-covariance $C=\mathrm{Cov}(x,y)$. Derive the law of $z=ax+by$. Discuss singularity when $x\perp y$ or $y=x$, and deduce $|\rho|\le 1$ in dimension one.</p></div>
+</details>
+<details class="qa a" id="p1-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.1(a)</span></summary>
+<div class="qa-body"><div class="think">A linear combination of jointly Gaussian variables is still Gaussian; I only need the mean and covariance of $z$. The tricky part is tracking every cross term $\mathrm{Cov}(ax,by)$ and remembering that $\mathrm{Cov}(y,x)=C^\top$ when the blocks are not symmetric.</div>
+<div class="example">If $x$ and $y$ are independent $\mathcal{N}(0,1)$ and $z=x+y$, then $z\sim\mathcal{N}(0,2)$. Here $a=b=1$, $C=0$, and $1^2\cdot 1+1^2\cdot 1=2$.</div>
+<p class="step"><span class="step-title">Mean of $z$.</span></p>
+By linearity of expectation,
+\[
+\E[z]=a\,\E[x]+b\,\E[y]=a\mu_x+b\mu_y.
+\]
+<p class="step"><span class="step-title">Variance / covariance of $z$.</span></p>
+Expand
+\[
+\mathrm{Cov}(z)=\mathrm{Cov}(ax+by)=\mathrm{Cov}(ax,ax)+\mathrm{Cov}(by,by)+\mathrm{Cov}(ax,by)+\mathrm{Cov}(by,ax).
+\]
+Scalars pull out squared:
+\[
+\mathrm{Cov}(ax,ax)=a^2\Sigma_x,\quad \mathrm{Cov}(by,by)=b^2\Sigma_y,
+\]
+and bilinearity gives $\mathrm{Cov}(ax,by)=ab\,C$, $\mathrm{Cov}(by,ax)=ab\,C^\top$. Therefore
+\[
+z\sim\N\bigl(a\mu_x+b\mu_y,\; a^2\Sigma_x+b^2\Sigma_y+ab\,C+ab\,C^\top\bigr).
+\]
+<span class="why">This is the same affine-image rule as 1.1 with row $[a,b]$ when $(x,y)$ is stacked.</span>
+<p class="step"><span class="step-title">Case $x\perp y$.</span></p>
+Independence implies $\mathrm{Cov}(x,y)=0$, so $C=0$ and
+\[
+\mathrm{Cov}(z)=a^2\Sigma_x+b^2\Sigma_y.
+\]
+If $\Sigma_x,\Sigma_y\succ 0$ and $(a,b)\ne(0,0)$, this is a positive linear combination of positive definite matrices, hence positive definite---not singular.
+<p class="step"><span class="step-title">Case $y=x$.</span></p>
+Then $z=(a+b)x$ and $\mathrm{Cov}(z)=(a+b)^2\Sigma_x$. This is singular when $a+b=0$ (then $z=a x-a x=0$ a.s.) or when $\Sigma_x$ is already singular.
+<p class="step"><span class="step-title">One-dimensional correlation bound.</span></p>
+Let $d=1$, $\mathrm{Var}(x)=\sigma_x^2>0$, $\mathrm{Var}(y)=\sigma_y^2>0$, and write $C=\rho\sigma_x\sigma_y$. For any $(a,b)$,
+\[
+\mathrm{Var}(z)=a^2\sigma_x^2+b^2\sigma_y^2+2ab\rho\sigma_x\sigma_y.
+\]
+The right-hand side must be $\ge 0$ for every choice of $(a,b)$ (variances cannot be negative). Test $a=\sigma_y$, $b=-\rho\sigma_x$:
+\[
+0\le \sigma_y^2\sigma_x^2+\rho^2\sigma_x^2\sigma_y^2-2\rho^2\sigma_x^2\sigma_y^2
+=\sigma_x^2\sigma_y^2(1-\rho^2).
+\]
+<span class="why">If $v^\top M v\ge 0$ for all $v$, the symmetric matrix $M$ is positive semidefinite; the special choice of $(a,b)$ above reads off $\det M=\sigma_x^2\sigma_y^2(1-\rho^2)\ge 0$, so $|\rho|\le 1$.</span>
+<p>Equality $|\rho|=1$ makes that quadratic form hit zero for some nonzero $(a,b)$, which means the centered pair $(x-\mu_x,y-\mu_y)$ lies on a single line: one centered variable is a fixed scalar multiple of the other (slope $+1$ if $\rho=+1$, $-1$ if $\rho=-1$). Geometrically, if $u,v$ are vectors in an inner product space, then $|{\langle u,v\rangle}|^2\le \|u\|^2\|v\|^2$ with equality iff they are parallel; scaling $u$ by $a$ and $v$ by $b$ is the same idea.</p>
+<div class="corner">At $|\rho|=1$, $y-\mu_y$ is an affine function of $x-\mu_x$ almost surely; the joint law is degenerate on a line in the plane.</div>
+<div class="final">$z=ax+by\sim\mathcal{N}(a\mu_x+b\mu_y,  a^2\Sigma_x+b^2\Sigma_y+ab(C+C^\top))$. Independent case: nonsingular unless $a=b=0$. With $y=x$: variance $(a+b)^2\Sigma_x$. In 1D, $\mathrm{Var}(z)=a^2\sigma_x^2+b^2\sigma_y^2+2ab\rho\sigma_x\sigma_y$ for all $(a,b)$ forces $|\rho|\le 1$, with equality iff one variable is an affine function of the other.</div></div>
+</details>
+<details class="qa" id="p1-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.1(b)</span></summary>
+<div class="qa-body"><p>Let $x\sim\mathcal{N}(0,I_d)$ and $A\in\mathbb{R}^{m\times d}$ with $m>d$ and full column rank. Show that $Ax$ has no density on $\mathbb{R}^m$. Using thin QR $A=QR$, relate $\mathbb{E}[\|Ax\|^2]$ to $\|A\|_F^2$.</p></div>
+</details>
+<details class="qa a" id="p1-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.1(b)</span></summary>
+<div class="qa-body"><div class="think">Full column rank means $A$ stretches $\mathbb{R}^d$ into a $d$-dimensional slice inside $\mathbb{R}^m$. A continuous density on all of $\mathbb{R}^m$ would have to spread mass over $m$ directions, but $Ax$ only wiggles in $d$ directions—so something has to be singular.</div>
+<div class="example">Let $d=2$, $m=3$, $A=\begin{pmatrix}1&0\\0&1\\0&0\end{pmatrix}$. Then $Ax=(x_1,x_2,0)^\top$—never leaves the $x_3=0$ plane, so there is no density on $\mathbb{R}^3$.</div>
+<p class="step"><span class="step-title">Rank of $\mathrm{Cov}(Ax)$.</span></p>
+From 1.1, $\mathrm{Cov}(Ax)=A\,\mathrm{Cov}(x)\,A^\top=AI_dA^\top=AA^\top$.
+If $A$ has full column rank $d$, then for every nonzero $v\in\R^d$, $Av\ne 0$, so $AA^\top$ has rank $d$.
+<span class="why">Standard fact: $\mathrm{rank}(AA^\top)=\mathrm{rank}(A)$ when columns are independent.</span>
+<p>Since $d<m$, $\mathrm{rank}(AA^\top)=d<m$. A covariance matrix on $\mathbb{R}^m$ with rank $<m$ means the law is supported on a proper linear subspace (here $\mathrm{col}(A)$), so it is not absolutely continuous with respect to $m$-dimensional Lebesgue measure and admits no density on $\mathbb{R}^m$.</p>
+<p class="step"><span class="step-title">Thin QR factorization.</span></p>
+Write $A=QR$ with $Q\in\R^{m\times d}$, $Q^\top Q=I_d$, and $R\in\R^{d\times d}$ invertible. Then
+\[
+Ax=Q(Rx),\qquad Rx\sim\N(0,R^\top R)=\N(0,RR^\top)
+\]
+with $RR^\top\succ 0$ on $\R^d$. Set $z=Rx$; then $Ax=Qz$ where $z$ is a genuine $d$-dimensional nondegenerate Gaussian and $Q$ is an isometric embedding into $\R^m$.
+<p class="step"><span class="step-title">Two ways to compute $\mathbb{E}[\|Ax\|^2]$.</span></p>
+\textbf{Trace route:}
+\[
+\E[\|Ax\|^2]=\E[x^\top A^\top Ax]=\E[\tr(A^\top Ax)]=\tr\bigl(\E[xx^\top]A^\top A\bigr)=\tr(A^\top A)=\|A\|_F^2.
+\]
+<span class="why">For fixed matrix $M$, $\mathbb{E}[\operatorname{tr}(Mx x^\top)]=\operatorname{tr}(M \mathbb{E}[xx^\top])$; here $\mathbb{E}[xx^\top]=I_d$.</span>
+<p>&lt;strong&gt;QR route:&lt;/strong&gt; orthonormal columns of $Q$ give $\|Ax\|^2=\|Qz\|^2=\|z\|^2$, so $$ \mathbb{E}[\|Ax\|^2]=\mathbb{E}[\|z\|^2]=\operatorname{tr}(\mathrm{Cov}(z))=\operatorname{tr}(RR^\top)=\|R\|_F^2=\|A\|_F^2, $$ because $\|A\|_F^2=\operatorname{tr}(A^\top A)=\operatorname{tr}(R^\top Q^\top Q R)=\operatorname{tr}(R^\top R)$.</p>
+<div class="corner">The Frobenius norm does not see the ambient dimension $m$ blow up the variance in extra coordinates—it only sums squared entries of $A$, matching the intrinsic $d$-dimensional variability.</div>
+<div class="final">$\mathrm{Cov}(Ax)=AA^\top$ has rank $d<m$, so $Ax$ has no density on $\mathbb{R}^m$; thin QR gives $Ax=Qz$ with $z\sim\mathcal{N}(0,RR^\top)$ nondegenerate in $\mathbb{R}^d$. Both $\mathbb{E}[\|Ax\|^2]$ and $\mathbb{E}[\|z\|^2]$ equal $\|A\|_F^2$.</div></div>
+</details>
+<details class="qa" id="p1-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.2</span></summary>
+<div class="qa-body"><p>Derive the product identity for two nondegenerate Gaussian densities, including parallel-sum forms of $(c,C)$ and $Z=\mathcal{N}(a\mid b,A+B)$.</p></div>
+</details>
+<details class="qa a" id="p1-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.2</span></summary>
+<div class="qa-body"><div class="think">Multiplying two Gaussian bells in $x$ should give another bell times a number that does not depend on $x$. Completing the square in precision form is the mechanical step: add the two quadratic forms in $x$.</div>
+<div class="example">In $d=1$, $\mathcal{N}(x\mid 0,1)\mathcal{N}(x\mid 1,1)$ is proportional to $\mathcal{N}(x\mid \frac12,\frac12)$; integrating $x$ leaves $Z=\mathcal{N}(0\mid 1,2)=\frac{1}{\sqrt{2\pi}}\exp(-\frac12)$.</div>
+<p class="step"><span class="step-title">Write the densities in precision form.</span></p>
+For $A,B\succ 0$,
+\[
+\N(x\mid a,A)=(2\pi)^{-d/2}(\det A)^{-1/2}\exp\Bigl(-\tfrac12(x-a)^\top A^{-1}(x-a)\Bigr),
+\]
+and similarly for $(b,B)$. Expanding,
+\[
+-\tfrac12(x-a)^\top A^{-1}(x-a)=-\tfrac12 x^\top A^{-1}x + x^\top A^{-1}a - \tfrac12 a^\top A^{-1}a.
+\]
+When I multiply the two exponentials, the $x$-quadratic term collects as $-\tfrac12 x^\top(A^{-1}+B^{-1})x$ and the linear term as $x^\top(A^{-1}a+B^{-1}b)$.
+<span class="why">Exponent of a product is a sum; like terms in $x$ add.</span>
+<p class="step"><span class="step-title">Complete the square.</span></p>
+Define precision $P=A^{-1}+B^{-1}$ and vector $v=A^{-1}a+B^{-1}b$. A Gaussian with covariance $C=P^{-1}$ and mean $c$ has the same $x$-dependence iff $C^{-1}c=v$, i.e.
+\[
+C=(A^{-1}+B^{-1})^{-1},\qquad c=C(A^{-1}a+B^{-1}b).
+\]
+So
+\[
+\N(x\mid a,A)\,\N(x\mid b,B)=\text{(constants in $x$)}\times \N(x\mid c,C).
+\]
+<p class="step"><span class="step-title">Parallel-sum identities.</span></p>
+Use
+\[
+A^{-1}+B^{-1}=B^{-1}(A+B)A^{-1}
+\quad\Rightarrow\quad
+C=(A^{-1}+B^{-1})^{-1}=A(A+B)^{-1}B=B(A+B)^{-1}A.
+\]
+For the mean, check $CA^{-1}a=B(A+B)^{-1}a$ and $CB^{-1}b=A(A+B)^{-1}b$, giving
+\[
+c=B(A+B)^{-1}a+A(A+B)^{-1}b.
+\]
+<span class="why">Both forms solve the same linear system $C^{-1}c=A^{-1}a+B^{-1}b$; matrix algebra shows they coincide.</span>
+<p class="step"><span class="step-title">Normalizing constant $Z$.</span></p>
+Integrate $\N(x\mid c,C)$ over $x$ to get $1$, so
+\[
+\int \N(x\mid a,A)\,\N(x\mid b,B)\,dx = Z
+\]
+equals all the $x$-independent prefactors. If $U\sim\N(a,A)$ and $V\sim\N(b,B)$ independent, this integral is the density of $U-V$ at $0$, and $U-V\sim\N(a-b,A+B)$, hence
+\[
+Z=\N(a\mid b,A+B)=\N(b\mid a,A+B).
+\]
+<div class="corner">The constant $Z$ is a genuine overlap measure: it blows up when $(a,A)$ and $(b,B)$ align, and shrinks when they disagree.</div>
+<div class="final">$\mathcal{N}(x\mid a,A)\mathcal{N}(x\mid b,B)=\mathcal{N}(a\mid b,A+B) \mathcal{N}(x\mid c,C)$ with $C=(A^{-1}+B^{-1})^{-1}=A(A+B)^{-1}B$ and $c=B(A+B)^{-1}a+A(A+B)^{-1}b$; equivalently $Z=\mathcal{N}(a\mid b,A+B)$.</div></div>
+</details>
+<details class="qa" id="p1-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.2(a)</span></summary>
+<div class="qa-body"><p>With prior $\theta\sim\mathcal{N}(m_0,s_0^2)$ and i.i.d.\ observations $x_i\mid\theta\sim\mathcal{N}(\theta,s^2)$, derive the Gaussian posterior, the marginal of the sample, MLE, and MAP. Discuss $n\to\infty$ and $s_0\to\infty$.</p></div>
+</details>
+<details class="qa a" id="p1-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.2(a)</span></summary>
+<div class="qa-body"><div class="think">Conjugate prior means posterior $\propto$ prior $\times$ likelihood is still Gaussian. I reduce the whole sample to $\bar x$ because the likelihood depends on $\theta$ only through the sample mean when observations are i.i.d.\ normal.</div>
+<div class="example">One observation $x_1$, prior $\mathcal{N}(0,1)$, noise variance $s^2=1$. Posterior precision $1+1=2$, mean $\frac12 x_1$—halfway between prior mean $0$ and data $x_1$.</div>
+<p class="step"><span class="step-title">Likelihood as a function of $\theta$.</span></p>
+For $\bar x=\frac1n\sum_i x_i$, standard calculation gives $\bar x\mid\theta\sim\N(\theta,s^2/n)$. Viewing the Gaussian density as a function of $\theta$ with data $\bar x$ fixed,
+\[
+\N(\bar x\mid\theta,s^2/n)=\N(\theta\mid\bar x,s^2/n).
+\]
+<p class="step"><span class="step-title">Multiply prior and likelihood.</span></p>
+Prior: $\N(\theta\mid m_0,s_0^2)$. Apply 1.2 with $a=m_0$, $A=s_0^2$, $b=\bar x$, $B=s^2/n$:
+\[
+\frac{1}{s_n^2}=\frac{1}{s_0^2}+\frac{n}{s^2},
+\qquad
+s_n^2=\frac{s_0^2 s^2}{s^2+n s_0^2},
+\]
+\[
+m_n=s_n^2\Bigl(\frac{m_0}{s_0^2}+\frac{n\bar x}{s^2}\Bigr)
+=\frac{s^2}{s^2+n s_0^2}\,m_0+\frac{n s_0^2}{s^2+n s_0^2}\,\bar x.
+\]
+<span class="why">Precision adds; mean is precision-weighted average of prior mean and $\bar x$.</span>
+<p>So $\theta\mid x_{1:n}\sim\mathcal{N}(m_n,s_n^2)$.</p>
+<p class="step"><span class="step-title">Marginal of the full sample.</span></p>
+From the hierarchical model: $\E[x_i]=\E[\E[x_i\mid\theta]]=\E[\theta]=m_0$. Also
+\[
+\mathrm{Cov}(x_i,x_j)=\E[\mathrm{Cov}(x_i,x_j\mid\theta)]+\mathrm{Cov}(\E[x_i\mid\theta],\E[x_j\mid\theta])
+=s^2\mathbf 1_{i=j}+\mathrm{Var}(\theta)=s^2\mathbf 1_{i=j}+s_0^2.
+\]
+Thus $(x_1,\ldots,x_n)\sim\N(m_0\mathbf 1,\; s^2 I+s_0^2\mathbf 1\mathbf 1^\top)$.
+<p class="step"><span class="step-title">MLE and MAP.</span></p>
+The likelihood $\prod_i \N(x_i\mid\theta,s^2)$ is maximized at $\hat\theta_{\mathrm{MLE}}=\bar x$ (derivative in $\theta$ vanishes at the sample mean).
+For a Gaussian posterior, the mode equals the mean, so $\hat\theta_{\mathrm{MAP}}=m_n$.
+<p class="step"><span class="step-title">Limits.</span></p>
+As $n\to\infty$: weight on $m_0$ goes to $0$, weight on $\bar x$ to $1$, and $s_n^2\sim s^2/n\to 0$---data overwhelm the prior; MAP $\to$ MLE.
+As $s_0\to\infty$: prior precision $1/s_0^2\to 0$, so $s_n^2\to s^2/n$ and $m_n\to\bar x$---flat prior, posterior $\N(\bar x,s^2/n)$, MAP $=$ MLE.
+<div class="corner">Large $s_0$ mimics “I pretended to know almost nothing about $\theta$ before seeing data.”</div>
+<div class="final">Posterior $\mathcal{N}(m_n,s_n^2)$ with displayed $(m_n,s_n^2)$; marginal $\mathcal{N}(m_0\mathbf 1,s^2 I+s_0^2\mathbf 1\mathbf 1^\top)$; MLE $=\bar x$, MAP $=m_n$; $n\to\infty$ and $s_0\to\infty$ both drive MAP to MLE (first also collapses uncertainty).</div></div>
+</details>
+<details class="qa" id="p1-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.3</span></summary>
+<div class="qa-body"><p>Derive the conditional law of a Gaussian block $y$ given $x$ without inverting the full joint covariance. Show the conditional covariance does not depend on the observation and that $\mathrm{Cov}(y\mid x)\preceq\Sigma_{yy}$.</p></div>
+</details>
+<details class="qa a" id="p1-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.3</span></summary>
+<div class="qa-body"><div class="think">I want the formula people write as “regression coefficient times residual.” The trick: pick $K$ so that $y-\mu_y-K(x-\mu_x)$ has zero covariance with $x$; then joint Gaussianity turns uncorrelated into independent.</div>
+<div class="example">Bivariate $(x,y)$ with means $0$, variances $1$, correlation $\rho$. Take $K=\rho$; residual $r=y-\rho x$ has $\mathrm{Cov}(r,x)=\rho-\rho\cdot 1=0$. Then $y\mid x=x_0\sim\mathcal{N}(\rho x_0,1-\rho^2)$.</div>
+<p class="step"><span class="step-title">Choose the regression coefficient.</span></p>
+Assume $\Sigma_{xx}\succ 0$ and set $K=\Sigma_{yx}\Sigma_{xx}^{-1}$. Define
+\[
+r=y-\mu_y-K(x-\mu_x).
+\]
+<p class="step"><span class="step-title">Residual is uncorrelated with $x$.</span></p>
+\[
+\mathrm{Cov}(r,x)=\mathrm{Cov}(y,x)-K\,\mathrm{Cov}(x,x)=\Sigma_{yx}-K\Sigma_{xx}=\Sigma_{yx}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xx}=0.
+\]
+<span class="why">This is exactly why $K$ was defined that way.</span>
+<p class="step"><span class="step-title">Upgrade to independence.</span></p>
+$(r,x)$ is jointly Gaussian (affine image of $(x,y)$), and jointly Gaussian plus uncorrelated implies independent: $r\perp x$.
+<p class="step"><span class="step-title">Read off the conditional.</span></p>
+Condition on $x=x_0$. Since $r$ does not depend on $x_0$,
+\[
+y\given x=x_0 = \mu_y+K(x_0-\mu_x)+r
+\]
+with $r\sim\N(0,\mathrm{Cov}(r))$ independent of $x_0$, hence
+\[
+y\given x=x_0\sim\N\bigl(\mu_y+K(x_0-\mu_x),\;\mathrm{Cov}(r)\bigr),
+\]
+\[
+\mathrm{Cov}(r)=\mathrm{Cov}(y)-K\,\mathrm{Cov}(x,y)=\Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}.
+\]
+The covariance part does not involve $x_0$.
+<p class="step"><span class="step-title">Loewner order.</span></p>
+The matrix $\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy}$ is positive semidefinite (it equals $K\Sigma_{xx}K^\top$). Subtracting it from $\Sigma_{yy}$ gives $\mathrm{Cov}(y\given x)\preceq\Sigma_{yy}$, with equality iff $\Sigma_{yx}=0$, which for jointly Gaussian vectors is equivalent to $x\perp y$.
+<div class="corner">Knowing $x$ cannot increase uncertainty about $y$ under a Gaussian joint model—conditioning removes a explainable part.</div>
+<div class="final">$y\mid x=x_0\sim\mathcal{N}(\mu_y+K(x_0-\mu_x), \Sigma_{yy}-\Sigma_{yx}\Sigma_{xx}^{-1}\Sigma_{xy})$ with $K=\Sigma_{yx}\Sigma_{xx}^{-1}$; conditional covariance is constant in $x_0$ and $\preceq\Sigma_{yy}$, with equality iff $x,y$ independent.</div></div>
+</details>
+<details class="qa" id="p1-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.3(a)</span></summary>
+<div class="qa-body"><p>For $y=Ax+b+\varepsilon$ with $\varepsilon\sim\mathcal{N}(0,S)$ independent of $x\sim\mathcal{N}(\mu,\Sigma)$, derive both posterior forms for $x\mid y$ and prove they agree. Interpret the coefficient on the innovation $y-(A\mu+b)$.</p></div>
+</details>
+<details class="qa a" id="p1-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.3(a)</span></summary>
+<div class="qa-body"><div class="think">This is the graphical-model pattern “prior on $x$, linear measurement $y$.” I can condition using block formulas from 1.3, or add precisions in information form. Woodbury is the bridge when I hate inverting huge joint matrices.</div>
+<div class="example">Scalar $x\sim\mathcal{N}(0,1)$, $y=x+\varepsilon$, $\varepsilon\sim\mathcal{N}(0,S)$, $A=1$, $b=0$. Then $\mathbb{E}[x\mid y]=\frac{1}{1+S}y$, variance $\frac{S}{1+S}$—shrink $y$ toward $0$ because prior was tight.</div>
+<p class="step"><span class="step-title">Joint Gaussian of $(x,y)$.</span></p>
+Stack means and covariances:
+\[
+\begin{pmatrix}x\\ y\end{pmatrix}
+\sim\N\Bigg(
+\begin{pmatrix}\mu\\ A\mu+b\end{pmatrix},
+\begin{pmatrix}\Sigma & \Sigma A^\top\\ A\Sigma & S+A\Sigma A^\top\end{pmatrix}
+\Bigg).
+\]
+<span class="why">$\mathrm{Cov}(x,y)=\mathrm{Cov}(x,Ax+\varepsilon)=\Sigma A^\top$; $\mathrm{Cov}(y)=A\Sigma A^\top+S$.</span>
+<p>Marginal: $y\sim\mathcal{N}(A\mu+b, S+A\Sigma A^\top)$. Write $R:=S+A\Sigma A^\top$.</p>
+<p class="step"><span class="step-title">Covariance form (condition on $y$).</span></p>
+Apply 1.3 with $x$ as the ``$y$ block'' and $y$ as conditioner (swap roles in the formula):
+\[
+\mathrm{Cov}(x\given y)=\Sigma-\Sigma A^\top R^{-1}A\Sigma,
+\]
+\[
+\E[x\given y]=\mu+\Sigma A^\top R^{-1}\bigl(y-(A\mu+b)\bigr).
+\]
+<p class="step"><span class="step-title">Information form.</span></p>
+Treat prior precision $\Sigma^{-1}$ plus likelihood precision from $\N(y\mid Ax+b,S)$ for unknown $x$:
+\[
+\Sigma_{x\given y}=(\Sigma^{-1}+A^\top S^{-1}A)^{-1},
+\qquad
+\E[x\given y]=\Sigma_{x\given y}\bigl(\Sigma^{-1}\mu+A^\top S^{-1}(y-b)\bigr).
+\]
+<p class="step"><span class="step-title">Woodbury makes covariances match.</span></p>
+The identity
+\[
+(\Sigma^{-1}+A^\top S^{-1}A)^{-1}=\Sigma-\Sigma A^\top R^{-1}A\Sigma
+\]
+is what people call Woodbury: expand $(\Sigma^{-1}+A^\top S^{-1}A)^{-1}$ and simplify with $R=S+A\Sigma A^\top$. I verify means agree by noting
+\[
+\Sigma_{x\given y}\Sigma^{-1}=I-\Sigma_{x\given y}A^\top S^{-1}A,
+\]
+so the information mean rewrites to
+\[
+\mu+\Sigma_{x\given y}A^\top S^{-1}\bigl(y-(A\mu+b)\bigr).
+\]
+Multiply $(\Sigma^{-1}+A^\top S^{-1}A)$ on the left of $\Sigma A^\top R^{-1}$:
+$$\begin{align}
+(\Sigma^{-1}+A^\top S^{-1}A)\Sigma A^\top R^{-1}
+&=A^\top R^{-1}+A^\top S^{-1}A\Sigma A^\top R^{-1}
+=A^\top S^{-1}(S+A\Sigma A^\top)R^{-1}=A^\top S^{-1}.
+\end{align}$$
+Hence $\Sigma_{x\given y}A^\top S^{-1}=\Sigma A^\top R^{-1}$, and both means use the same gain on the innovation.
+<p class="step"><span class="step-title">Interpretation.</span></p>
+The matrix $\Sigma A^\top R^{-1}$ equals $\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}$---the linear regression of $x$ on $y$. It tells how far to move the prior mean when $y$ surprises us by $(y-(A\mu+b))$.
+<div class="corner">If $S$ is tiny (precise measurements), $R\approx S$ and the posterior hugs the measurement; if $\Sigma$ is tiny, the prior dominates regardless of $y$.</div>
+<div class="final">Joint as above; posterior $\mathrm{Cov}(x\mid y)=\Sigma-\Sigma A^\top R^{-1}A\Sigma=(\Sigma^{-1}+A^\top S^{-1}A)^{-1}$, mean $\mu+\Sigma A^\top R^{-1}(y-(A\mu+b))=\Sigma_{x\mid y}(\Sigma^{-1}\mu+A^\top S^{-1}(y-b))$; innovation gain is $\mathrm{Cov}(x,y)\mathrm{Cov}(y)^{-1}$.</div></div>
+</details>
+<details class="qa" id="p1-7-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.4</span></summary>
+<div class="qa-body"><p>For a Gaussian mixture with weights $\pi_k$ and components $\mathcal{N}(\mu_k,\Sigma_k)$, derive the mean and the within/between decomposition of the covariance.</p></div>
+</details>
+<details class="qa a" id="p1-7-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.4</span></summary>
+<div class="qa-body"><div class="think">Mixture mean is easy—weighted average of component means. Covariance needs care: $\mathbb{E}[xx^\top]$ is not just the average of $\Sigma_k$; component means spread things apart (between-component variance).</div>
+<div class="example">Two-point distribution: $K\in\{1,2\}$ equally likely, $\mu_1=-1$, $\mu_2=+1$, both $\Sigma_k=0$. Mean $0$, but $\mathrm{Var}(x)=1$ from jumping between $-1$ and $+1$—pure “between” term.</div>
+<p class="step"><span class="step-title">Mean.</span></p>
+\[
+\E[x]=\sum_k \pi_k\,\E[x\mid K=k]=\sum_k \pi_k \mu_k =: \mu.
+\]
+<p class="step"><span class="step-title">Second moment.</span></p>
+For each component, $\E[xx^\top\mid K=k]=\Sigma_k+\mu_k\mu_k^\top$ (standard identity $\E[xx^\top]=\mathrm{Cov}(x)+\mu\mu^\top$ inside the component). Law of total expectation:
+\[
+\E[xx^\top]=\sum_k \pi_k(\Sigma_k+\mu_k\mu_k^\top).
+\]
+<p class="step"><span class="step-title">Covariance.</span></p>
+\[
+\mathrm{Cov}(x)=\E[xx^\top]-\mu\mu^\top
+=\sum_k\pi_k\Sigma_k+\sum_k\pi_k(\mu_k\mu_k^\top-\mu\mu^\top).
+\]
+The second sum rewrites with centered means:
+\[
+\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top.
+\]
+<span class="why">Expand $(\mu_k-\mu)(\mu_k-\mu)^\top=\mu_k\mu_k^\top-\mu_k\mu^\top-\mu\mu_k^\top+\mu\mu^\top$ and use $\sum\pi_k\mu_k=\mu$ to cancel cross terms.</span>
+<div class="corner">“Within” is average internal component noise; “between” is how far component centers sit from the global mean—same picture as ANOVA.</div>
+<div class="final">$\mathbb{E}[x]=\sum_k\pi_k\mu_k$ and $\mathrm{Cov}(x)=\sum_k\pi_k\Sigma_k+\sum_k\pi_k(\mu_k-\mu)(\mu_k-\mu)^\top$ (within plus between).</div></div>
+</details>
+<details class="qa" id="p1-8-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.4(a)</span></summary>
+<div class="qa-body"><p>For the equal mixture of $\mathcal{N}(-a,1)$ and $\mathcal{N}(a,1)$, compute mean, variance, excess kurtosis; show $p$ is not Gaussian; determine the number of modes for $a>0$.</p></div>
+</details>
+<details class="qa a" id="p1-8-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.4(a)</span></summary>
+<div class="qa-body"><div class="think">Symmetry forces mean $0$. Variance splits into unit variances inside each bell plus $a^2$ from separation. Kurtosis compares to Gaussian; modes need calculus on the sum of two exponentials.</div>
+<div class="example">At $a=0$ this is just $\mathcal{N}(0,1)$—one component duplicated. At $a=2$ the density has a dent at $0$ and two humps near $\pm 2$.</div>
+<p class="step"><span class="step-title">Mean and variance.</span></p>
+$\E[x]=\tfrac12(-a)+\tfrac12(a)=0$. From 1.4, within part $=\tfrac12(1)+\tfrac12(1)=1$, between part $=a^2$, so $\mathrm{Var}(x)=1+a^2$.
+<p class="step"><span class="step-title">Fourth moment and excess kurtosis.</span></p>
+For $Z\sim\N(a,1)$, expand $(Z-a+a)^4$ or use known moment $\E[Z^4]=a^4+6a^2+3$. By symmetry the same at $-a$, so $\E[x^4]=a^4+6a^2+3$. Excess kurtosis (Gaussian $=0$):
+\[
+\frac{\E[x^4]}{\mathrm{Var}(x)^2}-3
+=\frac{a^4+6a^2+3}{(1+a^2)^2}-3
+=\frac{-2a^4}{(1+a^2)^2}<0\quad(a>0).
+\]
+<span class="why">A nondegenerate Gaussian on the line has excess kurtosis $0$; strictly negative rules out Gaussianity. The mgf $\frac12 e^{-a t+t^2/2}+\frac12 e^{a t+t^2/2}=\cosh(at)e^{t^2/2}$ is another witness—not of the form $e^{c t+d t^2}$ only.</span>
+<p class="step"><span class="step-title">Critical points of the density.</span></p>
+Unnormalized $h(x)=e^{-(x+a)^2/2}+e^{-(x-a)^2/2}$. For $x>a$, both exponentials decrease as $x$ grows, so $h'(x)<0$; for $x<-a$, both increase with $x$, so $h'(x)>0$. Any critical point lies in $(-a,a)$.
+<p>There $h'(x)=0$ iff $$ \frac{a+x}{a-x}=e^{2ax}. $$ Set $k(x)=\log(a+x)-\log(a-x)-2ax$. Then $k(0)=0$ and $$ k'(x)=2a\frac{x^2-(a^2-1)}{a^2-x^2}. $$</p>
+<p class="step"><span class="step-title">Mode count by $a$.</span></p>
+Also $h''(0)=2(a^2-1)e^{-a^2/2}$.
+<ul><li>$a<1$: $k'(x)>0$ on $(0,a)$, so $k$ has only the root $x=0$; $h”(0)<0$ $\Rightarrow$ one local maximum at $0$.</li><li>$a=1$: still one root at $0$; near $0$, Taylor expansion of the two Gaussian pieces gives $h”(x)=-2x^2+O(x^4)$, so $x=0$ remains a strict local max—one mode.</li><li>$a>1$: $k'$ negative then positive on $(0,a)$, and $k(a^-)=+\infty$, so exactly one positive root besides $0$; symmetry gives three critical points, $h”(0)>0$ makes $0$ a minimum, the other two are maxima—two modes.</li></ul>
+<div class="corner">Threshold $a=1$: component centers $\pm a$ are one standard deviation apart internally; bimodality needs their separation to exceed twice the component scale—here gap $2a$ vs.\ width $2$, so $a>1$.</div>
+<div class="final">Mean $0$, variance $1+a^2$, excess kurtosis $-2a^4/(1+a^2)^2<0$ (not Gaussian). One mode if $a\le 1$, two modes if $a>1$.</div></div>
+</details>
+<details class="qa" id="p1-9-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.4(b)</span></summary>
+<div class="qa-body"><p>(i) Derive multivariate Gaussian KL. (ii) Prove $\mathrm{KL}(p\| q)=\mathrm{KL}(p\| g)+\mathrm{KL}(g\| q)$ for moment-matched $g$, deduce maximum entropy, and apply Gaussian KL to the pair $(g,q)$.</p></div>
+</details>
+<details class="qa a" id="p1-9-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.4(b)</span></summary>
+<div class="qa-body"><div class="think">KL for Gaussians is algebra on quadratic forms. Part (ii) is geometric: projecting $p$ onto the Gaussian family splits KL into “how non-Gaussian is $p$” plus “how far is $q$ from the projection.” The PDF line “apply it to (b)” means plug $(g,q)$ into the formula from (i).</div>
+<div class="example">1D KL $\mathcal{N}(\mu_0,\sigma_0^2)$ to $\mathcal{N}(\mu_1,\sigma_1^2)$: $\frac12\bigl(\frac{\sigma_0^2}{\sigma_1^2}+\frac{(\mu_0-\mu_1)^2}{\sigma_1^2}-1+\log\frac{\sigma_1^2}{\sigma_0^2}\bigr)$—the $d=1$ slice of the matrix formula.</div>
+<p class="step"><span class="step-title">(i) KL between $\mathcal{N}(\mu_0,\Sigma_0)$ and $\mathcal{N}(\mu_1,\Sigma_1)$.</span></p>
+By definition $\KL(p_0\Vert p_1)=\E_{p_0}[\log p_0-\log p_1]$. For $p_1$,
+\[
+-\log p_1(x)=\tfrac12\log\det\Sigma_1+\tfrac12(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)+\text{const}.
+\]
+Under $x\sim p_0$, use $\E[(x-\mu_1)(x-\mu_1)^\top]=\Sigma_0+(\mu_0-\mu_1)(\mu_0-\mu_1)^\top$:
+\[
+\E_{p_0}\bigl[(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1)\bigr]
+=\tr(\Sigma_1^{-1}\Sigma_0)+(\mu_0-\mu_1)^\top\Sigma_1^{-1}(\mu_0-\mu_1).
+\]
+Subtract $h(p_0)=\frac d2\log(2\pi e)+\frac12\log\det\Sigma_0$; the $\frac d2\log(2\pi)$ pieces cancel. Result:
+\[
+\KL(p_0\Vert p_1)
+=\tfrac12\Bigl[
+\tr(\Sigma_1^{-1}\Sigma_0)
++(\mu_0-\mu_1)^\top\Sigma_1^{-1}(\mu_0-\mu_1)
+-d
++\log\frac{\det\Sigma_1}{\det\Sigma_0}
+\Bigr].
+\]
+<p class="step"><span class="step-title">(ii) Pythagorean decomposition.</span></p>
+Let $p$ have mean $\mu_p$ and covariance $\Sigma_p$, let $g=\N(\mu_p,\Sigma_p)$, and let $q$ be any Gaussian.
+\[
+\KL(p\Vert q)-\KL(p\Vert g)=\E_p\log\frac{g}{q}.
+\]
+The function $\log(g/q)$ is a polynomial in $x$ of degree $\le 2$ (ratio of Gaussians). Such a polynomial is determined by expectations of $1,x,xx^\top$; $p$ and $g$ share those through order $2$, so
+\[
+\E_p\log\frac{g}{q}=\E_g\log\frac{g}{q}=\KL(g\Vert q).
+\]
+Hence $\KL(p\Vert q)=\KL(p\Vert g)+\KL(g\Vert q)$.
+<p>Since $\mathrm{KL}(g\| q)\ge 0$ with equality iff $q=g$, the unique KL-closest Gaussian is $g$. Moreover $\mathrm{KL}(p\| g)=\E_p\log\frac{p}{g}=\E_p\log p-\E_p\log g$; for $g$, $\E_g\log g=-h(g)$ and the shared moments give $\E_p\log g=\E_g\log g$, so $\mathrm{KL}(p\| g)=h(g)-h(p)$. Thus $h(p)\le h(g)$: fixed mean and covariance, Gaussian maximizes differential entropy.</p>
+<p class="step"><span class="step-title">Apply (i) to $(g,q)$.</span></p>
+The excess $\KL(g\Vert q)$ in the decomposition is exactly the closed form from (i) with $(\mu_0,\Sigma_0)=(\mu_p,\Sigma_p)$ and $(\mu_1,\Sigma_1)$ those of $q$. On mixture (a), moment-matched $g=\N(0,1+a^2)$ yields minimal $\KL(p\Vert g)=h(g)-h(p)>0$.
+<div class="corner">Entropy gap $h(g)-h(p)$ measures how much structure (modes, skew, etc.) the mixture keeps that no Gaussian with the same first two moments can encode.</div>
+<div class="final">(i) Displayed Gaussian KL. (ii) $\mathrm{KL}(p\| q)=\mathrm{KL}(p\| g)+\mathrm{KL}(g\| q)$; best Gaussian is $g=\mathcal{N}(\mu_p,\Sigma_p)$ with gap $h(g)-h(p)$ and maximum-entropy characterization; $\mathrm{KL}(g\| q)$ from (i). For (a), $g=\mathcal{N}(0,1+a^2)$.</div></div>
+</details>
+<details class="qa" id="p1-10-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.5</span></summary>
+<div class="qa-body"><p>Show every $\mathcal{N}(0,\Sigma)$ with $\Sigma\succ 0$ factors as $\prod_d\mathcal{N}(x_d\mid w_d^\top x_{<d},\sigma_d^2)$, prove $\det\Sigma=\prod_d\sigma_d^2$, and recover $\Sigma$ from $(W,\Delta)$.</p></div>
+</details>
+<details class="qa a" id="p1-10-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.5</span></summary>
+<div class="qa-body"><div class="think">An autoregressive Gaussian is “each coordinate is Gaussian given the past.” For a true joint Gaussian, those conditionals are unique linear regressions—that&#x27;s the Cholesky story without naming it.</div>
+<div class="example">$D=2$, $\Sigma=\begin{pmatrix}4&2\\2&3\end{pmatrix}$. Then $w_2=\Sigma_{11}^{-1}\Sigma_{12}=2/4=\frac12$, $\sigma_2^2=3-2\cdot\frac12=2$.</div>
+<p class="step"><span class="step-title">Last coordinate conditional.</span></p>
+Partition so $x_d$ is last. With $x_{<d}$ as conditioner, 1.3 gives
+\[
+w_d=\Sigma_{<d}^{-1}\Sigma_{<d,d},\qquad
+\sigma_d^2=\Sigma_{dd}-\Sigma_{d,<d}\Sigma_{<d}^{-1}\Sigma_{<d,d},
+\]
+and $x_d\given x_{<d}\sim\N(w_d^\top x_{<d},\sigma_d^2)$. For $d=1$, factor $\N(x_1\mid 0,\Sigma_{11})$.
+<p>Repeat after peeling off $x_d$; uniqueness of Gaussian conditionals fixes $(w_d,\sigma_d^2)$, hence the whole factorization $p(x)=\prod_d \mathcal{N}(x_d\mid w_d^\top x_{<d},\sigma_d^2)$.</p>
+<p class="step"><span class="step-title">Determinant product.</span></p>
+$\sigma_d^2$ is the Schur complement of $\Sigma_{1:d-1}$ in $\Sigma_{1:d}$. Determinant identity for Schur complements: $\det\Sigma_{1:d}=\det\Sigma_{1:d-1}\cdot\sigma_d^2$, with $\det\Sigma_{1:0}=1$, so $\det\Sigma=\prod_{d=1}^D \sigma_d^2$.
+<p class="step"><span class="step-title">Parameter count.</span></p>
+Strictly lower-triangular $W$ has $D(D-1)/2$ free entries; there are $D$ positive $\sigma_d^2$. Total $D(D+1)/2$, matching $\Sigma\succ 0$.
+<p class="step"><span class="step-title">Converse construction.</span></p>
+Define $x_d=w_d^\top x_{<d}+\varepsilon_d$ with independent $\varepsilon_d\sim\N(0,\sigma_d^2)$. Stack as $x=(I-W)^{-1}\varepsilon$ ($I-W$ unit lower triangular, invertible). With $\varepsilon\sim\N(0,\Delta)$, $\Delta=\diag(\sigma_d^2)$,
+\[
+x\sim\N\bigl(0,\;(I-W)^{-1}\Delta(I-W)^{-\top}\bigr).
+\]
+<div class="corner">Changing variable order changes which $w_d$ are sparse—same $\Sigma$, different autoregressive graphs.</div>
+<div class="final">Unique factorization via regressions $(w_d,\sigma_d^2)$; $\det\Sigma=\prod_d\sigma_d^2$; conversely $(I-W)^{-1}\Delta(I-W)^{-\top}$ is the covariance.</div></div>
+</details>
+<details class="qa" id="p1-11-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.5(a)</span></summary>
+<div class="qa-body"><p>Identify the autoregressive factorization of $\Sigma_{ij}=\dfrac{\sigma^2}{1-\rho^2}\rho^{|i-j|}$.</p></div>
+</details>
+<details class="qa a" id="p1-11-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.5(a)</span></summary>
+<div class="qa-body"><div class="think">Toeplitz matrix screams AR(1): each variable should depend only on its left neighbor with weight $\rho$. I verify normal equations instead of guessing the process law.</div>
+<div class="example">$\rho=0$: matrix is $\sigma^2 I$—independent coordinates, all conditional variances $\sigma^2$, $w_d=0$ for $d\ge 2$.</div>
+<p class="step"><span class="step-title">Candidate process.</span></p>
+\[
+x_1\sim\N\Bigl(0,\frac{\sigma^2}{1-\rho^2}\Bigr),\qquad
+x_d=\rho x_{d-1}+\varepsilon_d,\quad \varepsilon_d\sim\N(0,\sigma^2)\ \text{i.i.d.}
+\]
+Stationary theory produces the displayed Toeplitz $\Sigma$.
+<p class="step"><span class="step-title">First factor.</span></p>
+$\sigma_1^2=\Sigma_{11}=\sigma^2/(1-\rho^2)$.
+<p class="step"><span class="step-title">$d\ge 2$: only $x_{d-1}$ matters.</span></p>
+Guess $w_d=\rho e_{d-1}$. Normal equations $\Sigma_{1:d-1}w_d=\Sigma_{1:d-1,d}$: the $(d-1)$-st column of $\Sigma_{1:d-1}$, times $\rho$, equals $(\Sigma_{1d},\ldots,\Sigma_{d-1,d})^\top$ because
+\[
+\rho\cdot\frac{\sigma^2}{1-\rho^2}\rho^{|(j)-(d-1)|}
+=\frac{\sigma^2}{1-\rho^2}\rho^{|d-j|}.
+\]
+Conditional variance:
+\[
+\sigma_d^2=\frac{\sigma^2}{1-\rho^2}-\rho\cdot\frac{\sigma^2}{1-\rho^2}\rho=\sigma^2.
+\]
+<div class="corner">Long-range correlation in $\Sigma$ does not create long regression vectors—Markov structure in time keeps only one parent per node.</div>
+<div class="final">AR(1) with innovation variance $\sigma^2$; $\sigma_1^2=\sigma^2/(1-\rho^2)$; for $d\ge 2$, $w_d=\rho e_{d-1}$, $\sigma_d^2=\sigma^2$.</div></div>
+</details>
+<details class="qa" id="p1-12-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.5(b)</span></summary>
+<div class="qa-body"><p>Hub-and-leaves covariance: compute autoregressive factorization in hub-first and leaf-first orders; show $\prod\sigma_d^2=\det\Sigma$ both ways; explain sparsity obstruction for $D\ge 3$.</p></div>
+</details>
+<details class="qa a" id="p1-12-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.5(b)</span></summary>
+<div class="qa-body"><div class="think">Hub-first should look like a star graph: every leaf talks only to the hub. Leaf-first forces later leaves to borrow from earlier leaves, crowding the regression vectors.</div>
+<div class="example">$D=2$: hub $x_1$, one leaf $x_2$. Hub-first $w_2=\beta$, $\sigma_2^2=s^2$; leaf-first reverses roles with one nonzero weight—both orders agree on sparsity pattern.</div>
+<p class="step"><span class="step-title">Covariance matrix.</span></p>
+\[
+\Sigma=\begin{pmatrix}1 & \beta\mathbf 1^\top\\ \beta\mathbf 1 & s^2 I+\beta^2\mathbf 1\mathbf 1^\top\end{pmatrix},
+\]
+with $\mathrm{Var}(x_1)=1$, $\mathrm{Cov}(x_1,x_j)=\beta$, $\mathrm{Var}(x_j)=\beta^2+s^2$, $\mathrm{Cov}(x_j,x_k)=\beta^2$ for distinct leaves.
+<p class="step"><span class="step-title">Order $(1,2,\ldots,D)$—hub first.</span></p>
+$\sigma_1^2=1$. Each leaf satisfies $x_j=\beta x_1+\varepsilon_j$ with $\varepsilon_j\perp$ everything before $x_j$ in this order, so $w_j=\beta e_1$, $\sigma_j^2=s^2$. Nonzeros in $W$: $D-1$. Product: $(s^2)^{D-1}$.
+<p class="step"><span class="step-title">Order $(D,D-1,\ldots,1)$—leaves first.</span></p>
+Index leaves as they enter. When position $m+1$ ($0\le m\le D-2$) is a new leaf given $m$ previous leaves, the $m\times m$ leaf block has covariance $s^2 I+\beta^2\mathbf 1\mathbf 1^\top$, cross to the newcomer is $\beta^2\mathbf 1$. Constant
+\[
+c=\frac{\beta^2}{s^2+m\beta^2}
+\]
+solves the normal equations: each of the $m$ prior leaves gets weight $c$, and
+\[
+\sigma^2=\beta^2+s^2-\frac{m\beta^4}{s^2+m\beta^2}
+=\frac{s^2\bigl(s^2+(m+1)\beta^2\bigr)}{s^2+m\beta^2}.
+\]
+For $m=0$, marginal variance $\beta^2+s^2$.
+<p>Hub last: conditioned on all $D-1$ leaves, Sherman–Morrison on the leaf Gram matrix gives weight $\beta/(s^2+(D-1)\beta^2)$ on every leaf and $$ \sigma_{\mathrm{hub}}^2=\frac{s^2}{s^2+(D-1)\beta^2}. $$ Nonzeros: $\sum_{m=1}^{D-2}m+(D-1)=D(D-1)/2$ (all nonzero if $\beta\ne 0$).</p>
+<p class="step"><span class="step-title">Product of conditional variances.</span></p>
+Always equals $\det\Sigma$. Leaf-first product telescopes: $(s^2)^{D-2}(s^2+(D-1)\beta^2)$ times hub factor $s^2/(s^2+(D-1)\beta^2)$ leaves $(s^2)^{D-1}$, matching hub-first.
+<p class="step"><span class="step-title">Sparsity cannot be transplanted.</span></p>
+For fixed order, $(W,\Delta)$ is unique (1.5). Hub-first: at most one nonzero per row ($D-1$ total). Leaf-first at position $m+1$: $m$ nonzero weights; for $D\ge 3$, $m\ge 2$ already means a row with $\ge 2$ nonzeros. Same $\Sigma$ cannot admit both patterns when $D\ge 3$ and $\beta\ne 0$.
+<div class="corner">At $D=2$ the obstruction vanishes—only one off-diagonal tie, so one nonzero is enough either way.</div>
+<div class="final">Displayed block $\Sigma$; hub-first $(w_j=\beta e_1,\sigma_j^2=s^2)$, $\prod\sigma^2=(s^2)^{D-1}$; leaf-first formulas with $c=\beta^2/(s^2+m\beta^2)$ and hub-last variance $s^2/(s^2+(D-1)\beta^2)$, $\prod\sigma^2$ same; for $D\ge 3$, hub-first sparsity cannot realize the law in leaf-first order.</div></div>
+</details>
+<details class="qa" id="p1-13-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 1.5(c)</span></summary>
+<div class="qa-body"><p>Can $x_1\sim\mathcal{N}(0,1)$, $x_2\mid x_1\sim\mathcal{N}(0,e^{ux_1})$ with $u\ne 0$ come from a jointly nondegenerate Gaussian?</p></div>
+</details>
+<details class="qa a" id="p1-13-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 1.5(c)</span></summary>
+<div class="qa-body"><div class="think">Gaussian conditionals have constant variance—that&#x27;s 1.3 again. A variance that grows or shrinks with $x_1$ is already incompatible.</div>
+<div class="example">If $u=0$, conditional variance $1$ everywhere—fine: take independent $\mathcal{N}(0,1)$ pair.</div>
+<p class="step"><span class="step-title">Constant conditional covariance requirement.</span></p>
+From 1.3, if $(x_1,x_2)$ is jointly nondegenerate Gaussian, $\mathrm{Cov}(x_2\given x_1)$ is a fixed number, not a function of $x_1$. Here $\mathrm{Var}(x_2\given x_1=x_1)=e^{ux_1}$, which varies with $x_1$ when $u\ne 0$. Contradiction.
+<p class="step"><span class="step-title">Optional moment check.</span></p>
+Under the proposed law, $\E[x_2^2\mid x_1]=e^{ux_1}$ gives $\E[x_2^2]=\E[e^{ux_1}]$, $\E[x_2^4]=3\E[e^{2ux_1}]$, excess kurtosis $3(e^{u^2}-1)>0$, while jointly Gaussian $(x_1,x_2)$ would force excess kurtosis $0$.
+<div class="corner">Heteroscedastic conditional variance is a sign you need a latent variable or a non-Gaussian joint—not a bigger covariance matrix.</div>
+<div class="final">No. A joint nondegenerate Gaussian has $\mathrm{Cov}(x_2\mid x_1)$ independent of $x_1$; $e^{ux_1}$ is not constant for $u\ne 0$.</div></div>
+</details>
+</section><section id="p2"><h2>Problem 2 — Information measures</h2>
+<details class="qa" id="p2-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.1</span></summary>
+<div class="qa-body"><p>Let $x_1,\ldots,x_N$ be i.i.d.\ draws from a density $p$, and let $f_N = N^{-1}\sum_{n=1}^N f(x_n)$. Show that $f_N$ is unbiased for $\E_p[f]$ when $\E_p|f|<\infty$, derive $\operatorname{Var}(f_N)$ when $\mathrm{Var}_p(f)<\infty$, and use a variance bound to control tail probabilities and to relate sample size to accuracy (weak law / Chebyshev scale).</p></div>
+</details>
+<details class="qa a" id="p2-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.1</span></summary>
+<div class="qa-body"><div class="think">Monte Carlo is the homework&#x27;s first bridge from integrals to data.
+We want to know whether averaging $f(x_n)$ is a honest estimator of $\int f(x) p(x) dx$, how fast its uncertainty shrinks with $N$, and how to turn “small variance” into a &lt;em&gt;guaranteed&lt;/em&gt; statement about $|f_N-\mathbb{E} f|$.</div>
+<div class="example">Take $p$ uniform on $\{1,2,3,4\}$ and $f(x)=x$.
+Then $\E_p[f]=(1+2+3+4)/4=2.5$.
+If $N=1$, $f_N$ is just one random integer in $\{1,2,3,4\}$, so it is right &lt;em&gt;on average&lt;/em&gt; but can be off by up to $1.5$.
+If $N=4$ and we happen to draw every value once, $f_N=2.5$ exactly—but that is luck, not a theorem.</div>
+<p class="step"><span class="step-title">Unbiasedness (linearity of expectation)..</span></p>
+Assume $\E_p|f|<\infty$ so the target integral $\int f\,p$ is finite.
+Because $x_1,\ldots,x_N$ are independent copies of $x\sim p$,
+\[
+\E[f_N]
+=\E\Bigl[N^{-1}\sum_{n=1}^N f(x_n)\Bigr]
+=N^{-1}\sum_{n=1}^N \E[f(x_n)]
+=N^{-1}\cdot N\,\E_p[f]
+=\E_p[f].
+\]
+<span class="why">Each $x_n$ has the same law as $x$, and expectation distributes over sums and over the constant $N^{-1}$.</span>
+<p class="step"><span class="step-title">Variance scales like $1/N$..</span></p>
+Assume $\mathrm{Var}_p(f)=\sigma_f^2<\infty$.
+The samples are independent, so cross-terms in the variance of a sum vanish:
+\[
+\Var(f_N)
+=\Var\Bigl(N^{-1}\sum_{n=1}^N f(x_n)\Bigr)
+=N^{-2}\sum_{n=1}^N \Var(f(x_n))
+=N^{-2}\cdot N\,\sigma_f^2
+=\frac{\sigma_f^2}{N}.
+\]
+<span class="why">Independence makes $\operatorname{Cov}(f(x_m),f(x_n))=0$ for $m\ne n$, and $\operatorname{Var}(cY)=c^2\operatorname{Var}(Y)$ for $c=N^{-1}$.</span>
+<p class="step"><span class="step-title">From variance to a tail bound (Markov, then square the deviation)..</span></p>
+Fix $\varepsilon>0$.
+Markov's inequality applied to the nonnegative random variable $(f_N-\E f)^2$ says
+\[
+\Prob\bigl(|f_N-\E f|\ge\varepsilon\bigr)
+=\Prob\bigl((f_N-\E f)^2\ge\varepsilon^2\bigr)
+\le \frac{\E[(f_N-\E f)^2]}{\varepsilon^2}
+=\frac{\Var(f_N)}{\varepsilon^2}
+=\frac{\sigma_f^2}{N\varepsilon^2}.
+\]
+<span class="why">If a nonnegative quantity exceeds $\varepsilon^2$, its expectation cannot be smaller than $\varepsilon^2$ times that probability; inserting $\operatorname{Var}(f_N)=\sigma_f^2/N$ is the usual “Chebyshev scale” bound.</span>
+<p>So for any desired tolerance $\varepsilon$ and failure probability $\delta$, it is enough to take $$ N \ge \frac{\sigma_f^2}{\delta \varepsilon^2}. $$ As $N\to\infty$ the bound $\sigma_f^2/(N\varepsilon^2)\to 0$ for fixed $\varepsilon>0$: this is the weak law of large numbers at rate $O(1/N)$ in &lt;em&gt;probability&lt;/em&gt;, and the root-mean-square error $\sqrt{\operatorname{Var}(f_N)}=\sigma_f/\sqrt{N}$ scales like $O(N^{-1/2})$.</p>
+<div class="corner">The bound uses only $\sigma_f^2$, not the full shape of $f(x)$.
+That is why it is safe but often pessimistic compared with a normal approximation (part 2.1(a)) or a Chernoff bound that knows the mgf.</div>
+<div class="final">
+$f_N$ is unbiased: $\mathbb{E}[f_N]=\E_p[f]$.
+If $\mathrm{Var}_p(f)=\sigma_f^2<\infty$, then $\operatorname{Var}(f_N)=\sigma_f^2/N$.
+For all $\varepsilon>0$, $\mathbb{P}(|f_N-\E_p f|\ge\varepsilon)\le \sigma_f^2/(N\varepsilon^2)$, hence $N\ge\sigma_f^2/(\delta\varepsilon^2)$ suffices to force that probability below $\delta$.
+</div></div>
+</details>
+<details class="qa" id="p2-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.1(a)</span></summary>
+<div class="qa-body"><p>Let $X\sim\mathcal{N}(1,4)$ and $f(X)=(X-1)^2$. For the Monte Carlo average $f_N$ of $N$ i.i.d.\ copies, find how large $N$ must be so that $\mathbb{P}(|f_N-4|\ge 1/2)\le 0.05$, using (i) the variance bound from 2.1, (ii) a normal quantile $1.96$, and (iii) Chernoff bounds on $\chi^2_N$. Report which values are &lt;em&gt;guaranteed&lt;/em&gt; finite-sample bounds and which are only asymptotic approximations.</p></div>
+</details>
+<details class="qa a" id="p2-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.1(a)</span></summary>
+<div class="qa-body"><div class="think">This is the lecture&#x27;s running numeric example.
+I first need $\mathbb{E}[f]$ and $\operatorname{Var}(f)$, then I rewrite $f_N$ as a scaled chi-squared variable so the event $|f_N-4|\ge 1/2$ becomes a statement about $\chi^2_N$.
+Three tools then give three different sample sizes: variance only, Gaussian tail, full mgf.</div>
+<div class="example">If $X=1$ almost surely, then $f=0$ always and $f_N=0$ always, so $|f_N-4|\ge 1/2$ with probability $1$.
+That is not our model, but it reminds you that “Monte Carlo error” is a random event, and we are bounding its probability.</div>
+<p class="step"><span class="step-title">Moments of $f(X)=(X-1)^2$..</span></p>
+The variance of $X$ is $4$, so $\sigma_X=2$.
+Standardize: $Z=(X-1)/2\sim\N(0,1)$.
+Then
+\[
+f(X)=(X-1)^2 = 4Z^2.
+\]
+A squared standard normal has mean $1$ and variance $2$ (differentiate the mgf $e^{t^2/2}$ at $t=0$, or recall $\E[Z^4]=3$ so $\Var(Z^2)=3-1=2$).
+Therefore
+\[
+\E[f]=4\cdot 1=4,\qquad \Var(f)=16\cdot 2=32.
+\]
+<span class="why">For a constant $c$, $\operatorname{Var}(cZ^2)=c^2\operatorname{Var}(Z^2)$; here $c=4$ and $\operatorname{Var}(Z^2)=2$.</span>
+<p class="step"><span class="step-title">Distribution of $f_N$..</span></p>
+Each term $f(X_n)=4Z_n^2$ with i.i.d.\ $Z_n\sim\N(0,1)$, and $Z_n^2\sim\chi^2_1$.
+Sums of independent $\chi^2_1$ give $\chi^2_N$, so
+\[
+f_N=\frac{1}{N}\sum_{n=1}^N 4Z_n^2 = \frac{4}{N}\,\chi^2_N.
+\]
+<p>The target event $|f_N-4|\ge 1/2$ is $$ \Bigl|\frac{4}{N}\chi^2_N-4\Bigr|\ge\frac12  \Longleftrightarrow  |\chi^2_N-N|\ge\frac{N}{8}, $$ i.e.\ a &lt;em&gt;relative&lt;/em&gt; deviation $t=1/8$ from the mean $N$ of $\chi^2_N$.</p>
+<p class="step"><span class="step-title">(i) Variance bound (guaranteed)..</span></p>
+From 2.1, $\Var(f_N)=32/N$.
+With $\varepsilon=1/2$,
+\[
+\Prob(|f_N-4|\ge 1/2)\le\frac{32/N}{(1/2)^2}=\frac{128}{N}.
+\]
+Require $128/N\le 0.05$, so $N\ge 128/0.05=2560$.
+<span class="why">This is a theorem about the &lt;em&gt;actual&lt;/em&gt; law of $f_N$; we only plugged in $\operatorname{Var}(f)=32$.</span>
+<p class="step"><span class="step-title">(ii) Normal quantile (not guaranteed)..</span></p>
+If $f_N$ were approximately $\N(4,\,32/N)$, then $(f_N-4)/\sqrt{32/N}$ is standard normal.
+The $0.05$ two-sided Gaussian tail uses critical value $1.96$:
+\[
+\frac{1/2}{\sqrt{32/N}}\ge 1.96
+\quad\Longleftrightarrow\quad
+N\ge 32\cdot(1.96)^2\approx 491.72.
+\]
+So $N\ge 492$ is what the CLT \emph{suggests}.
+<span class="why">The chi-squared law is skewed; a Gaussian tail is not an upper bound on the true probability at finite $N$, so this number is &lt;strong&gt;not&lt;/strong&gt; guaranteed.</span>
+<p class="step"><span class="step-title">(iii) Chernoff on $\chi^2_N$ (guaranteed)..</span></p>
+For $Z\sim\N(0,1)$, $\E[e^{\lambda Z^2}]=(1-2\lambda)^{-1/2}$ for $\lambda<1/2$.
+Independence gives the mgf of $\chi^2_N$ as $(1-2\lambda)^{-N/2}$.
+Optimizing Markov's inequality with this mgf yields, for $t\in(0,1)$,
+$$\begin{align}
+\mathbb{P}(\chi^2_N\ge N(1+t))&\le \bigl((1+t)e^{-t}\bigr)^{N/2}=e^{-N I_+(t)},\\
+\mathbb{P}(\chi^2_N\le N(1-t))&\le \bigl((1-t)e^{t}\bigr)^{N/2}=e^{-N I_-(t)},
+\end{align}$$
+with
+\[
+I_+(t)=\tfrac12\bigl(t-\log(1+t)\bigr),\qquad
+I_-(t)=\tfrac12\bigl(-\log(1-t)-t\bigr).
+\]
+At $t=1/8$, $I_+\approx 0.0036085$ and $I_-\approx 0.0042657$.
+The sum of the two tail bounds drops to $0.05$ or below at $N=950$ (check $N=949$ gives about $0.05002$).
+Nearest multiple of $50$ is $950$.
+<span class="why">These inequalities follow from the exact mgf, so they remain valid bounds, not approximations.</span>
+<div class="corner">&lt;strong&gt;Guaranteed:&lt;/strong&gt; Chebyshev ($N\ge 2560$) and Chernoff ($N\ge 950$).
+&lt;strong&gt;Not guaranteed:&lt;/strong&gt; CLT / normal quantile ($N\ge 492$).
+Chebyshev is loose because it ignores everything beyond the variance; Chernoff is tighter because it uses the whole mgf; the CLT is optimistic because it replaces a skewed law by a symmetric normal tail.</div>
+<div class="final">
+$\mathbb{E}[f]=4$, $\operatorname{Var}(f)=32$, and $f_N=(4/N)\chi^2_N$.
+For $\mathbb{P}(|f_N-4|\ge 1/2)\le 0.05$: Chebyshev gives $N\ge 2560$ (guaranteed); CLT with $1.96$ gives $N\ge 492$ (not guaranteed); two-sided Chernoff at $t=1/8$ gives $N=950$ (guaranteed, nearest $50$).
+</div></div>
+</details>
+<details class="qa" id="p2-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.1(b)</span></summary>
+<div class="qa-body"><p>Let $p=\mathcal{N}(0,1)$ and $q(\cdot)=\mathcal{N}(0,s^2)$. Estimate $\int x^2 p(x) dx$ by $$ \hat I_N = N^{-1}\sum_{n=1}^N x_n^2 \frac{p(x_n)}{q(x_n)},  x_n\sim q. $$ Discuss unbiasedness, finiteness of variance, the one-sample variance as a function of $s$, the best Gaussian scale $s$, and the optimal importance density over &lt;em&gt;all&lt;/em&gt; proposals.</p></div>
+</details>
+<details class="qa a" id="p2-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.1(b)</span></summary>
+<div class="qa-body"><div class="think">Sometimes direct sampling from $p$ is awkward, but we can sample from a &lt;em&gt;proposal&lt;/em&gt; $q$ and reweight.
+The identity $\E_q[f p/q]=\E_p[f]$ is the whole point; the variance of the weights $f p/q$ tells us whether that trick is helpful or worse than naive Monte Carlo.</div>
+<div class="example">Take $f(x)\equiv 1$, $p$ any density, $q=p$.
+Then every weight is $1$ and $\hat I_N=1$ always: zero variance, trivially unbiased.
+Importance sampling only becomes interesting when $q\ne p$ and we hope $q$ reduces weight variability.</div>
+<p class="step"><span class="step-title">Unbiasedness for every $s>0$..</span></p>
+Define $f(x)=x^2$.
+Whenever $q(x)>0$ wherever we need the integrand (here $q=\N(0,s^2)$ is positive on $\R$),
+\[
+\E_q\Bigl[f(x)\frac{p(x)}{q(x)}\Bigr]
+=\int_{\R} f(x)\,\frac{p(x)}{q(x)}\,q(x)\,dx
+=\int_{\R} x^2\,p(x)\,dx
+=\E_p[x^2]=1,
+\]
+because $X\sim\N(0,1)$ has $\E[X^2]=\Var(X)+\E[X]^2=1$.
+<span class="why">This is literally the change-of-measure formula: multiply by $p/q$ and integrate against $q$ instead of $p$.</span>
+<p>Hence $\mathbb{E}[\hat I_N]=1$ for every $s>0$, and $\operatorname{Var}(\hat I_N)=N^{-1}\Var_q(x^2 p/q)$.</p>
+<p class="step"><span class="step-title">When is the variance finite?.</span></p>
+We need the second moment
+\[
+\E_q\Bigl[\Bigl(x^2\frac{p}{q}\Bigr)^2\Bigr]
+=\int x^4\,\frac{p(x)^2}{q(x)}\,dx.
+\]
+Write the Gaussian densities explicitly (up to the same normalizing constant $(2\pi)^{-1/2}$):
+\[
+\frac{p(x)^2}{q(x)}
+\propto \exp\Bigl(-x^2\Bigl(1-\tfrac{1}{2s^2}\Bigr)\Bigr).
+\]
+The integral $\int x^4 e^{-\beta x^2}dx$ converges iff the exponent $-\beta x^2$ at $|x|\to\infty$ is integrable on tails, i.e.\ $\beta>0$.
+Here $\beta = 1-\tfrac{1}{2s^2}$, so we need $1-\tfrac{1}{2s^2}>0$, equivalently $s>1/\sqrt{2}$.
+<span class="why">If $s\le 1/\sqrt{2}$, the weight grows too fast at infinity and the second moment blows up—even though the &lt;em&gt;first&lt;/em&gt; moment (unbiasedness) stays finite.</span>
+<p>Evaluating the Gaussian moment $\int x^4 e^{-\beta x^2}dx=(3/4)\sqrt{\pi/\beta^5}$ with $\beta=(2s^2-1)/(2s^2)$ gives the one-sample second moment $$ \E_q\Bigl[\Bigl(x^2\frac{p}{q}\Bigr)^2\Bigr]=\frac{3s^6}{(2s^2-1)^{5/2}}, $$ so $$ \Var_q\Bigl(x^2\frac{p}{q}\Bigr)=\frac{3s^6}{(2s^2-1)^{5/2}}-1. $$</p>
+<p class="step"><span class="step-title">Best Gaussian scale..</span></p>
+Set $u=s^2>1/2$ and minimize $v(u)=3u^3/(2u-1)^{5/2}$.
+On $(1/2,\infty)$, $\log v'(u)=3/u-5/(2u-1)$ vanishes at $u=3$, and $v\to\infty$ as $u\downarrow 1/2$ or $u\to\infty$, so this critical point is the minimum.
+Thus $s=\sqrt{3}$ is best among Gaussian proposals, with minimal one-sample variance
+\[
+\frac{81}{25\sqrt{5}}-1\approx 0.44897.
+\]
+Ordinary Monte Carlo from $p$ itself ($s=1$) has $\Var(x^2)=2$, much larger.
+<span class="why">Differentiating $\log v$ is simpler than differentiating $v$ directly because $v>0$ on the admissible range.</span>
+<p class="step"><span class="step-title">Optimal proposal over all densities..</span></p>
+For nonnegative $f$, the variance-minimizing choice is $q^\star(x)\propto f(x)p(x)=x^2 p(x)$.
+Here $\E_p[x^2]=1$, so $q^\star(x)=x^2 p(x)$ is already normalized.
+Then $f(x)p(x)/q^\star(x)=1$ for $x\ne 0$, so every importance weight is identically one and the estimator has variance $0$.
+<span class="why">If the weight is constant, the sample average cannot fluctuate.</span>
+In practice we rarely know the normalizing constant $\int x^2 p$, so this $q^\star$ is a theoretical benchmark, not a black-box algorithm.
+<div class="corner">Unbiasedness needs only $q>0$ on the support and integrability of $f p$ under $p$.
+Finite variance is a &lt;em&gt;stricter&lt;/em&gt; condition: $s>1/\sqrt{2}$.
+Among Gaussians, $s=\sqrt{3}$ beats $s=1$, but the zero-variance $q^\star$ shows what perfect importance sampling would look like.</div>
+<div class="final">
+$\hat I_N$ is unbiased for every $s>0$, with $\operatorname{Var}(\hat I_N)=N^{-1}\bigl(3s^6/(2s^2-1)^{5/2}-1\bigr)$ when $s>1/\sqrt{2}$ (infinite otherwise).
+The best Gaussian scale is $s=\sqrt{3}$, minimal one-sample variance $(81\sqrt{5}-125)/125$.
+Over all proposals, $q^\star(x)\propto x^2 p(x)$ (here $q^\star(x)=x^2 p(x)$) gives zero variance.
+</div></div>
+</details>
+<details class="qa" id="p2-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.2</span></summary>
+<div class="qa-body"><p>Let $\ell(x)=-\ln p_\theta(x)$ under a model $p_\theta$, draw $x_n\sim p_{\mathrm{data}}$, and define $$ \widehat{\mathrm{PPL}}_N=\exp\Bigl(N^{-1}\sum_{n=1}^N \ell(x_n)\Bigr),  \mathrm{PPL}=\exp(\mathbb{E}[\ell]). $$ Show that $\widehat{\mathrm{PPL}}_N$ is biased above $\mathrm{PPL}$ for finite $N$, characterize when equality holds, and show consistency (convergence in probability) when $\mathbb{E}|\ell|<\infty$.</p></div>
+</details>
+<details class="qa a" id="p2-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.2</span></summary>
+<div class="qa-body"><div class="think">Perplexity is an &lt;em&gt;exponential&lt;/em&gt; of an average log-loss.
+Averages behave nicely under the law of large numbers, but exponentials do not commute with expectations—that is Jensen&#x27;s phenomenon.
+I need a clean bias statement plus a limit as $N\to\infty$.</div>
+<div class="example">Suppose $\ell(x)\equiv c$ almost surely (the model assigns the same density everywhere the data lives).
+Then $\widehat{\mathrm{PPL}}_N=e^c=\mathrm{PPL}$ exactly for every $N$: no randomness in the average, so no bias from the exponential.</div>
+<p class="step"><span class="step-title">Convexity of $\exp$ and Jensen..</span></p>
+The map $t\mapsto e^t$ is convex on $\R$ because its second derivative $e^t$ is positive.
+For any random variable $Y$ and finite $N$,
+\[
+\E[e^Y]\ge e^{\E[Y]}
+\]
+with equality if and only if $Y$ is almost surely constant.
+<span class="why">Convexity means the graph lies below the chord; averaging the inputs before applying $\exp$ always lowers the value compared with averaging after $\exp$, unless there is no variability.</span>
+<p>Take $Y=\bar\ell_N=N^{-1}\sum_{n=1}^N \ell(x_n)$. Then $$ \mathbb{E}[\widehat{\mathrm{PPL}}_N] =\mathbb{E}[\exp(\bar\ell_N)] \ge \exp(\mathbb{E}[\bar\ell_N]) =\exp(\mathbb{E}[\ell]) =\mathrm{PPL}. $$ Equality holds iff $\bar\ell_N$ is a.s.\ constant, i.e.\ iff $\ell(x)$ is $p_{\mathrm{data}}$-a.s.\ constant (for $N\ge 1$ with continuous data, this means the negative log-density does not vary on the data support).</p>
+<p class="step"><span class="step-title">Consistency via the weak law and continuity..</span></p>
+If $\E|\ell|<\infty$, then $\E[\ell]$ is finite and the weak law of large numbers gives
+\[
+\bar\ell_N = N^{-1}\sum_{n=1}^N \ell(x_n)\xrightarrow{p}\E[\ell].
+\]
+The exponential is continuous, and convergence in probability is preserved under continuous maps, so
+\[
+\widehat{\mathrm{PPL}}_N=\exp(\bar\ell_N)\xrightarrow{p}\exp(\E[\ell])=\mathrm{PPL}.
+\]
+<span class="why">If $\bar\ell_N$ is close to $\mathbb{E}[\ell]$ with high probability, then $\exp(\bar\ell_N)$ is close to $\exp(\mathbb{E}[\ell])$ with high probability.</span>
+The strong law upgrades to a.s.\ convergence if $\E|\ell|<\infty$ and we use the SLLN instead.
+<div class="corner">Bias (finite $N$) and consistency ($N\to\infty$) answer different questions.
+You can be &lt;em&gt;on average too high&lt;/em&gt; at every finite sample size yet still &lt;em&gt;concentrate&lt;/em&gt; on the right limit as $N$ grows.
+Parts 2.2(a)–2.2(b) quantify how much “too high” in a $1/N$ expansion.</div>
+<div class="final">
+For every finite $N$, $\mathbb{E}[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}$, with equality iff $\ell$ is $p_{\mathrm{data}}$-a.s.\ constant.
+If $\mathbb{E}|\ell|<\infty$, then $\widehat{\mathrm{PPL}}_N\to\mathrm{PPL}$ in probability (and a.s.\ under the SLLN).
+</div></div>
+</details>
+<details class="qa" id="p2-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.2(a)</span></summary>
+<div class="qa-body"><p>Assume $\mathbb{E}|\ell|^3<\infty$. Show that $$ \mathbb{E}[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL} \bigl(1+c/N+o(1/N)\bigr) $$ and identify $c$.</p></div>
+</details>
+<details class="qa a" id="p2-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.2(a)</span></summary>
+<div class="qa-body"><div class="think">The bias is small when $N$ is large, so I Taylor-expand $e^{\delta_N}$ around $\delta_N=\bar\ell_N-\mathbb{E}[\ell]$, which has mean zero and variance of order $1/N$.
+The linear term in $\delta_N$ vanishes on expectation; the quadratic term survives.</div>
+<div class="example">If $\ell$ is constant, $\delta_N=0$ and $\mathbb{E}[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}$ with no $1/N$ correction—consistent with $c=\operatorname{Var}(\ell)/2$ when $\operatorname{Var}(\ell)=0$.</div>
+<p>Write $\delta_N=\bar\ell_N-\mathbb{E}[\ell]$. Then $\widehat{\mathrm{PPL}}_N=\mathrm{PPL}\cdot e^{\delta_N}$ because $\mathrm{PPL}=\exp(\mathbb{E}[\ell])$ and $\exp(\mathbb{E}[\ell]+\delta_N)=\mathrm{PPL} e^{\delta_N}$.</p>
+<p>Expand $e^{\delta_N}=1+\delta_N+\frac12\delta_N^2+\text{higher order}$. Taking expectations, $$ \mathbb{E}[e^{\delta_N}] =1+\mathbb{E}[\delta_N]+\frac12\mathbb{E}[\delta_N^2]+\mathbb{E}[\text{cubic and beyond}]. $$ </p>
+<span class="why">$\mathbb{E}[\delta_N]=0$ kills the linear term.</span>
+<p> Now $\mathbb{E}[\delta_N^2]=\operatorname{Var}(\bar\ell_N)=\operatorname{Var}(\ell)/N$. The third moment of a sample mean scales as $O(1/N^2)$ when $\mathbb{E}|\ell|^3<\infty$, so all terms after $\delta_N^2$ contribute $O(1/N^2)=o(1/N)$ to the expectation. Thus $$ \mathbb{E}[e^{\delta_N}]=1+\frac{\operatorname{Var}(\ell)}{2N}+o(1/N). $$ Multiply by $\mathrm{PPL}$: $$ \mathbb{E}[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\Bigl(1+\frac{\operatorname{Var}(\ell)}{2N}+o(1/N)\Bigr), $$ so $c=\operatorname{Var}(\ell)/2$.</p>
+<div class="corner">The coefficient $c$ depends only on the variance of the per-example loss $\ell$, not on higher moments beyond what is needed to control the remainder.
+Part 2.2(b) checks $c$ in a Gaussian model where $\operatorname{Var}(\ell)$ is explicit.</div>
+<div class="final">
+$\mathbb{E}[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL} (1+c/N+o(1/N))$ with $c=\operatorname{Var}(\ell)/2$.
+</div></div>
+</details>
+<details class="qa" id="p2-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.2(b)</span></summary>
+<div class="qa-body"><p>Let $p_{\mathrm{data}}=\mathcal{N}(0,s^2)$ and $p_\theta=\mathcal{N}(0,\sigma^2)$. Set $r=s^2/\sigma^2$. Derive $\mathrm{PPL}$, $\mathbb{E}[\widehat{\mathrm{PPL}}_N]$ in closed form, the $1/N$ bias coefficient, and discuss the regime $r>1$ (model narrower than data).</p></div>
+</details>
+<details class="qa a" id="p2-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.2(b)</span></summary>
+<div class="qa-body"><div class="think">Here $\ell(x)$ is a quadratic in $x^2$ plus a constant, and $x_n^2$ ties to $\chi^2_N$.
+The mgf of $\chi^2_N$ will give an exact expectation of an exponential of a scaled chi-squared, not just a Taylor expansion.</div>
+<div class="example">If $\sigma=s$ so $r=1$, then $\ell(x)=\frac12\ln(2\pi s^2)+x^2/(2s^2)$ has random part proportional to a centered $\chi^2_1$ with mean contribution $1/2$ in the exponent—perplexity lines up with $\sqrt{2\pi s^2} e^{1/2}$ after taking the expectation.</div>
+<p class="step"><span class="step-title">Per-example loss and population perplexity..</span></p>
+For $x\sim p_{\mathrm{data}}$,
+\[
+\ell(x)=\tfrac12\ln(2\pi\sigma^2)+\frac{x^2}{2\sigma^2}.
+\]
+Taking expectations under data with $\E[x^2]=s^2$,
+\[
+\E[\ell]=\tfrac12\ln(2\pi\sigma^2)+\frac{s^2}{2\sigma^2}
+=\tfrac12\ln(2\pi\sigma^2)+\frac{r}{2},
+\]
+so
+\[
+\mathrm{PPL}=\exp(\E[\ell])=\sqrt{2\pi\sigma^2}\,e^{r/2}.
+\]
+<p class="step"><span class="step-title">Empirical perplexity as an exponential of $\chi^2_N$..</span></p>
+The sum $\sum_{n=1}^N x_n^2 = s^2 \chi^2_N$ with $\chi^2_N$ standard.
+Hence
+\[
+\widehat{\mathrm{PPL}}_N
+=\sqrt{2\pi\sigma^2}\,\exp\Bigl(\tfrac{r}{2N}\chi^2_N\Bigr).
+\]
+<p class="step"><span class="step-title">Expectation via the chi-squared mgf..</span></p>
+For $\lambda<1/2$, $\E[e^{\lambda\chi^2_N}]=(1-2\lambda)^{-N/2}$.
+Here $\lambda=r/(2N)$.
+The expectation exists iff $r/N<1$, i.e.\ $N>r$.
+When $N>r$,
+\[
+\E[\widehat{\mathrm{PPL}}_N]
+=\sqrt{2\pi\sigma^2}\,\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}
+=\mathrm{PPL}\cdot e^{-r/2}\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}.
+\]
+For $N\le r$, the mgf parameter crosses the pole and $\E[\widehat{\mathrm{PPL}}_N]=\infty$.
+<span class="why">Heavy tails in $x^2$ make $e^{\ell}$ have no finite mean until the sample is large enough to tame the exponential.</span>
+<p class="step"><span class="step-title">Coefficient $c=r^2/4$..</span></p>
+For $N>r$, expand $\ln(1-r/N)=-r/N-r^2/(2N^2)+O(N^{-3})$:
+\[
+\Bigl(1-\frac{r}{N}\Bigr)^{-N/2}
+=\exp\Bigl(-\frac{N}{2}\ln(1-r/N)\Bigr)
+=e^{r/2}\Bigl(1+\frac{r^2}{4N}+O(N^{-2})\Bigr).
+\]
+The factor $e^{-r/2}$ cancels $\mathrm{PPL}$, leaving
+\[
+\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\Bigl(1+\frac{r^2}{4N}+O(N^{-2})\Bigr),
+\]
+so $c=r^2/4$.
+Independently, $\Var(x^2)=2s^4$ under data and $\Var(\ell)=r^2/2$, hence $c=\Var(\ell)/2=r^2/4$, matching part~(a).
+<p class="step"><span class="step-title">Interpretation when $r>1$..</span></p>
+Then $\sigma^2<s^2$: the model is \emph{narrower} than the data.
+Small $N\le r$ already yields infinite expected perplexity.
+Even when $N>r$, the asymptotic bias coefficient $r^2/4$ is large.
+Jensen still says $\E[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}$, extended to $\infty>\mathrm{PPL}$ when the mean is infinite.
+<div class="corner">Closed form confirms Taylor: $c=r^2/4=\operatorname{Var}(\ell)/2$.
+The finiteness threshold $N>r$ is easy to miss if you only expand $e^{\delta_N}$ and forget that $\chi^2$ mgf integrals have a radius of convergence.</div>
+<div class="final">
+$\mathrm{PPL}=\sqrt{2\pi\sigma^2} e^{r/2}$.
+For $N>r$, $\mathbb{E}[\widehat{\mathrm{PPL}}_N]=\sqrt{2\pi\sigma^2} (1-r/N)^{-N/2}$; for $N\le r$ the expectation is infinite.
+Asymptotic bias $c=r^2/4=\operatorname{Var}(\ell)/2$.
+If $r>1$, expect infinite mean for $N\le r$ and larger positive bias once $N>r$.
+</div></div>
+</details>
+<details class="qa" id="p2-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.3</span></summary>
+<div class="qa-body"><p>For discrete pmfs $p,q$ on the same finite alphabet, define $m=(p+q)/2$ and Shannon entropy $H(\cdot)=-\sum_x (\cdot)\log(\cdot)$ in a fixed log base. Derive identities relating $\mathrm{JS}(p\|q)$, entropies of $p,q,m$, and mutual information $I(Z;X)$ for a mixture model that first flips a fair coin $Z$ then draws from $p$ or $q$. Deduce range and extremizers of $\mathrm{JS}$.</p></div>
+</details>
+<details class="qa a" id="p2-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.3</span></summary>
+<div class="qa-body"><div class="think">Jensen–Shannon mixes the two distributions before taking logs, unlike KL which compares each distribution to the other head-on.
+The homework wants entropy algebra, then an interpretation as “how much does a sample $X$ tell us about which source was used?”
+Log base matters for numeric upper bounds (part 2.3(a)).</div>
+<div class="example">On one point $\{x_0\}$, $p=q=\delta_{x_0}$, $m=p=q$, $\mathrm{JS}=0$: no way to tell which source you used because they are the same.
+On two points with $p(0)=1$, $q(1)=1$, supports are disjoint (handled in 2.3(a)).</div>
+<p class="step"><span class="step-title">Definition and entropy rewrite..</span></p>
+By definition (with the same log throughout),
+$$\begin{align}
+\mathrm{JS}(p\|q)
+&=\frac12\sum_x p(x)\log\frac{p(x)}{m(x)}
++\frac12\sum_x q(x)\log\frac{q(x)}{m(x)}\\
+&=\frac12\sum_x p(x)\log p(x)-\frac12\sum_x p(x)\log m(x)\\
+&\quad+\frac12\sum_x q(x)\log q(x)-\frac12\sum_x q(x)\log m(x).
+\end{align}$$
+Recognizing $H(p)=-\sum p\log p$ and $\sum_x m(x)\log m(x)=\sum_x m\log m$,
+\[
+\JS(p\|q)=H(m)-\tfrac12 H(p)-\tfrac12 H(q).
+\]
+<span class="why">Expand $\log(p/m)=\log p-\log m$ and collect terms; entropy signs flip because $H=-\sum p\log p$.</span>
+<p class="step"><span class="step-title">Mixture and mutual information..</span></p>
+Let $Z\sim\mathrm{Bernoulli}(1/2)$, and $X\mid(Z=0)\sim p$, $X\mid(Z=1)\sim q$, independent of $Z$ given the branch.
+Then marginally $X\sim m$ because
+\[
+\Prob(X=x)=\tfrac12 p(x)+\tfrac12 q(x)=m(x).
+\]
+The conditional entropy $H(X\mid Z)$ averages the branch entropies:
+\[
+H(X\mid Z)=\tfrac12 H(X\mid Z=0)+\tfrac12 H(X\mid Z=1)=\tfrac12 H(p)+\tfrac12 H(q).
+\]
+Mutual information is $I(Z;X)=H(X)-H(X\mid Z)$, so
+\[
+I(Z;X)=H(m)-\tfrac12 H(p)-\tfrac12 H(q)=\JS(p\|q).
+\]
+<span class="why">Knowing $Z$ tells you which entropy to use; removing that uncertainty is exactly the JS divergence.</span>
+<p class="step"><span class="step-title">Bounds..</span></p>
+Since $I(Z;X)\ge 0$ always, $\JS(p\|q)\ge 0$, with equality iff $I(Z;X)=0$, i.e.\ $Z\perp X$, i.e.\ $p=q$.
+<p>Also $Z$ is binary, so $I(Z;X)\le H(Z)$. For a fair coin, $H(Z)=\log 2$ when $\log$ is natural (nats); more generally $H(Z)=\log 2$ in whatever base is used for $H$. Thus $0\le \mathrm{JS}(p\|q)\le \log 2$ in that base.</p>
+<p>Equality at the upper bound means $H(Z\mid X)=0$: given $X$, you know $Z$. That happens when $p$ and $q$ have disjoint supports—wherever $p>0$, $q=0$, and vice versa—so $X$ reveals the branch with certainty.</p>
+<div class="corner">In &lt;strong&gt;nats&lt;/strong&gt; ($\ln$), the sharp maximum is $\ln 2$.
+Lecture slides sometimes write $0\le\mathrm{JS}\le 1$ using $\log_2$; then the maximum is one &lt;em&gt;bit&lt;/em&gt;.
+Part 2.3(a) unpacks both statements.</div>
+<div class="final">
+$\mathrm{JS}(p\|q)=H(m)-\frac12 H(p)-\frac12 H(q)=I(Z;X)$ for the fair mixture construction.
+Range: $0\le\mathrm{JS}\le\log 2$ (nats), with $\mathrm{JS}=0$ iff $p=q$ and $\mathrm{JS}=\log 2$ iff $p,q$ are mutually singular on the alphabet.
+</div></div>
+</details>
+<details class="qa" id="p2-7-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.3(a)</span></summary>
+<div class="qa-body"><p>Give a pointwise argument that $\mathrm{KL}(p\|m)\le\log 2$ (same base), hence $\mathrm{JS}\le\log 2$. Exhibit $p,q$ with $\mathrm{KL}(p\|q)=\infty$ but finite $\mathrm{JS}$. Comment on $0\le\mathrm{JS}\le 1$ from the lecture versus nats.</p></div>
+</details>
+<details class="qa a" id="p2-7-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.3(a)</span></summary>
+<div class="qa-body"><div class="think">KL can blow up when $q$ is zero where $p$ is not; $m$ is a &lt;em&gt;mixture&lt;/em&gt; and always puts at least half the mass wherever $p$ or $q$ does, so $\log(p/m)$ cannot be too positive.
+The lecture&#x27;s “$\le 1$” is a bits-vs-nats story.</div>
+<div class="example">If $p=q$ on two points, then $m=p$ and $\log(p/m)=0$ everywhere on the support: both KL terms vanish and $\mathrm{JS}=0$.</div>
+<p class="step"><span class="step-title">Pointwise bound on $\mathrm{KL}(p\|m)$..</span></p>
+On $\{p>0\}$, $m=(p+q)/2\ge p/2$, so $p/m\le 2$ and $\log(p/m)\le \log 2$.
+Hence
+\[
+\KL(p\|m)=\sum_x p(x)\log\frac{p(x)}{m(x)}\le\sum_x p(x)\log 2=\log 2.
+\]
+The same argument with $q$ in place of $p$ gives $\KL(q\|m)\le\log 2$.
+Averaging,
+\[
+\JS(p\|q)=\tfrac12\KL(p\|m)+\tfrac12\KL(q\|m)\le\log 2.
+\]
+<span class="why">We never divide by zero in $\log(p/m)$ on $\{p>0\}$ because $m\ge p/2>0$ there (and similarly for $q$).</span>
+<p>Equality throughout requires $m=p/2$ $p$-a.s.\ and $m=q/2$ $q$-a.s., forcing disjoint supports (each atom carries all mass on its side).</p>
+<p class="step"><span class="step-title">Finite JS with infinite KL..</span></p>
+Let $p=\delta_0$, $q=\delta_1$ on $\{0,1\}$.
+Then $q(0)=0$ but $p(0)=1$, so the term $p(0)\log(p(0)/q(0))$ in $\KL(p\|q)$ involves $\log(1/0)$ and $\KL(p\|q)=\infty$.
+<p>Yet $m(0)=m(1)=\frac12$, entropies are $H(p)=H(q)=0$, $H(m)=\log 2$, so $$ \mathrm{JS}(p\|q)=H(m)-0-0=\log 2, $$ finite and maximal.</p>
+<p class="step"><span class="step-title">Lecture bound $0\le\mathrm{JS}\le 1$..</span></p>
+If entropy uses $\log_2$, then $\log 2$ in the derivation becomes $1$ bit, and $0\le\JS\le 1$ is \emph{sharp}.
+If entropy uses $\ln$ (homework perplexity convention), the sharp upper bound is $\ln 2\approx 0.693$, while $1$ is still a valid but \emph{loose} upper bound because $\ln 2<1$.
+<div class="corner">KL punishes “surprise where the reference forbids mass” asymmetrically; JS symmetrizes through $m$ and caps divergence even at disjoint supports.
+That is why JS is safer as a finite number, at the cost of not being a metric (though $\sqrt{\mathrm{JS}}$ can be).</div>
+<div class="final">
+On $\{p>0\}$, $m\ge p/2\Rightarrow \mathrm{KL}(p\|m)\le\log 2$; same for $q$; hence $\mathrm{JS}\le\log 2$.
+Example: $\delta_0$ vs.\ $\delta_1$ gives $\mathrm{KL}=\infty$, $\mathrm{JS}=\log 2$.
+Bits: sharp $0\le\mathrm{JS}\le 1$; nats: sharp $0\le\mathrm{JS}\le\ln 2$, and $1$ is an upper bound but not tight.
+</div></div>
+</details>
+<details class="qa" id="p2-8-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.4</span></summary>
+<div class="qa-body"><p>For $a\in(0,1)$ and $c\to 0^+$, describe the asymptotics of $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$ and $\mathrm{KL}(\mathrm{Ber}(c)\|\mathrm{Ber}(a))$, including leading divergent terms and the finite limit in the reverse direction.</p></div>
+</details>
+<details class="qa a" id="p2-8-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.4</span></summary>
+<div class="qa-body"><div class="think">Bernoulli KL near $c=0$ is a standard “one probability goes to zero” story.
+The direction matters: charging mass where the other distribution has almost none is expensive in log-loss.
+I expand carefully and track which terms vanish as $c\to 0$.</div>
+<div class="example">Take $a=c=\frac12$: both KL directions equal $0$—identical distributions, no surprise either way.</div>
+<p class="step"><span class="step-title">Forward KL $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$..</span></p>
+By definition (natural log, nats),
+$$\begin{align}
+\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))
+&=a\log\frac{a}{c}+(1-a)\log\frac{1-a}{1-c}\\
+&=a\log a+(1-a)\log(1-a)-a\log c-(1-a)\log(1-c).
+\end{align}$$
+The middle piece is $-H(\mathrm{Ber}(a))$, the entropy of $\mathrm{Ber}(a)$.
+<p>As $c\to 0^+$, $\log(1-c)=-\log(1-c)$ expands as $c+O(c^2)$, so $(1-a)\log(1-c)=-(1-a)c+O(c^2)$ is negligible compared with the $-a\log c$ term. Meanwhile $-a\log c\to+\infty$ because $\log c\to-\infty$. Thus $$ \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c)) =-a\log c-H(\mathrm{Ber}(a))+O(c). $$ </p>
+<span class="why">The blow-up is entirely from requiring positive mass at $X=1$ while $c\to 0$ forbids that outcome under the reference.</span>
+<p class="step"><span class="step-title">Reverse KL $\mathrm{KL}(\mathrm{Ber}(c)\|\mathrm{Ber}(a))$..</span></p>
+$$\begin{align}
+\mathrm{KL}(\mathrm{Ber}(c)\|\mathrm{Ber}(a))
+&=c\log\frac{c}{a}+(1-c)\log\frac{1-c}{1-a}.
+\end{align}$$
+Here $c\log c\to 0$ as $c\to 0^+$ (standard limit: $c$ goes to zero faster than $|\log c|$ grows).
+Also $(1-c)\log\frac{1-c}{1-a}\to\log\frac{1}{1-a}=-\log(1-a)$.
+Therefore
+\[
+\KL(\mathrm{Ber}(c)\|\mathrm{Ber}(a))\to -\log(1-a),
+\]
+a finite positive number for $a\in(0,1)$.
+<span class="why">Putting a vanishing atom at $1$ under $\mathrm{Ber}(c)$ costs only $c\log c$, which dies at $0$; the dominant penalty is mismatch on the event $\{0\}$, which stays probability $\approx 1-a$.</span>
+<div class="corner">KL is not symmetric: exploding forward versus finite reverse is exactly the lecture&#x27;s “which zero is fatal?” discussion.
+Near boundaries, always check &lt;em&gt;both&lt;/em&gt; directions before trusting a single number.</div>
+<div class="final">
+As $c\to 0^+$: $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))=-a\log c-H(\mathrm{Ber}(a))+O(c)\to\infty$.
+$\mathrm{KL}(\mathrm{Ber}(c)\|\mathrm{Ber}(a))\to -\log(1-a)\in(0,\infty)$.
+Leading divergence is $-a\log c$ (nats); the $c\log c$ piece in the reverse direction vanishes.
+</div></div>
+</details>
+<details class="qa" id="p2-9-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 2.4(a)</span></summary>
+<div class="qa-body"><p>Show that KL divergence does &lt;em&gt;not&lt;/em&gt; satisfy the triangle inequality. Use Bernoulli laws with $1>a>b>0$ and small $c>0$.</p></div>
+</details>
+<details class="qa a" id="p2-9-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 2.4(a)</span></summary>
+<div class="qa-body"><div class="think">A metric would require $\mathrm{KL}(p\|r)\le \mathrm{KL}(p\|q)+\mathrm{KL}(q\|r)$ for all $p,q,r$.
+Bernoulli parameters near zero let the &lt;em&gt;same&lt;/em&gt; $\log c$ term appear with different coefficients $a$ and $b$ on the two sides, so the gap can grow without bound.</div>
+<div class="example">For fixed $a,b\in(0,1)$ with $a\ne b$, $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b))$ is a fixed positive finite number—no $\log c$ trap because both parameters stay bounded away from $0$ if we choose $b$ fixed.</div>
+<p>Fix $1>a>b>0$. From 2.4, as $c\to 0^+$, $$\begin{align} \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))&=-a\log c+O(1),\\ \mathrm{KL}(\mathrm{Ber}(b)\|\mathrm{Ber}(c))&=-b\log c+O(1), \end{align}$$ while $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b))$ stays finite (depends only on $a,b$).</p>
+<p>The proposed triangle inequality would require, for all small $c$, $$ \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c)) \le \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b)) +\mathrm{KL}(\mathrm{Ber}(b)\|\mathrm{Ber}(c)). $$ Subtract the $-b\log c$ term on both sides: $$ -(a-b)\log c + O(1)\le \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b))+O(1). $$ Since $a>b$, we have $-(a-b)\log c\to+\infty$ as $c\to 0^+$ (because $\log c\to-\infty$). The right-hand side is bounded as $c\to 0$. </p>
+<span class="why">For sufficiently small $c$, the left side exceeds any fixed finite bound.</span>
+<p>Hence for every sufficiently small $c>0$, $$ \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c)) > \mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b)) +\mathrm{KL}(\mathrm{Ber}(b)\|\mathrm{Ber}(c)), $$ so the triangle inequality fails.</p>
+<p class="step"><span class="step-title">Numerical witness (nats)..</span></p>
+Take $(a,b,c)=(1/2,\,1/5,\,1/100)$.
+Then
+\[
+\KL(\mathrm{Ber}(1/2)\|\mathrm{Ber}(1/100))\approx 1.6145,
+\]
+\[
+\KL(\mathrm{Ber}(1/2)\|\mathrm{Ber}(1/5))+\KL(\mathrm{Ber}(1/5)\|\mathrm{Ber}(1/100))\approx 0.2231+0.4287=0.6518,
+\]
+and indeed $1.6145>0.6518$.
+<div class="corner">This is not a pathological discrete construction on huge alphabets—just three Bernoullis.
+It is also different from JS, which &lt;em&gt;is&lt;/em&gt; bounded and whose square root can be a metric, though JS itself fails triangle inequality too (lecture footnote).</div>
+<div class="final">
+KL is not a metric and obeys no triangle inequality in general.
+For $1>a>b>0$ and small $c$, $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(c))$ grows like $-a\log c$ while the sum $\mathrm{KL}(\mathrm{Ber}(a)\|\mathrm{Ber}(b))+\mathrm{KL}(\mathrm{Ber}(b)\|\mathrm{Ber}(c))$ grows like $-b\log c$, so the inequality fails for small $c$.
+Example $(a,b,c)=(1/2,1/5,1/100)$: $1.6145>0.6518$ in nats.
+</div></div>
+</details>
+</section><section id="p3"><h2>Problem 3 — Markov models and graphs</h2>
+<details class="qa" id="p3-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.1</span></summary>
+<div class="qa-body"><p>Count the free parameters in an inhomogeneous order-$m$ Markov model and in the homogeneous subfamily on $n$ positions with alphabet size $K$. Explain when the two families coincide.</p></div>
+</details>
+<details class="qa a" id="p3-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.1</span></summary>
+<div class="qa-body"><div class="think">Autoregressive models store one conditional distribution per position. The &lt;em&gt;context&lt;/em&gt; at position $i$ is the last $\ell_i=\min(m,i-1)$ symbols. Each conditional over $K$ outcomes has $K-1$ free probabilities because the $K$ entries must sum to one. I need to add those $(K-1)K^{\ell_i}$ terms over $i=1,\ldots,n$, then compare to the case where every position after $m$ shares the &lt;em&gt;same&lt;/em&gt; transition table.</div>
+<div class="example">Take $K=2$, $n=4$, $m=1$. At $i=1$ there is no past, so one free marginal ($\ell_1=0$, table size $2^0=1$). At $i=2$ the context is one bit ($2^1=2$ contexts, one free per context). At $i=3,4$ the full window has length $m=1$, so each position costs $(2-1)\cdot 2=2$. Total $1+2+2+2=7$. Homogeneous: arbitrary first row ($2^1-1=1$) plus one shared kernel $(2-1)2^1=2$, total $1+2=3$. Difference $(4-1-1)(2-1)2^1=4$.</div>
+<p class="step"><span class="step-title">Inhomogeneous count.</span></p>
+For each $i$, the context has $K^{\ell_i}$ strings and each needs $K-1$ free parameters, so position $i$ costs $(K-1)K^{\ell_i}$.
+<span class="why">This is just “simplex dimension $K-1$” times the number of contexts.</span>
+<p>For $i\le m$ the context grows: $1+K+\cdots+K^{m-1}=(K^m-1)/(K-1)$ free numbers per coordinate slot, hence a prefix contribution of $(K-1)\cdot\frac{K^m-1}{K-1}=K^m-1$.</p>
+<span class="why">Geometric series: each new position adds one more digit of memory until the window is full.</span>
+<p>For $i=m+1,\ldots,n$ we always see $m$ past symbols, so each of the $n-m$ positions costs $(K-1)K^m$.</p>
+<div class="formula">$$
+N_m^{\mathrm{nh}}=(K^m-1)+(n-m)(K-1)K^m.
+$$</div>
+<p class="step"><span class="step-title">Homogeneous count.</span></p>
+Pick any legal distribution on the first $m$ symbols: that simplex has dimension $K^m-1$. After time $m$, every conditional is the \emph{same} map $T(k\mid c)$ with $K^m$ contexts and $K-1$ free entries each, so $(K-1)K^m$ more parameters.
+<div class="formula">$$
+N_m^{\mathrm{h}}=(K^m-1)+(K-1)K^m=K^{m+1}-1.
+$$</div>
+<p class="step"><span class="step-title">Difference and coincidence.</span></p>
+Subtracting,
+\[
+N_m^{\mathrm{nh}}-N_m^{\mathrm{h}}=(n-m-1)(K-1)K^m.
+\]
+When $n=m+1$ only one index uses the shared kernel, so tying the kernels does nothing: both families are the full simplex on $n$ symbols (dimension $K^n-1$).
+<div class="corner">Sanity: $m=0$ gives $N_m^{\mathrm{nh}}=n(K-1)$ (separate marginals) and $N_m^{\mathrm{h}}=K-1$ (one shared marginal). $m=n-1$ gives $K^n-1$ in both formulas—an arbitrary joint on $n$ letters.</div>
+<div class="final">
+$$
+N_m^{\mathrm{nh}}=(K^m-1)+(n-m)(K-1)K^m, 
+N_m^{\mathrm{h}}=K^{m+1}-1, 
+N_m^{\mathrm{nh}}-N_m^{\mathrm{h}}=(n-m-1)(K-1)K^m.
+$$
+The families agree exactly when $n=m+1$.
+</div></div>
+</details>
+<details class="qa" id="p3-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.1(a)</span></summary>
+<div class="qa-body"><p>Binary variables $x_{i-2},x_{i-1},x_i\in\{0,1\}$ with $$ \mathbb{P}(x_i=1\mid x_{i-1}=a, x_{i-2}=b)=c_{ab}=\lambda t_1(a)+(1-\lambda)t_2(b). $$ Describe the image in $[0,1]^4$, its dimension, fibers, and what tables cannot be represented.</p></div>
+</details>
+<details class="qa a" id="p3-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.1(a)</span></summary>
+<div class="qa-body"><div class="think">A fully general conditional on $(x_{i-2},x_{i-1})$ has four numbers $c_{00},c_{01},c_{10},c_{11}$ in $[0,1]$. The model mixes a function of the &lt;em&gt;older&lt;/em&gt; bit and a function of the &lt;em&gt;newer&lt;/em&gt; bit only—no genuine interaction between the two parents. I should find the linear constraint that encodes “no interaction”, then see whether every feasible $c$ on that constraint is reachable.</div>
+<div class="example">Let $\lambda=\frac12$, $t_1(0)=t_1(1)=\frac12$, $t_2(0)=0$, $t_2(1)=1$. Then $c_{00}=c_{01}=\frac14$ and $c_{10}=c_{11}=\frac34$: the second parent fully determines the transition, regardless of the first.</div>
+<p class="step"><span class="step-title">The interaction constraint.</span></p>
+Compute the checkerboard combination
+\[
+c_{00}-c_{01}-c_{10}+c_{11}
+=\lambda\bigl(t_1(0)-t_1(1)\bigr)+(1-\lambda)\bigl(t_2(0)-t_2(1)\bigr)
+-\lambda\bigl(t_1(0)-t_1(1)\bigr)-(1-\lambda)\bigl(t_2(0)-t_2(1)\bigr)=0.
+\]
+<span class="why">Each parent contributes the same difference to the row and column pair, so the signs cancel—this is the “no $2\times2$ interaction” condition for a $0$–$1$ table.</span>
+<p>So every attainable $c$ lies on the hyperplane $c_{00}-c_{01}-c_{10}+c_{11}=0$ inside $\mathbb{R}^4$.</p>
+<p class="step"><span class="step-title">Converse construction.</span></p>
+Assume $c\in[0,1]^4$ satisfies that identity. Because the model is additive in $a$ and $b$, look for $c_{ab}=A_a+B_b$. Set $B_b=\min_{a\in\{0,1\}}c_{ab}$ and $A_a=c_{ab}-B_b\ge 0$.
+<span class="why">Taking the smaller column entry makes both $A_a,B_b$ nonnegative; the hyperplane identity guarantees this split is consistent for both columns.</span>
+<p>Let $M=\max(A_0,A_1,B_0,B_1)$. If $M\le 1$, pick $\lambda=A_{\max}/M$ (or the analogous split when $A_{\max}=0$) and rescale $A,B$ into $t_1,t_2\in[0,1]$. That reproduces $c$.</p>
+<p class="step"><span class="step-title">Dimension and fibers.</span></p>
+A free conditional has four parameters. The hyperplane removes one degree of freedom, so the \emph{affine} part of the model has dimension $3$. Intersecting with the cube gives a 3D slice. Five nominal parameters $(\lambda,t_1(0),t_1(1),t_2(0),t_2(1))$ map onto this slice; generically the fiber has dimension $5-3=2$ (different mixtures can yield the same $c$).
+<p class="step"><span class="step-title">What is missing.</span></p>
+The table $c=(1,0,0,1)$ has checkerboard $1-0-0+1=2\ne 0$: probability $1$ when both bits agree and $0$ when they disagree. No additive split $A_a+B_b$ can produce that pattern while staying in $[0,1]^4$.
+<div class="corner">At $c=(\frac12,\frac12,\frac12,\frac12)$ the interior of the slice is nonempty, so the image is not just a thin curve—it is a full 3D piece of the hyperplane inside the cube.</div>
+<div class="final">
+Valid $c$ satisfy $c_{00}-c_{01}-c_{10}+c_{11}=0$; every such $c\in[0,1]^4$ on that hyperplane is attainable. Image dimension $3$; typical fibers dimension $2$. Tables with nonzero interaction (e.g.\ $c=(1,0,0,1)$) are impossible.
+</div></div>
+</details>
+<details class="qa" id="p3-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.2</span></summary>
+<div class="qa-body"><p>Let $Q_m^{\mathrm{nh}}$ be inhomogeneous order-$m$ autoregressive tables $q(x)=\prod_i q_i(x_i\mid c_i)$ with context $c_i$ of length $\ell_i$. For a positive law $p$, show that $\mathrm{KL}(p\|q)$ is minimized uniquely at $q^\star$ using the conditionals of $p$ itself.</p></div>
+</details>
+<details class="qa a" id="p3-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.2</span></summary>
+<div class="qa-body"><div class="think">$\mathrm{KL}(p\|q)=\E_p[\log p]-\E_p[\log q]$. The first term does not depend on $q$. So I am maximizing $\E_p[\log q]=\E_p[\sum_i \log q_i(x_i\mid c_i)]$. Because $q$ factors, maybe I can compare each conditional separately and show each inner piece is minimized when $q_i$ matches $p(\cdot\mid c_i)$.</div>
+<div class="example">Two bits, $m=0$ (no memory): $q(x_1,x_2)=q_1(x_1)q_2(x_2)$. Then $\mathrm{KL}(p\|q)=\E_p\log p + H(p_1)+H(p_2)-\E_p[\log p_1+\log p_2]$ only if we expand—equivalently $-\E_p\log q=H(p_1\mid x_1\text{ wrong})$. Directly: $-\E_p\log q_i$ is minimized over $q_i$ by $p_i$ because $-\E_p\log q_i=H(p_i)+\mathrm{KL}(p_i\|q_i)$ for the marginal at $i$ when contexts are trivial.</div>
+<p class="step"><span class="step-title">Define the plug-in candidate.</span></p>
+Let $q^\star(x)=\prod_i p(x_i\mid c_i)$ use the \emph{true} conditionals of $p$ (same window $c_i$ as in the model class).
+<p class="step"><span class="step-title">KL decomposition.</span></p>
+Both $p$ and $q$ factor through the chain rule in the fixed order:
+\[
+\log p(x)=\sum_{i=1}^n \log p(x_i\mid x_{<i}),\qquad
+\log q(x)=\sum_{i=1}^n \log q_i(x_i\mid c_i).
+\]
+Subtract under $\E_p$:
+\[
+\KL(p\|q)=\KL(p\|q^\star)+\sum_{i=1}^n \E_p\Bigl[\log\frac{p(x_i\mid c_i)}{q_i(x_i\mid c_i)}\Bigr].
+\]
+<span class="why">The term for $i$ depends on $x$ only through $(x_i,c_i)$, so expectation under $p$ turns into expectation over contexts of a KL between conditionals.</span>
+<p>For fixed context $c$, define the inner term $\mathrm{KL}\bigl(p(\cdot\mid c) \| q_i(\cdot\mid c)\bigr)$. It is a sum of $p(c,k)\log\frac{p(k\mid c)}{q_i(k\mid c)}$. Over $q_i(\cdot\mid c)$ this is minimized at $q_i=p(\cdot\mid c)$ because expanding gives $H(p(\cdot\mid c))+\mathrm{KL}(p\|q_i)$ for that slice.</p>
+<span class="why">Same trick as “entropy plus KL”: for fixed $p$, $-\E_p\log q = H(p)+\mathrm{KL}(p\|q)$ on a finite set.</span>
+<p>Each inner KL is $\ge 0$, zero iff $q_i(\cdot\mid c)=p(\cdot\mid c)$ for every $c$ with $p(c)>0$. Since $p>0$ on the full space, every context at every position occurs, so equality forces $q=q^\star$.</p>
+<div class="corner">If some context had zero $p$-probability, multiple $q$ could agree on the support of $p$; the problem assumes $p>0$, so there is no slack.</div>
+<div class="final">
+$\mathrm{KL}(p\|q)=\mathrm{KL}(p\|q^\star)+\sum_i \mathbb{E}[\mathrm{KL}(p(\cdot\mid c_i)\|q_i(\cdot\mid c_i))]\ge \mathrm{KL}(p\|q^\star)$, with equality iff each table matches $p$&#x27;s conditional. The unique minimizer is $q^\star(x)=\prod_i p(x_i\mid c_i)$.
+</div></div>
+</details>
+<details class="qa" id="p3-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.2(a)</span></summary>
+<div class="qa-body"><p>Express $\mathrm{KL}(p\|q^\star)$ from 3.2 as a sum of conditional mutual informations and interpret $m=0$.</p></div>
+</details>
+<details class="qa a" id="p3-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.2(a)</span></summary>
+<div class="qa-body"><div class="think">At positions where the model context equals the full past, $p(x_i\mid c_i)$ and $p(x_i\mid x_{<i})$ are the &lt;em&gt;same&lt;/em&gt; object, so those summands in the KL difference vanish. The mismatch only starts when the window is shorter than the full history—I need a log-ratio that measures how much &lt;em&gt;older&lt;/em&gt; bits matter given the recent window.</div>
+<div class="example">$m=1$, $n=3$, alphabet anything. For $i=2$, context length $\ell_2=1$ equals full past length. For $i=3$, context is only $x_2$ but full past is $(x_1,x_2)$. The extra term is $\mathbb{E}\log\frac{p(x_3\mid x_1,x_2)}{p(x_3\mid x_2)}$, whose expectation is $I(X_3;X_1\mid X_2)$.</div>
+<p class="step"><span class="step-title">Where the logs differ.</span></p>
+For $i\le m+1$, $\ell_i=i-1$, so $c_i$ is exactly $(x_1,\ldots,x_{i-1})$ and $p(x_i\mid c_i)=p(x_i\mid x_{<i})$.
+<span class="why">The model is not forgetting anything yet.</span>
+<p>For $i\ge m+2$, the window $c_i$ is $(x_{i-m},\ldots,x_{i-1})$ but the full past is longer. The integrand in the KL gap is $$ \log\frac{p(x_i\mid x_{<i})}{p(x_i\mid c_i)}. $$</p>
+<p class="step"><span class="step-title">Recognize conditional mutual information.</span></p>
+By definition,
+\[
+I(X_i;X_{1:i-m-1}\mid X_{i-m:i-1})
+=\E\Bigl[\log\frac{p(x_i\mid x_{<i})}{p(x_i\mid x_{i-m:i-1})}\Bigr],
+\]
+because the denominator is the conditional that forgets only the \emph{distant} block while keeping the length-$m$ window. Summing from $i=m+2$ to $n$,
+\[
+\KL(p\|q^\star)=\sum_{i=m+2}^{n} I\bigl(X_i;X_{1:i-m-1}\mid X_{i-m:i-1}\bigr).
+\]
+<p class="step"><span class="step-title">$m=0$.</span></p>
+Then $c_i$ is empty for $i\ge 2$, so the gap is $I(X_i;X_{1:i-1})$---how much the entire past tells you about $x_i$ beyond nothing. Summing gives total correlation $\sum_i H(X_i)-H(X)$.
+<div class="corner">The gap is zero iff every displayed conditional mutual information is zero, i.e.\ $p$ is itself an order-$m$ Markov law.</div>
+<div class="final">
+$$
+\mathrm{KL}(p\|q^\star)=\sum_{i=m+2}^{n} I\bigl(X_i;X_{1:i-m-1}\mid X_{i-m:i-1}\bigr),
+$$
+zero iff $p$ has Markov order $\le m$. For $m=0$, this is total correlation $\sum_{i=2}^{n}I(X_i;X_{1:i-1})$.
+</div></div>
+</details>
+<details class="qa" id="p3-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.2(b)</span></summary>
+<div class="qa-body"><p>Show that maximum-likelihood estimates of the conditional tables from $N$ i.i.d.\ sequences are the empirical conditionals $\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$.</p></div>
+</details>
+<details class="qa a" id="p3-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.2(b)</span></summary>
+<div class="qa-body"><div class="think">The log-likelihood is a sum over positions, contexts, and symbols. For a fixed $(i,c)$ it looks like $\sum_k N_i(c,k)\log q_i(k\mid c)$ with a constraint $\sum_k q_i(k\mid c)=1$. That is the same shape as maximizing entropy / minimizing KL to the empirical slice.</div>
+<div class="example">One position, one context $c$ observed $10$ times, symbol “$a$” appeared $7$ times. Maximizing $7\log q(a)+3\log q(b)$ under $q(a)+q(b)=1$ by Lagrange multiplier gives $q(a)=0.7$, $q(b)=0.3$.</div>
+<p class="step"><span class="step-title">Average log-likelihood.</span></p>
+For $N$ sequences, let $N_i(c,k)$ count how often context $c$ is followed by symbol $k$ at position $i$. The average log-likelihood is
+\[
+\frac{1}{N}\sum_{i,c,k} N_i(c,k)\log q_i(k\mid c).
+\]
+<p class="step"><span class="step-title">Optimize one table at a time.</span></p>
+Fix $(i,c)$ with $N_i(c)>0$. Maximize $\sum_k N_i(c,k)\log q_k$ subject to $\sum_k q_k=1$, $q_k\ge 0$. Introduce multiplier $\alpha$:
+\[
+\frac{\partial}{\partial q_k}\Bigl[\sum_j N_i(c,j)\log q_j+\alpha\bigl(1-\textstyle\sum_j q_j\bigr)\Bigr]
+=\frac{N_i(c,k)}{q_k}-\alpha=0
+\Rightarrow q_k=\frac{N_i(c,k)}{\alpha}.
+\]
+Summing over $k$ gives $\alpha=N_i(c)$, hence $q_k=N_i(c,k)/N_i(c)$.
+<span class="why">This is the unique interior maximizer because the log is strictly concave in $q$ on the simplex.</span>
+<p class="step"><span class="step-title">Connection to 3.2.</span></p>
+Let $\hat p$ be the empirical distribution on sequences. Minimizing $\KL(\hat p\|q)$ over the model class picks the same conditionals by the projection formula of 3.2 applied to $\hat p$. Contexts never seen have no data constraint---they stay unidentified.
+<div class="corner">If $N_i(c)=0$, the MLE of that row is undefined (any probability vector is equally good on the support of the data).</div>
+<div class="final">
+$\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$ for every observed $(i,c)$; this is the MLE and equals the KL projection of $\hat p$ onto $Q_m^{\mathrm{nh}}$.
+</div></div>
+</details>
+<details class="qa" id="p3-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.2(c)</span></summary>
+<div class="qa-body"><p>For the homogeneous family (shared kernel after an arbitrary length-$m$ prefix), give $T^\star$, the extra KL over $q^\star$, and when that extra term vanishes.</p></div>
+</details>
+<details class="qa a" id="p3-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.2(c)</span></summary>
+<div class="qa-body"><div class="think">Now $q(x)=\pi(x_{1:m})\prod_{i>m}T(x_i\mid c_i)$ with the &lt;em&gt;same&lt;/em&gt; $T$ every time. The prefix $\pi$ should mimic the true $m$-block marginal; $T$ must compromise between position-specific conditionals $p_i(\cdot\mid c)$.</div>
+<div class="example">$m=1$, two positions after the prefix, same context $c$ appears once at $i=2$ with conditional $(0.6,0.4)$ and at $i=3$ with $(0.8,0.2)$. The optimal shared table at $c$ is the count-weighted average $(0.7,0.3)$ if both contexts occur equally often.</div>
+<p class="step"><span class="step-title">Prefix.</span></p>
+$\E_p[\log\pi(X_{1:m})]$ is maximized by $\pi^\star=p_{1:m}$, the true marginal on the first $m$ symbols.
+<p class="step"><span class="step-title">Shared kernel.</span></p>
+For fixed $T$, the part after $m$ is $\sum_{i>m}\sum_{c,k}p_i(c,k)\log T(k\mid c)$. For each context $c$, this is linear in $\log T(\cdot\mid c)$ on the simplex, so again the maximizer is the empirical ratio:
+\[
+T^\star(k\mid c)=\frac{\sum_{i>m}p_i(c,k)}{\sum_{i>m}p_i(c)}
+=\sum_{i=m+1}^{n} w_i(c)\,p_i(k\mid c),
+\quad w_i(c)=\frac{p_i(c)}{\sum_{j>m}p_j(c)}.
+\]
+<span class="why">Same Lagrange argument as 3.2(b), but pooled over time.</span>
+<p class="step"><span class="step-title">Extra KL.</span></p>
+The prefix already matches in $q^\star$, so the homogeneous best $q_h^\star$ differs only in tied kernels. The excess is
+\[
+\KL(p\|q_h^\star)-\KL(p\|q^\star)
+=\sum_{i=m+1}^{n}\sum_c p_i(c)\,\KL\bigl(p_i(\cdot\mid c)\,\|\,T^\star(\cdot\mid c)\bigr).
+\]
+This is zero iff $p_i(\cdot\mid c)$ does not depend on $i$ for every context that appears after time $m$---exactly \emph{time-homogeneous} order-$m$ Markov structure.
+<div class="corner">If only one position has $i>m$, $T^\star$ equals that position&#x27;s conditional and the extra KL is $0$ even when other positions would disagree—but there &lt;em&gt;are&lt;/em&gt; no other positions.</div>
+<div class="final">
+$\pi^\star=p_{1:m}$,
+$T^\star(k\mid c)=\sum_{i>m}p_i(c,k)/\sum_{i>m}p_i(c)$.
+Extra cost $\sum_{i,c}p_i(c)\mathrm{KL}(p_i(\cdot\mid c)\|T^\star(\cdot\mid c))$, which vanishes iff $p$ is homogeneous order-$m$.
+</div></div>
+</details>
+<details class="qa" id="p3-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.3</span></summary>
+<div class="qa-body"><p>For Figure 1 (edges $B\to E$, $B\to G$, $E\to G$; $A\to C$, $A\to D$, $D\to F$, $C\to F$), write the joint factorization, count binary parameters, and explain why any DAG joint sums to $1$.</p></div>
+</details>
+<details class="qa a" id="p3-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.3</span></summary>
+<div class="qa-body"><div class="think">A Bayesian network multiplies a conditional for each node given its parents. I read parents off the arrows, then count $2^{|\mathrm{pa}(v)|}$ free Bernoulli parameters per node (one table entry per parent pattern). Normalization should follow by summing variables in an order where parents always come first.</div>
+<p class="indent"><em>Figure sketch (see PDF): directed edges $B	o E$, $B	o G$, $E	o G$, $A	o C$, $A	o D$, $D	o F$, $C	o F$.</em></p>
+<div class="example">One root $X$ with no parents: $p(x)=p(x_X)$ is any Bernoulli marginal (one free parameter). A child $Y\to Z$: $p(y,z)=p(y)p(z\mid y)$ sums to $1$ because $\sum_z p(z\mid y)=1$ for each $y$.</div>
+<p class="step"><span class="step-title">Parents and factorization.</span></p>
+Roots: $A,B$. Otherwise $\mathrm{pa}(C)=\mathrm{pa}(D)=\{A\}$, $\mathrm{pa}(E)=\{B\}$, $\mathrm{pa}(F)=\{C,D\}$, $\mathrm{pa}(G)=\{B,E\}$.
+\[
+p(x)=p(x_A)p(x_B)\,p(x_C\!\mid\!x_A)\,p(x_D\!\mid\!x_A)\,p(x_E\!\mid\!x_B)\,p(x_F\!\mid\!x_C,x_D)\,p(x_G\!\mid\!x_B,x_E).
+\]
+<p class="step"><span class="step-title">Parameter count.</span></p>
+Binary node with $|\mathrm{pa}|=r$ needs $2^r$ probabilities minus one constraint per parent pattern, i.e.\ $2^r$ free numbers in the unconstrained parameterization used in class---here each table is independent entries that sum to $1$ per row, giving $2^r$ parameters for a child (one per parent configuration for $P(x_v=1\mid\cdot)$).
+<div class="formula">$$
+1+1+2+2+2+4+4=16.
+$$</div>
+<p class="step"><span class="step-title">Why the product is a pmf.</span></p>
+Take a topological order, e.g.\ $A,B,C,D,E,F,G$. Induct on $t$: suppose the product of the first $t-1$ factors sums to $1$ over their variables. The next factor $p(x_{v_t}\mid x_{\mathrm{pa}(v_t)})$ sums to $1$ in $x_{v_t}$ for each fixed parent assignment; parents lie among earlier variables, so
+\[
+\sum_{x_{v_t}}\;p(\text{first }t\text{ factors})
+=\sum_{\text{parents}} p(\text{first }t-1)\underbrace{\sum_{x_{v_t}}p(x_{v_t}\mid\cdot)}_{=1}=1.
+\]
+<span class="why">This is just “sum out the last variable; conditional rows normalize.” Acyclicity guarantees such an order exists.</span>
+<div class="corner">If you reversed an edge and created a cycle, this inductive summation order need not exist—part (c) shows normalization can fail with only two nodes.</div>
+<div class="final">
+$p(x)=p_A p_B p_{C|A} p_{D|A} p_{E|B} p_{F|C,D} p_{G|B,E}$ with $16$ binary free parameters. Summing along any topological order proves $\sum_x p(x)=1$.
+</div></div>
+</details>
+<details class="qa" id="p3-7-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.3(a)</span></summary>
+<div class="qa-body"><p>How many topological orderings of $\{A,B,C,D,E,F,G\}$ respect Figure 1? What fraction of all $7!$ permutations are valid?</p></div>
+</details>
+<details class="qa a" id="p3-7-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.3(a)</span></summary>
+<div class="qa-body"><div class="think">A valid ordering must place every parent before each child. The subgraph on the right ($A,C,D,F$) and on the left ($B,E,G$) are almost independent—I can count orders inside each piece, then interleave the two chains.</div>
+<div class="example">Triangle $X\to Y$, $X\to Z$: orders are $X,Y,Z$ or $X,Z,Y$—$2$ of $3!=6$ permutations.</div>
+<p class="step"><span class="step-title">Left block $\{B,E,G\}$.</span></p>
+Constraints: $B$ before $E$ and $G$; $E$ before $G$. That is a total order $B,E,G$---only $1$ way.
+<p class="step"><span class="step-title">Right block $\{A,C,D,F\}$.</span></p>
+$A$ must be first (parent of $C,D$). $F$ must be last (child of both). $C$ and $D$ can sit in either order in the middle: $2$ ways.
+<p class="step"><span class="step-title">Interleave.</span></p>
+We have a chain of length $3$ and one of length $4$. Choose which $3$ of the $7$ timeline slots hold the left block: $\binom{7}{3}$ ways, then fill internal orders ($1\cdot 2$).
+<div class="formula">$$
+\binom{7}{3}\cdot 1\cdot 2 = 35\cdot 2 = 70.
+$$</div>
+<span class="why">Once slots for the left block are chosen, increasing time within each block is forced.</span>
+<div class="corner">$70/5040=1/72$. Exhaustive enumeration of all $7!$ orders matches $70$.</div>
+<div class="final">
+$70$ valid topological orderings; probability $70/5040=1/72$ under uniform permutations.
+</div></div>
+</details>
+<details class="qa" id="p3-8-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.3(b)</span></summary>
+<div class="qa-body"><p>Delete edges $C\to F$ and $E\to G$, count valid orderings via the rooted-forest formula, then restore edges one at a time. Compare the both-edges count with 3.3(a) (“compare with (b)” in the PDF means this check).</p></div>
+</details>
+<details class="qa a" id="p3-8-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.3(b)</span></summary>
+<div class="qa-body"><div class="think">Without those two edges, each connected component is a &lt;em&gt;rooted tree&lt;/em&gt; (each node has at most one parent). The homework gives a counting formula $n!/\prod_v h_v$ where $h_v$ is the size of the subtree hanging from $v$ toward its descendants. Restoring an edge adds a constraint “parent before child”; I should count what fraction of forest orders still satisfy it.</div>
+<div class="example">Path $R\to U\to V$: $h_R=3$, $h_U=2$, $h_V=1$, product $6$, count $3!/6=1$ (only $R,U,V$). Star $R$ with two leaves $U,V$: $h_R=3$, $h_U=h_V=1$, product $3$, count $6/3=2$ (swap the leaves after $R$).</div>
+<p class="step"><span class="step-title">Forest after deletions.</span></p>
+Left tree: root $B$, leaves $E,G$ --- $h_B=3$, $h_E=h_G=1$.
+Right tree: root $A$, child $C$, chain $D\to F$ --- $h_A=4$, $h_D=2$, $h_C=h_F=1$.
+\[
+\prod_v h_v = 4\cdot 3\cdot 2 = 24,\qquad \frac{7!}{24}=\frac{5040}{24}=210.
+\]
+<p class="step"><span class="step-title">Formula justification (one line).</span></p>
+In a rooted tree, the root is first; interleave its $k$ child subtrees of sizes $h_1,\ldots,h_k$ in $\binom{n-1}{h_1,\ldots,h_k}$ ways and recurse. Induction collapses to $n!/\prod_v h_v$ with $h_{\mathrm{root}}=n$. A forest interleaves whole trees the same way.
+<p class="step"><span class="step-title">Restore $E\to G$.</span></p>
+Before the edge, $E$ and $G$ are symmetric leaves under $B$---swapping their labels is a bijection on valid forest orders. Exactly half have $E$ before $G$: fraction $1/2$, count $210/2=105$.
+<p class="step"><span class="step-title">Restore $C\to F$.</span></p>
+Inside the $A$-tree, with $D$ already before $F$, the three nodes $C,D,F$ admit three relative orders; $C$ before $F$ in $2$ of them ($CDF$, $DCF$). Fraction $2/3$, count $210\cdot\frac{2}{3}=140$.
+<span class="why">The left tree&#x27;s $105$ orders are unchanged; constraints on disjoint vertex sets multiply.</span>
+<p class="step"><span class="step-title">Restore both.</span></p>
+Fractions multiply: $\tfrac12\cdot\tfrac23=\tfrac13$, count $210/3=70$.
+<p class="step"><span class="step-title">Compare with 3.3(a).</span></p>
+The direct DAG count in part (a) was also $70$. The forest shortcut with two edge restorations reproduces the same number---that is exactly what ``compare with (b)'' in the problem statement is asking you to verify.
+<div class="corner">If you only restored one edge you get $105$ or $140$, not $70$; both constraints are needed to match the full DAG.</div>
+<div class="final">
+Forest: $210$ orders. After $E\to G$: $105$; after $C\to F$: $140$; after both: $70$, matching 3.3(a).
+</div></div>
+</details>
+<details class="qa" id="p3-9-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 3.3(c)</span></summary>
+<div class="qa-body"><p>Two binary variables with cyclic conditionals $x_1\mid x_2$ and $x_2\mid x_1$. When does the product normalize? What goes wrong for MLE if it does not?</p></div>
+</details>
+<details class="qa a" id="p3-9-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 3.3(c)</span></summary>
+<div class="qa-body"><div class="think">On a DAG we always get a pmf. Here there is &lt;em&gt;no&lt;/em&gt; topological order—both tables try to be the forward and backward kernel at once. I should write the four joint atoms and see when they sum to $1$ without forcing parameters.</div>
+<div class="example">Take $\theta_0=0.2$, $\theta_1=0.8$ for $P(x_1=1\mid x_2)$ and $\varphi_0=0.3$, $\varphi_1=0.9$ for $P(x_2=1\mid x_1)$. Tabulating gives $Z=1.36\ne 1$—the four numbers do not form a joint pmf.</div>
+<p class="step"><span class="step-title">Joint entries.</span></p>
+Let $\theta_{x_2}=\Pr(x_1=1\mid x_2)$ and $\varphi_{x_1}=\Pr(x_2=1\mid x_1)$.
+$$\begin{align}
+q(0,0)&=(1-\theta_0)(1-\varphi_0), & q(1,0)&=\theta_0(1-\varphi_1),\\
+q(0,1)&=(1-\theta_1)\varphi_0, & q(1,1)&=\theta_1\varphi_1.
+\end{align}$$
+<p class="step"><span class="step-title">Normalizer.</span></p>
+Expand and collect:
+\[
+Z=\sum_{x_1,x_2}q(x_1,x_2)=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1).
+\]
+<span class="why">Cross-terms $(\theta_0-\theta_1)(\varphi_0-\varphi_1)$ measure mismatch between how each variable “wants” to follow the other.</span>
+<p>So $Z\equiv 1$ for all parameters iff $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$—at least one conditional ignores its parent.</p>
+<p class="step"><span class="step-title">MLE issue.</span></p>
+The true likelihood is $q(x)/Z(\theta)$. Dropping $Z$ and maximizing $\sum\log q(x)$ is a different objective: the gradient misses $-\nabla\log Z$, so critical points need not balance observed counts. Parameters stay tied through $Z$ in a way a DAG factorization would have separated into independent tables.
+<div class="corner">If $\theta_0=\theta_1$, the cycle degenerates to $x_1$ independent of $x_2$ given the table—one direction becomes Markov in name only.</div>
+<div class="final">
+$Z=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1)$; proper pmf only if $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$. Otherwise MLE must include $\log Z$; omitting it yields the wrong score and coupled parameters.
+</div></div>
+</details>
+</section><section id="p4"><h2>Problem 4 — Autoregressive nets</h2>
+<details class="qa" id="p4-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.1</span></summary>
+<div class="qa-body"><p>Count parameters of FVSBN and NADE on $\{0,1\}^D$. For $D=784$, find the largest hidden width $D_h$ for which NADE has fewer parameters than FVSBN.</p></div>
+</details>
+<details class="qa a" id="p4-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.1</span></summary>
+<div class="qa-body"><div class="think">We are comparing two autoregressive models on binary vectors of length $D$. I need a honest count of every trainable number in each architecture, then a simple inequality for when NADE is smaller. The homework then plugs in $D=784$ and asks for the largest &lt;em&gt;integer&lt;/em&gt; hidden width that still wins.</div>
+<div class="example">Take $D=3$. FVSBN uses $b_1$; $(b_2,w_{2,1})$; $(b_3,w_{3,1},w_{3,2})$—total $1+2+3=6=D(D+1)/2$.
+<p>For NADE with $D_h=2$: matrix $W$ is $2\times 2$ (only columns $1,2$ feed later hidden states), bias $c$ has length $2$, and each of the two output heads $(v_2,b_2)$ and $(v_3,b_3)$ has $2+1$ numbers, plus $b_1$. Total $4+2+3+3+1=13$, which is already more than $6$—so for tiny $D$, FVSBN is smaller unless $D_h$ is very small.&lt;/div&gt;</p>
+<p class="step"><span class="step-title">Step 1 (FVSBN)..</span></p>
+In a fully visible sigmoid belief network the factor $p(x_d=1\given x_{<d})$ is $\sigma(b_d+w_d^\top x_{<d})$. Coordinate $1$ only needs $b_1$. For $d\ge 2$ we need $b_d$ and $w_d\in\R^{d-1}$, because the past has $d-1$ bits.
+<span class="why">Each conditional is a logistic regression on a &lt;em&gt;different&lt;/em&gt; subset of coordinates; there is no weight sharing across $d$.</span>
+<p class="step"><span class="step-title">Step 2 (FVSBN total)..</span></p>
+Summing: one bias per coordinate gives $D$, and $\sum_{d=2}^D (d-1)=D(D-1)/2$ past weights. Hence
+\[
+D+\frac{D(D-1)}{2}=\frac{D(D+1)}{2}.
+\]
+<p class="step"><span class="step-title">Step 3 (NADE)..</span></p>
+NADE shares one hidden layer across conditionals. The hidden pre-activation is $a_d=c+\sum_{k<d}W_{:,k}x_k$, so $W\in\R^{D_h\times(D-1)}$ has $D_h(D-1)$ entries, and $c\in\R^{D_h}$ adds $D_h$. Each conditional $d\ge 2$ has its own $v_d\in\R^{D_h}$ and $b_d$, contributing $(D-1)(D_h+1)$. The first bit only needs $b_1$. Altogether
+\[
+D_h(D-1)+D_h+(D-1)D_h+D=D_h(2D-1)+D.
+\]
+<span class="why">The $(D-1)D_h$ term is $(D-1)$ copies of the vector $v_d$, not one shared $v$.</span>
+<p class="step"><span class="step-title">Step 4 (crossover)..</span></p>
+NADE has fewer parameters when $D_h(2D-1)+D<D(D+1)/2$, i.e.\ when
+\[
+D_h<\frac{D(D-1)}{2(2D-1)}.
+\]
+For $D=784$: $D(D-1)=306\,936$, $2(2D-1)=1567$, ratio $\approx 195.875$. The largest integer strictly below that is $D_h=195$. At $D_h=196$ NADE is already larger; at $195$ it has $1371$ fewer parameters than FVSBN.
+<div class="corner">Parameter counts ignore masks (MADE) and ignore whether some weights are tied by hand. They also do not count learnable activation parameters—there are none for $\sigma$ or $\tanh$.</div>
+<div class="final">
+FVSBN: $\displaystyle\frac{D(D+1)}{2}$ parameters. NADE: $\displaystyle D_h(2D-1)+D$. NADE is smaller iff $D_h<D(D-1)/(2(2D-1))$; for $D=784$ the largest such $D_h$ is $\mathbf{195}$.
+</div></div>
+</details>
+<details class="qa" id="p4-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.1(a)</span></summary>
+<div class="qa-body"><p>Count scalar multiplications inside the affine maps of $\log p(x)$ for FVSBN, for NADE recomputing each $a_d$, and for NADE with the recursion $a_{d+1}=a_d+W_{:,d}x_d$. Evaluate at $D=784$, $D_h=500$.</p></div>
+</details>
+<details class="qa a" id="p4-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.1(a)</span></summary>
+<div class="qa-body"><div class="think">This is an &lt;em&gt;operation count&lt;/em&gt;, not a parameter count. I only multiply inside linear layers that build logits or hidden states. Evaluating $\sigma$, $\log$, or $\tanh/\mathrm{ReLU}$ does not count, nor do additions.</div>
+<div class="example">For $D=4$, FVSBN builds $w_2^\top x_1$ (one product), $w_3^\top(x_1,x_2)$ (two), $w_4^\top(x_1,x_2,x_3)$ (three): $1+2+3=6=D(D-1)/2$.</div>
+<p class="step"><span class="step-title">Step 1 (FVSBN)..</span></p>
+Conditional $d$ needs $w_d^\top x_{<d}$, which is $d-1$ products. Total $\sum_{d=2}^D(d-1)=D(D-1)/2$. At $D=784$ this is $306\,936$.
+<p class="step"><span class="step-title">Step 2 (NADE, naive recompute)..</span></p>
+For each $d\ge 2$, building $a_d=\sum_{k<d}W_{:,k}x_k$ costs $(d-1)D_h$ products (each column is a length-$D_h$ dot), and $v_d^\top h_d$ costs another $D_h$. Summing:
+\[
+\sum_{d=2}^D\bigl((d-1)D_h+D_h\bigr)=D_h\frac{D(D-1)}{2}+D_h(D-1)=D_h(D-1)\frac{D+2}{2}.
+\]
+At $D=784$, $D_h=500$: $153\,468\,000+391\,500=153\,859\,500$.
+<p class="step"><span class="step-title">Step 3 (NADE, recursion)..</span></p>
+If $a_{d+1}=a_d+W_{:,d}x_d$, each step is one scaling of a $D_h$-vector by a bit ($D_h$ products), and we still need $D_h$ products per output dot across $D-1$ conditionals. Total $2(D-1)D_h=783\,000$ at the same size---about $200\times$ fewer than naive recompute.
+<span class="why">Recursion reuses the partial sum $a_d$; it does not change the &lt;em&gt;mathematical&lt;/em&gt; density, only the arithmetic schedule.</span>
+<div class="corner">If you also counted exponentials in $\log\sigma$ or $\log(1-\sigma)$, FVSBN and NADE would look more expensive than this problem intends. Stick to affine maps only.</div>
+<div class="final">
+FVSBN: $D(D-1)/2$ products ($306 936$ at $D=784$). NADE naive: $D_h(D-1)(D+2)/2$ ($153 859 500$ at $D=784$, $D_h=500$). NADE recursive: $2(D-1)D_h$ ($783 000$).
+</div></div>
+</details>
+<details class="qa" id="p4-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.1(b)</span></summary>
+<div class="qa-body"><p>Explain why sampling from NADE stays sequential, while evaluating $\log p(x)$ for a fixed $x$ can be parallelized across coordinates.</p></div>
+</details>
+<details class="qa a" id="p4-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.1(b)</span></summary>
+<div class="qa-body"><div class="think">The question is about &lt;em&gt;information flow&lt;/em&gt;, not FLOPs. NADE can evaluate a density faster with a recursion, but drawing a sample still has to respect the generative story.</div>
+<div class="example">Imagine $D=2$. To &lt;em&gt;sample&lt;/em&gt; $x_2$ I need $p(x_2\mid x_1)$, so I must draw $x_1$ first. To &lt;em&gt;score&lt;/em&gt; a pair $(0,1)$ I already know both bits; I can compute $z_1$ and $z_2$ from the same known input without waiting.</div>
+<p class="step"><span class="step-title">Step 1 (sampling is a chain)..</span></p>
+Autoregressive sampling draws $x_1$, then $x_2\sim p(\cdot\given x_1)$, then $x_3\sim p(\cdot\given x_1,x_2)$, and so on. The hidden input $a_d$ depends on $x_{<d}$, which are random outcomes not known ahead of time.
+<span class="why">Parallel RNG would need future bits before their distribution is defined—that violates the factorization.</span>
+<p class="step"><span class="step-title">Step 2 (recursion saves work, not order)..</span></p>
+The update $a_{d+1}=a_d+W_{:,d}x_d$ avoids recomputing earlier columns, but it still runs \emph{after} $x_d$ has been sampled. Asymptotically cheaper $\neq$ parallelizable across $d$.
+<p class="step"><span class="step-title">Step 3 (scoring a fixed $x$)..</span></p>
+When $x$ is observed, every $x_k$ is a known constant. All vectors $a_d$ are deterministic functions of $x$, and each logit $z_d$ (hence each summand $\log p(x_d\given x_{<d})$) can be computed by independent forward slices. MADE masks only restrict which weights exist; they do not force serial evaluation at test time.
+<span class="why">Likelihood is &lt;em&gt;inference in all variables at once&lt;/em&gt;; sampling is &lt;em&gt;ancestral simulation&lt;/em&gt; along one order.</span>
+<div class="corner">Parallel density evaluation assumes a fixed complete vector. If coordinates are missing, we are in a different (conditional) problem not asked here.</div>
+<div class="final">
+Sampling stays sequential because each draw $x_d$ needs the realized past $x_{<d}$; the recursive $a_d$ update only reduces redundant multiplications, not that dependence. For a fixed $x$, all $x_k$ are known, so all conditionals (and $\log p(x)$ terms) can be evaluated in parallel across coordinates.
+</div></div>
+</details>
+<details class="qa" id="p4-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.2</span></summary>
+<div class="qa-body"><p>Derive the NADE gradients of the Bernoulli NLL with respect to $z_d$, $b_d$, $v_d$, $h_d$, $a_d$, $c$, and the columns of $W$.</p></div>
+</details>
+<details class="qa a" id="p4-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.2</span></summary>
+<div class="qa-body"><div class="think">Start from one Bernoulli term $-(x_d\log\sigma(z_d)+(1-x_d)\log(1-\sigma(z_d)))$ and backprop through the NADE wiring $z_d=v_d^\top h_d+b_d$, $h_d=\phi(a_d)$, $a_d=c+\sum_{k<d}W_{:,k}x_k$.</div>
+<div class="example">For a single logit with $z\in\mathbb{R}$, $\partial/\partial z$ of the Bernoulli NLL is $\sigma(z)-x$. If $z=b$ only, the gradient is $\delta=\sigma(b)-x$.</div>
+<p class="step"><span class="step-title">Step 1 (logit layer)..</span></p>
+Let $\delta_d=\sigma(z_d)-x_d$. Because $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of the NLL w.r.t.\ $z_d$ is exactly $\delta_d$.
+<span class="why">This is the same “prediction minus target” shape as logistic regression.</span>
+<p class="step"><span class="step-title">Step 2 (output biases and $v_d$)..</span></p>
+$z_1=b_1$. For $d\ge 2$, $z_d=v_d^\top h_d+b_d$ gives $\partial L/\partial b_d=\delta_d$ and $\partial L/\partial v_d=\delta_d h_d$.
+<p class="step"><span class="step-title">Step 3 (hidden state)..</span></p>
+Still $d\ge 2$: $\partial L/\partial h_d=\delta_d v_d$, then $\partial L/\partial a_d=\phi'(a_d)\odot(\delta_d v_d)$ elementwise.
+<p class="step"><span class="step-title">Step 4 (shared $c$ and $W$)..</span></p>
+Because $a_d$ depends on \emph{all} columns $W_{:,k}$ with $k<d$,
+\[
+\frac{\partial L}{\partial c}=\sum_{d=2}^D\frac{\partial L}{\partial a_d},\qquad
+\frac{\partial L}{\partial W_{:,k}}=x_k\sum_{d=k+1}^D\frac{\partial L}{\partial a_d}.
+\]
+<span class="why">Column $k$ is used only in conditionals strictly after index $k$, and it is scaled by the observed bit $x_k$.</span>
+<div class="corner">For $d=1$ there is no hidden layer in the standard picture: $z_1=b_1$ and only $\partial L/\partial b_1=\delta_1$ enters. MASKed MADE zeros some connections but does not change these chain-rule shapes on active edges.</div>
+<div class="final">
+With $\delta_d=\sigma(z_d)-x_d$: $\partial L/\partial z_d=\delta_d$; $\partial L/\partial b_d=\delta_d$; for $d\ge 2$, $\partial L/\partial v_d=\delta_d h_d$, $\partial L/\partial h_d=\delta_d v_d$, $\partial L/\partial a_d=\phi'(a_d)\odot(\delta_d v_d)$; $\partial L/\partial c=\sum_{d\ge 2}\partial L/\partial a_d$; $\partial L/\partial W_{:,k}=x_k\sum_{d>k}\partial L/\partial a_d$.
+</div></div>
+</details>
+<details class="qa" id="p4-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.2(a)</span></summary>
+<div class="qa-body"><p>Describe the $O(DD_h)$ backward accumulation for $\partial L/\partial W$, the MAP objective under a Gaussian prior (weight decay), and the $\tanh$ sign-and-permutation symmetries with their order $D_h! 2^{D_h}$.</p></div>
+</details>
+<details class="qa a" id="p4-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.2(a)</span></summary>
+<div class="qa-body"><div class="think">Part (a) is engineering on top of 4.2: avoid a double loop over $(k,d)$ for $W$, write the Bayesian objective, then count discrete symmetries that leave $p_\theta$ unchanged.</div>
+<div class="example">If $D=4$ and $g_d=\partial L/\partial a_d$, then column $W_{:,2}$ appears in $a_3$ and $a_4$, so $\partial L/\partial W_{:,2}=x_2(g_3+g_4)$. The pattern is “sum all $g_d$ with $d>2$”.</div>
+<p class="step"><span class="step-title">Step 1 ($O(DD_h)$ accumulation)..</span></p>
+After one forward pass (recursive, $O(DD_h)$), we have all $g_d$. Define $S_{D-1}=g_D$ and for $k=D-2,\ldots,1$ set $S_k=g_{k+1}+S_{k+1}$. Then $\partial L/\partial W_{:,k}=x_k S_k$.
+<span class="why">Each $S_k$ is exactly $\sum_{d>k}g_d$, but computed in one backward sweep instead of $O(D^2D_h)$ separate sums.</span>
+<p class="step"><span class="step-title">Step 2 (MAP = NLL + weight decay)..</span></p>
+With a Gaussian prior $\theta\sim\N(0,\tau^2 I)$ on all weights, the negative log posterior (up to a constant) is
+\[
+J(\theta)=\sum_{n=1}^N L(x^{(n)};\theta)+\frac{1}{2\tau^2}\lVert\theta\rVert^2.
+\]
+Its gradient adds $\theta/\tau^2$ to the data gradient---L2 weight decay with coefficient $1/\tau^2$.
+<p class="step"><span class="step-title">Step 3 (sign flips for odd $\tanh$)..</span></p>
+$\tanh$ is odd: $\tanh(-u)=-\tanh(u)$. Flip $c_j\leftarrow\varepsilon_j c_j$, row $W_{j,:}\leftarrow\varepsilon_j W_{j,:}$, and every $(v_d)_j\leftarrow\varepsilon_j(v_d)_j$ with $\varepsilon_j=\pm 1$. Then $a_{d,j}$ and $h_{d,j}$ flip sign together, so each product $(v_d)_j h_{d,j}$ is unchanged, hence every logit and $p_\theta$ is unchanged.
+<p class="step"><span class="step-title">Step 4 (permutations and count)..</span></p>
+Permuting hidden units jointly permutes coordinates of $c$, rows of $W$, and coordinates of every $v_d$; again every $v_d^\top h_d$ is unchanged. With independent sign choices per unit, the group has order $2^{D_h}$; with permutations, order $D_h!\,2^{D_h}$. For generic $\theta$ (no zero rows, no duplicate rows up to sign) these are distinct parameter vectors in the same likelihood fiber. $\tanh$ has no continuous scale symmetry: scaling $a$ does \emph{not} pass through $\tanh$ like it does through ReLU.
+<div class="corner">Dead hidden units ($W_{j,:}=0$) make some sign flips invisible—the “fiber size” bound is really about generic parameters, not every checkpoint you might train.</div>
+<div class="final">
+Define $S_k=\sum_{d>k}g_d$ via the backward recurrence; then $\partial L/\partial W_{:,k}=x_k S_k$ in $O(DD_h)$. MAP adds $\theta/\tau^2$ to the gradient. Independent per-unit sign flips and permutations of hidden units leave $p_\theta$ fixed, giving (at least) $D_h! 2^{D_h}$ equivalent parameters generically.
+</div></div>
+</details>
+<details class="qa" id="p4-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.3</span></summary>
+<div class="qa-body"><p>Characterize the FVSBN family $\mathcal F_D$, prove injectivity of the parameter map, compute $\dim\mathcal F_D$, and determine for which $D$ one has $\mathcal F_D=\mathcal P_D$.</p></div>
+</details>
+<details class="qa a" id="p4-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.3</span></summary>
+<div class="qa-body"><div class="think">An FVSBN is not “any” distribution on $\{0,1\}^D$. It is the set of laws whose autoregressive logits are &lt;em&gt;affine&lt;/em&gt; in the past, in a fixed order. I need the image, injectivity, dimension, and when that image is the full simplex $\mathcal P_D$.</div>
+<div class="example">On $\{0,1\}^2$ with order $(x_1,x_2)$, a general pmf has $2^2-1=3$ free probabilities. An FVSBN has $b_1$, $b_2$, and one weight $w_{21}$—also three numbers. So $D=2$ is the last dimension where the model might be universal.</div>
+<p class="step"><span class="step-title">Step 1 (define $\mathcal F_D$)..</span></p>
+For a positive pmf, $\ell_d(x_{<d})=\log\frac{p(x_d=1\given x_{<d})}{p(x_d=0\given x_{<d})}$ is an arbitrary real function of the past. FVSBN forces
+\[
+\ell_1=b_1,\qquad \ell_d(x_{<d})=b_d+w_d^\top x_{<d}\quad(d\ge 2).
+\]
+So $\mathcal F_D$ is exactly distributions with affine autoregressive logits in that order.
+<p class="step"><span class="step-title">Step 2 (injectivity)..</span></p>
+On the cube, an affine function is determined by its values at $0$ and at standard basis vectors: $b=\ell(0)$ and $(w)_i=\ell(e_i)-\ell(0)$. Different parameters $\Rightarrow$ different logits $\Rightarrow$ different conditionals $\Rightarrow$ different joint pmf.
+<span class="why">Sigmoid is strictly monotone, so logits and Bernoulli parameters are in one-to-one correspondence coordinatewise.</span>
+<p class="step"><span class="step-title">Step 3 (dimension)..</span></p>
+There are $\sum_{d=1}^D d=D(D+1)/2$ free coefficients. The map $(b,w)\mapsto p$ is smooth and injective, so $\dim\mathcal F_D=D(D+1)/2$.
+<p class="step"><span class="step-title">Step 4 (when $\mathcal F_D=\mathcal P_D$)..</span></p>
+$\dim\mathcal P_D=2^D-1$. Compare: $D=1$ gives $1=1$; $D=2$ gives $3=3$; $D=3$ gives $6<7$; for larger $D$, $2^D-1$ outgrows $D(D+1)/2$. Equality only for $D=1,2$.
+<div class="corner">Changing the autoregressive &lt;em&gt;order&lt;/em&gt; changes which affine logits are allowed. Universality in one order does not imply universality in another (see hub-and-leaves in Problem 1.5(b) for a Gaussian analog).</div>
+<div class="final">
+$\mathcal F_D$ = positive pmfs with affine logits $\ell_d$. The parameter map is injective; $\dim\mathcal F_D=D(D+1)/2$. Full simplex dimension is $2^D-1$, so $\mathcal F_D=\mathcal P_D$ only for $D=1,2$.
+</div></div>
+</details>
+<details class="qa" id="p4-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.3(a)</span></summary>
+<div class="qa-body"><p>Show that the parity distribution with mass $\theta/4$ on odd strings and $(1-\theta)/4$ on even strings ($\theta=1/10$) is not an FVSBN, in any order.</p></div>
+</details>
+<details class="qa a" id="p4-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.3(a)</span></summary>
+<div class="qa-body"><div class="think">Parity puts equal mass on four “even” and four “odd” bit strings over three coordinates. I must show that no affine logit can match the last conditional that XORs the first two bits.</div>
+<div class="example">If $p(x_3=1\mid x_1,x_2)=\theta$ whenever $x_1=x_2$ and $1-\theta$ when $x_1\ne x_2$, then for $\theta=1/10$ the log-odds are $L=\log(\theta/(1-\theta))=\log(1/9)\approx -2.197$. The table of logits on $(x_1,x_2)$ is checkerboard, not a plane.</div>
+<p class="step"><span class="step-title">Step 1 (valid pmf)..</span></p>
+Four odd and four even strings each get mass $\theta/4$ or $(1-\theta)/4$; total mass is $1$. By permuting coordinates, any order has the same XOR interaction in whichever coordinate is generated last (symmetry of the construction).
+<p class="step"><span class="step-title">Step 2 (reduce to one order)..</span></p>
+WLOG order $(x_1,x_2,x_3)$. Summing over $x_3$ shows $(x_1,x_2)$ is uniform: each of the four pairs has marginal $1/4$.
+<p class="step"><span class="step-title">Step 3 (last logit)..</span></p>
+Here $p(x_3=1\given x_1,x_2)=\theta$ when $x_1\oplus x_2=0$ and $1-\theta$ when $x_1\oplus x_2=1$. Writing $\ell(x_1,x_2)=\log\frac{p(1\given\cdot)}{p(0\given\cdot)}$,
+\[
+\ell(0,0)=\ell(1,1)=L,\qquad \ell(1,0)=\ell(0,1)=-L.
+\]
+<p class="step"><span class="step-title">Step 4 (affine obstruction)..</span></p>
+Any affine function $\ell(x_1,x_2)=b+w_1 x_1+w_2 x_2$ satisfies
+\[
+\ell(1,1)-\ell(1,0)-\ell(0,1)+\ell(0,0)=0.
+\]
+The parity table gives $4L=-4\log 9\ne 0$. Contradiction---no FVSBN in this order, hence none in any order.
+<span class="why">The displayed combination is the discrete second difference; XOR is exactly a nonzero second-order term on the cube.</span>
+<div class="corner">At $\theta=1/2$ the checkerboard becomes flat ($L=0$) and an FVSBN &lt;em&gt;could&lt;/em&gt; represent uniform parity—the homework uses $\theta=1/10$ specifically to make $L\ne 0$.</div>
+<div class="final">
+The last conditional logit is $L$ on $\{00,11\}$ and $-L$ on $\{01,10\}$ with $L=\log(1/9)\ne 0$, but any affine logit has zero second difference. Parity is not in $\mathcal F_D$ for any order.
+</div></div>
+</details>
+<details class="qa" id="p4-7-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.3(b)</span></summary>
+<div class="qa-body"><p>Construct a ReLU NADE of width $D-1$ that represents the parity distribution for general $D$.</p></div>
+</details>
+<details class="qa a" id="p4-7-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.3(b)</span></summary>
+<div class="qa-body"><div class="think">NADE can be wider and nonlinear. Strategy: make the first $D-1$ bits fair and independent, then use ReLU threshold features of the popcount $s=\sum_{k<D}x_k$ to synthesize the XOR-like last logit $L(-1)^s$.</div>
+<div class="example">For $D=3$, take $D_h=2$, $b_1=0$, $v_2=0$, $b_2=0$ so $x_1,x_2$ are fair. Let $s=x_1+x_2$. With $c_1=0$, $c_2=-1$, $W=\mathbf{1}_{2\times 2}$, we get $h_1=\operatorname{ReLU}(s)$, $h_2=\operatorname{ReLU}(s-1)$, and $\mathbf{1}_{s\ge 1}=h_1-h_2$. A suitable $v_3$ then picks $\pm L$.</div>
+<p class="step"><span class="step-title">Step 1 (uniform prefix)..</span></p>
+Set $D_h=D-1$, $b_1=0$, and for $2\le d\le D-1$ choose $v_d=0$, $b_d=0$. Then $z_d=0$ and $p(x_d=1\given x_{<d})=\sigma(0)=1/2$---the first $D-1$ bits are i.i.d.\ uniform, independent of $(W,c)$.
+<p class="step"><span class="step-title">Step 2 (threshold hidden units)..</span></p>
+Let $s=\sum_{k=1}^{D-1}x_k$, $c_j=1-j$, $W=\mathbf{1}_{(D-1)\times(D-1)}$. Then $a_{D,j}=s-(j-1)$ and $h_j=\ReLU(s-(j-1))$.
+<p class="step"><span class="step-title">Step 3 (indicators from ReLUs)..</span></p>
+For integer $s\in\{0,\ldots,D-1\}$,
+\[
+\mathbf{1}_{s\ge k}=h_k-h_{k+1}\ (k<D-1),\qquad \mathbf{1}_{s\ge D-1}=h_{D-1}.
+\]
+<span class="why">On integers, ReLU differences telescope to threshold indicators—a finite “hat basis” for functions of $s$.</span>
+<p class="step"><span class="step-title">Step 4 (coefficients for $L(-1)^s$)..</span></p>
+Any $g(s)$ is affine in these indicators. Take $g(s)=L(-1)^s$: $g(0)=L$, $g(k)-g(k-1)=2L(-1)^k$. Matching coefficients yields
+\[
+b_D=L,\quad v_{D,1}=-2L,\quad v_{D,j}=4L(-1)^j\ (j=2,\ldots,D-1).
+\]
+Then $z_D=+L$ on even popcount and $z_D=-L$ on odd, so $p(x_D=1\given x_{<D})=\theta$ iff total parity of the prefix is even. The full law matches the parity pmf.
+<div class="corner">Width $D-1$ is tight for this construction (one threshold per $k$). Wider nets could also work but are not required.</div>
+<div class="final">
+With $L=\log(\theta/(1-\theta))$, $D_h=D-1$, uniform fair prefix, and ReLU threshold features of $s=\sum_{k<D}x_k$, the last head can realize $z_D=L(-1)^s$, hence the parity conditional and the full distribution.
+</div></div>
+</details>
+<details class="qa" id="p4-8-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.4</span></summary>
+<div class="qa-body"><p>For Figure 2 with degrees $m^0(x)=(2,4,1,3)$ on $(x_1,x_2,x_3,x_4)$ and hidden degrees $m^1(h_1)=\cdots=m^1(h_6)=(1,3,3,1,3,1)$, write the masks $M^W$ and $M^V$, count the ones, list the variables each $\lambda_d$ can depend on in the order $x_3,x_1,x_4,x_2$, and find the smallest width that drops no dependence the order allows.</p></div>
+</details>
+<details class="qa a" id="p4-8-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.4</span></summary>
+<div class="qa-body"><div class="think">MADE assigns each unit an integer “degree” (autoregressive rank). Input $x_i$ with degree $m^0(i)$ may feed hidden $h_k$ only if $m^1(k)\ge m^0(i)$. Output $\lambda_d$ may read $h_k$ only if $m^0(d)>m^1(k)$ (strict inequality at the output layer).</div>
+<div class="example">A hidden unit of degree $1$ may only see $x_3$ (the unique input with $m^0\le 1$). A hidden unit of degree $3$ may see $x_3$ and $x_1$ ($m^0\le 3$) but not $x_2$ or $x_4$ yet.</div>
+<p class="step"><span class="step-title">Step 1 (mask formulas)..</span></p>
+$[M^W]_{ki}=\mathbf{1}\{m^1(k)\ge m^0(i)\}$, $[M^V]_{dk}=\mathbf{1}\{m^0(d)>m^1(k)\}$.
+<p class="step"><span class="step-title">Step 2 ($M^W$, six hiddens)..</span></p>
+Columns are $(x_1,x_2,x_3,x_4)$ with degrees $(2,4,1,3)$; rows $h_1,\ldots,h_6$ with degrees $(1,3,3,1,3,1)$:
+\[
+M^W=\begin{pmatrix}
+0&0&1&0\\
+1&0&1&1\\
+1&0&1&1\\
+0&0&1&0\\
+1&0&1&1\\
+0&0&1&0
+\end{pmatrix},\qquad \#\{1\}=12.
+\]
+<span class="why">Degree-$1$ hiddens see only $x_3$; degree-$3$ hiddens see $x_3,x_1,x_4$ but not $x_2$ (degree $4$).</span>
+<p class="step"><span class="step-title">Step 3 ($M^V$, four outputs)..</span></p>
+Rows $\lambda_1,\ldots,\lambda_4$ with output degrees $(2,4,1,3)$:
+\[
+M^V=\begin{pmatrix}
+1&0&0&1&0&1\\
+1&1&1&1&1&1\\
+0&0&0&0&0&0\\
+1&0&0&1&0&1
+\end{pmatrix},\qquad \#\{1\}=12.
+\]
+$\lambda_3$ has $m^0=1$: no hidden has $m^1<1$, so row three is all zeros.
+<p class="step"><span class="step-title">Step 4 (paths vs.\ allowed order)..</span></p>
+Increasing-degree order is $x_3,x_1,x_4,x_2$.
+<table><tr><th>conditional</th><th>order allows</th><th>network realizes</th></tr><tr><td>$\lambda_3$ ($x_3$)</td><td>none</td><td>none</td></tr><tr><td>$\lambda_1$</td><td>$x_3$</td><td>$x_3$</td></tr><tr><td>$\lambda_4$</td><td>$x_3,x_1$</td><td>$x_3$ only</td></tr><tr><td>$\lambda_2$</td><td>$x_3,x_1,x_4$</td><td>$x_3,x_1,x_4$</td></tr></table>
+<p>Missing link: $x_1\to\lambda_4$. Any hidden seeing $x_1$ needs degree $\ge 2$, but $\lambda_4$ only accepts hiddens with $m^1<3$. Figure 2 has no hidden of degree exactly $2$; degree-$3$ units see $x_1$ but are forbidden to $\lambda_4$; degree-$1$ units reach $\lambda_4$ but cannot see $x_1$.</p>
+<p class="step"><span class="step-title">Step 5 (minimal width for connectivity)..</span></p>
+For general $D$, dependence $r\to j$ ($r<j$) needs some hidden degree in $\{r,\ldots,j-1\}$; consecutive pairs force one unit per degree $1,\ldots,D-1$, so $H\ge D-1$, and $H=D-1$ suffices with one unit per degree.
+<div class="corner">Full connectivity of &lt;em&gt;allowed&lt;/em&gt; edges $\neq$ universal conditional tables. Even a perfect hidden-degree ladder still leaves $\lambda_4$ blind to $x_1$ here because of the missing degree-$2$ unit, not because $H$ is too small in the abstract sense.</div>
+<div class="final">
+$M^W$ and $M^V$ as above, each with $12$ ones. In order $x_3,x_1,x_4,x_2$, $\lambda_4$ cannot depend on $x_1$ (mask obstruction). Smallest width preserving every dependence the order allows: $H=D-1$ (one hidden per degree $1,\ldots,D-1$).
+</div></div>
+</details>
+<details class="qa" id="p4-9-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.4(a)</span></summary>
+<div class="qa-body"><p>Show that the same degree rule at every hidden layer preserves autoregressive normalization at any depth, and that a non-strict output mask can break normalization.</p></div>
+</details>
+<details class="qa a" id="p4-9-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.4(a)</span></summary>
+<div class="qa-body"><div class="think">I need two stories: (i) with strict $m^0(d)>m^1(k)$ at outputs, the product of Bernoulli factors is a genuine pmf; (ii) relaxing to $m^0(d)\ge m^1(k)$ lets a factor depend on its own coordinate, breaking the telescoping sum.</div>
+<div class="example">Think of one bit $x_d$ with factor $p(x_d\mid \text{past})$. If the “conditional” also reads $x_d$, you are not conditioning on the past only—summing $\sum_{x_d\in\{0,1\}}p(\cdots)$ need not yield $1$.</div>
+<p class="step"><span class="step-title">Step 1 (hidden layers, induction)..</span></p>
+Between hidden layers use the same rule: unit $A$ may read $B$ only if $\deg(A)\ge\deg(B)$. By induction on depth, any unit of degree $m$ depends only on \emph{inputs} of degree $\le m$ (not on later variables).
+<p class="step"><span class="step-title">Step 2 (output layer, strict)..</span></p>
+$\lambda_d$ connects only to hiddens with $m^1(k)<m^0(d)$, so it depends only on inputs of degree strictly less than $m^0(d)$---hence not on $x_d$ or any variable after $x_d$ in the degree order. Each factor is $\mathrm{Bernoulli}(x_d\given \text{true past})$.
+<p class="step"><span class="step-title">Step 3 (telescoping normalization)..</span></p>
+Multiply $\prod_d p(x_d\given x_{<d}^{\mathrm{deg}})$. Summing $x_D$ first leaves a marginal over the rest; repeat backward. Every step uses a legitimate conditional that integrates to $1$. Total mass is $1$.
+<span class="why">This is the same telescoping as the chain rule—only valid if each factor is conditional on the &lt;em&gt;earlier&lt;/em&gt; variables, not including itself.</span>
+<p class="step"><span class="step-title">Step 4 (non-strict output)..</span></p>
+If $\lambda_d$ may read hidden with $m^1=m^0(d)$, that hidden can depend on input $x_d$ (same degree). Then $\lambda_d$ is a function of $x_d$ itself. The displayed ``factor'' is not $p(x_d\given\text{past})$; summing over $x_d$ can leave mass $\neq 1$.
+<p class="step"><span class="step-title">Step 5 (Figure 2 instance)..</span></p>
+Weaken to $m^0(d)\ge m^1(k)$. Then $\lambda_3$ (degree $1$) can use $h_1,h_4,h_6$ (degree $1$), which see $x_3$; $\lambda_4$ can use degree-$3$ hiddens $h_2,h_3,h_5$, which see $x_4$. Self-dependence appears at outputs.
+<div class="corner">Deeper networks do not fix a wrong output mask—the breakage is at the interface between last hidden degree and output degree, not at depth alone.</div>
+<div class="final">
+Induction on hidden degrees plus strict output mask $\Rightarrow$ each factor depends only on earlier inputs $\Rightarrow$ product is a pmf. Non-strict output mask allows $\lambda_d$ to depend on $x_d$ (e.g.\ $\lambda_3$, $\lambda_4$ in Figure 2), breaking normalization.
+</div></div>
+</details>
+<details class="qa" id="p4-10-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 4.4(b)</span></summary>
+<div class="qa-body"><p>With hidden degrees i.i.d.\ uniform on $\{1,\ldots,D-1\}$, compute $\mathbb{E}[\#\{M^W=1\}]$ and $\mathbb{E}[\#\{M^V=1\}]$, the connection probability of an allowed dependence $r\to j$, the probability that all allowed dependences are connected, and $\mathbb{E}[T]$ for the coupon-collector waiting time until every dependence is connected. Evaluate $\mathbb{E}[T]$ at $D=784$.</p></div>
+</details>
+<details class="qa a" id="p4-10-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 4.4(b)</span></summary>
+<div class="qa-body"><div class="think">Random degrees randomize the masks. I need expected number of allowed edges in $M^W$ and $M^V$, per-edge connection probability for an order-respecting dependency, the event “every interval contains a hidden degree”, and the harmonic-number coupon collector.</div>
+<div class="example">For $D=4$, each input column has expected $(1/4)\sum_{r=1}^4(4-r)/3=2/4=1/2$ ones per hidden row. With $H$ hiddens and $D$ inputs, $\mathbb{E}[\#\{1\}]=H\cdot D\cdot\frac12=2H$, matching the formula $HD/2$.</div>
+<p class="step"><span class="step-title">Step 1 (expected ones in $M^W$)..</span></p>
+For input degree $r$, $\Pr(m^1\ge r)=\frac{D-r}{D-1}$. Input degrees are $1,\ldots,D$, so average $\frac1D\sum_{r=1}^D\frac{D-r}{D-1}=\frac{D/2}{D}=\frac12$ per column. With $H$ independent hidden rows,
+\[
+\E[\#\{M^W=1\}]=\frac{HD}{2}.
+\]
+<p class="step"><span class="step-title">Step 2 (expected ones in $M^V$)..</span></p>
+Output degree $r$: need $m^1<r$, probability $\frac{r-1}{D-1}$. Same average $1/2$ per output coordinate, so $\E[\#\{M^V=1\}]=HD/2$.
+<p class="step"><span class="step-title">Step 3 (one allowed edge $r\to j$)..</span></p>
+An allowed dependence needs some hidden degree in $\{r,r+1,\ldots,j-1\}$, an interval of length $j-r$. With i.i.d.\ uniform degrees,
+\[
+\Pr(\text{connected})=1-\Bigl(1-\frac{j-r}{D-1}\Bigr)^H.
+\]
+<p class="step"><span class="step-title">Step 4 (all dependences connected)..</span></p>
+Consecutive pairs $r\to r+1$ require every degree $1,\ldots,D-1$ to appear among hiddens at least once. For $H<D-1$ this is impossible. For $H\ge D-1$, inclusion--exclusion gives
+\[
+\Pr(\text{all connected})
+=\sum_{i=0}^{D-1}(-1)^{D-1-i}\binom{D-1}{i}\Bigl(\frac{i}{D-1}\Bigr)^H.
+\]
+<p class="step"><span class="step-title">Step 5 (coupon collector)..</span></p>
+Covering all $D-1$ degrees with i.i.d.\ draws has expected waiting time
+\[
+\E[T]=(D-1)\sum_{k=1}^{D-1}\frac1k=(D-1)H_{D-1}.
+\]
+For $D=784$: $(D-1)H_{783}=783\,H_{783}\approx 5669.69$.
+<div class="corner">$\mathbb{E}[\#\{1\}]$ counts mask entries, not unique information paths. Many ones can be redundant once degrees repeat.</div>
+<div class="final">
+$\mathbb{E}[\#\{M^W=1\}]=\mathbb{E}[\#\{M^V=1\}]=HD/2$. Edge $(r\to j)$ connected with probability $1-(1-(j-r)/(D-1))^H$. All allowed edges connected iff every degree $1,\ldots,D-1$ appears (coupon collector); $\mathbb{E}[T]=(D-1)H_{D-1}\approx 5669.69$ at $D=784$.
+</div></div>
+</details>
+</section><section id="p5"><h2>Problem 5 — RealNADE</h2>
+<details class="qa" id="p5-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.1</span></summary>
+<div class="qa-body"><p>For the Gaussian negative log-density with variance $e^s$, $$ \ell(x;\mu,s)=\frac12\log(2\pi)+\frac s2+\frac{(x-\mu)^2}{2e^s}, $$ compute $\partial\ell/\partial\mu$ and $\partial\ell/\partial s$. For an autoregressive RealNADE with $\mu_1=b_1$, $s_1=e_1$, and for $d\ge 2$, $\mu_d=v_d^\top h_d+b_d$, $s_d=u_d^\top h_d+e_d$, derive gradients w.r.t.\ biases, output weights, hidden state, pre-activations, and shared $(c,W)$.</p></div>
+</details>
+<details class="qa a" id="p5-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.1</span></summary>
+<div class="qa-body"><div class="think">RealNADE replaces Bernoulli logits with Gaussian conditionals $\mathcal N(x_d\mid\mu_d,e^{s_d})$. I differentiate one scalar term $\ell(x_d;\mu_d,s_d)$, then chain-rule through the same NADE backbone as Problem 4.2.</div>
+<div class="example">Single Gaussian $\mathcal N(x\mid\mu,e^s)$: derivative w.r.t.\ $\mu$ looks like a scaled error $(\mu-x)e^{-s}$; w.r.t.\ $s$ balances the $\log$-variance term $\frac12$ against the scaled squared error.</div>
+<p class="step"><span class="step-title">Step 1 (per-coordinate partials)..</span></p>
+Differentiate $\ell$:
+\[
+\delta^\mu:=\frac{\partial\ell}{\partial\mu}=(\mu-x)e^{-s},\qquad
+\delta^s:=\frac{\partial\ell}{\partial s}=\tfrac12-\frac{(x-\mu)^2}{2e^s}.
+\]
+<span class="why">The $\frac s2$ in $\ell$ contributes $1/2$ to $\delta^s$; the residual contributes the negative normalized square.</span>
+<p class="step"><span class="step-title">Step 2 (sum over coordinates)..</span></p>
+For a vector $x$, $L=\sum_d\ell(x_d;\mu_d,s_d)$. Each $(\mu_d,s_d)$ is predicted by its own head from $h_d$ (or constants for $d=1$).
+<p class="step"><span class="step-title">Step 3 (heads and biases)..</span></p>
+$\mu_1=b_1$, $s_1=e_1$ give $\partial L/\partial b_1=\delta^\mu_1$, $\partial L/\partial e_1=\delta^s_1$. For $d\ge 2$,
+\[
+\frac{\partial L}{\partial b_d}=\delta^\mu_d,\quad
+\frac{\partial L}{\partial e_d}=\delta^s_d,\quad
+\frac{\partial L}{\partial v_d}=\delta^\mu_d\,h_d,\quad
+\frac{\partial L}{\partial u_d}=\delta^s_d\,h_d.
+\]
+<p class="step"><span class="step-title">Step 4 (hidden and pre-activation)..</span></p>
+\[
+\frac{\partial L}{\partial h_d}=\delta^\mu_d v_d+\delta^s_d u_d,\qquad
+\frac{\partial L}{\partial a_d}=\phi'(a_d)\odot\frac{\partial L}{\partial h_d}\quad(d\ge 2).
+\]
+<p class="step"><span class="step-title">Step 5 (shared parameters)..</span></p>
+With $g_d=\partial L/\partial a_d$, exactly as in NADE:
+\[
+\frac{\partial L}{\partial c}=\sum_{d\ge 2} g_d,\qquad
+\frac{\partial L}{\partial W_{:,k}}=x_k\sum_{d>k} g_d.
+\]
+<span class="why">Mean and log-variance heads both backprop into the same $h_d$ and hence the same masked $W$.</span>
+<div class="corner">Sign conventions matter: some texts write $\ell$ with $-(x-\mu)^2$ inside; the homework&#x27;s $\delta^\mu$ uses $(\mu-x)$. Stay consistent with the displayed $\ell$.</div>
+<div class="final">
+$\delta^\mu=(\mu-x)e^{-s}$, $\delta^s=\frac12-(x-\mu)^2 e^{-s}/2$; bias and head gradients as above; $\partial L/\partial h_d=\delta^\mu_d v_d+\delta^s_d u_d$; shared $(c,W)$ accumulation identical to Bernoulli NADE with $g_d=\partial L/\partial a_d$.
+</div></div>
+</details>
+<details class="qa" id="p5-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.1(a)</span></summary>
+<div class="qa-body"><p>For a constant Gaussian fit of $N$ i.i.d.\ samples, find the critical point in $(\mu,s)$, argue it is the global minimum when the sample variance is positive, and compute $\mathbb{E}[e^{\hat s}]$ under $x_n\sim\mathcal{N}(\mu_0,\sigma_0^2)$.</p></div>
+</details>
+<details class="qa a" id="p5-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.1(a)</span></summary>
+<div class="qa-body"><div class="think">This is plain 1D Gaussian MLE, but written in log-variance $s$ with variance $e^s$. I solve normal equations, then prove the sample mean/variance cannot be beaten, then compute bias of $e^{\hat s}$.</div>
+<div class="example">Two points $x_1\ne x_2$: $\hat\mu=(x_1+x_2)/2$, $e^{\hat s}=(x_1-x_2)^2/2$—the unique width that balances the two squared errors.</div>
+<p class="step"><span class="step-title">Step 1 (mean)..</span></p>
+Stationarity $\sum_n(\mu-x_n)e^{-s}=0$ with $e^{-s}>0$ forces $\mu=\bar x$.
+<p class="step"><span class="step-title">Step 2 (variance)..</span></p>
+Insert $\mu=\bar x$. Setting $\sum_n\delta^s=0$ gives
+\[
+\frac{N}{2}=\frac{1}{2e^s}\sum_n(x_n-\bar x)^2\quad\Rightarrow\quad e^{\hat s}=\frac1N\sum_n(x_n-\bar x)^2.
+\]
+<p class="step"><span class="step-title">Step 3 (global minimum when $S_N>0$)..</span></p>
+Let $S_N=\sum_n(x_n-\bar x)^2$. For any $(\mu,s)$,
+\[
+\sum_n\ell(x_n;\mu,s)\ge \tfrac N2\log(2\pi)+\tfrac N2 s+\frac{S_N}{2e^s},
+\]
+because replacing $(x_n-\mu)^2$ by $(x_n-\bar x)^2$ only decreases the residual sum when $\mu=\bar x$. For fixed $t=e^s>0$, $\tfrac N2\log t+S_N/(2t)$ is minimized at $t=S_N/N$ (derivative $N/(2t)-S_N/(2t^2)=0$). Combined with $\mu=\bar x$, equality holds at the critical point. As $|\mu|\to\infty$ or $s\to\pm\infty$ with $S_N>0$, at least one term blows up.
+<span class="why">This is completing the square in $(\mu,t)$ without invoking a named “MLE theorem.”</span>
+<p class="step"><span class="step-title">Step 4 (degenerate sample)..</span></p>
+If all $x_n$ are equal, $S_N=0$ and $s\to-\infty$ with $\mu$ at that value drives $\ell\to-\infty$---no minimizer (variance can shrink without penalty).
+<p class="step"><span class="step-title">Step 5 (expectation of fitted variance)..</span></p>
+At the critical point, $(x_n-\bar x)^2/\sigma_0^2\sim\chi^2_1$ with $N-1$ df, so
+\[
+\E[e^{\hat s}]=\frac{\sigma_0^2}{N}\,\E\Bigl[\sum_{n=1}^N\frac{(x_n-\bar x)^2}{\sigma_0^2}\Bigr]=\sigma_0^2\frac{N-1}{N}.
+\]
+<div class="corner">The $(N-1)/N$ factor is the familiar Bessel correction: the plug-in variance underestimates $\sigma_0^2$ on average.</div>
+<div class="final">
+Critical point: $\hat\mu=\bar x$, $e^{\hat s}=\frac1N\sum_n(x_n-\bar x)^2$. Unique global minimum when $S_N>0$; no minimum if all points coincide. Under $\mathcal{N}(\mu_0,\sigma_0^2)$ data, $\mathbb{E}[e^{\hat s}]=\sigma_0^2(N-1)/N$.
+</div></div>
+</details>
+<details class="qa" id="p5-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.2</span></summary>
+<div class="qa-body"><p>Compute the Hessian of $\ell$ in $(\mu,s)$ and show that it is indefinite whenever $x\ne\mu$. Conclude that the NLL is not jointly convex (nor jointly concave) in $(\mu,s)$.</p></div>
+</details>
+<details class="qa a" id="p5-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.2</span></summary>
+<div class="qa-body"><div class="think">Joint convexity would require a positive semidefinite Hessian for all $(\mu,s)$ and all data points—that is too strong for one Gaussian log-density. I compute $\nabla^2\ell$ and look at its determinant.</div>
+<div class="example">At $x=5$, $\mu=0$, $s=0$: $\nabla^2\ell=\begin{pmatrix}1&5\\5&25/2\end{pmatrix}$ has determinant $-25/2<0$ already.</div>
+<p class="step"><span class="step-title">Step 1 (Hessian entries)..</span></p>
+Differentiate $\delta^\mu$ and $\delta^s$:
+\[
+\nabla^2\ell=\begin{pmatrix}
+e^{-s} & (x-\mu)e^{-s}\\
+(x-\mu)e^{-s} & \tfrac12(x-\mu)^2 e^{-s}
+\end{pmatrix}.
+\]
+<p class="step"><span class="step-title">Step 2 (determinant)..</span></p>
+For a $2\times 2$ matrix, $\det=e^{-s}\cdot\frac12(x-\mu)^2 e^{-s}-(x-\mu)^2 e^{-2s}=-\frac12(x-\mu)^2 e^{-2s}\le 0$, strictly negative if $x\ne\mu$.
+<span class="why">A matrix with negative determinant is neither positive nor negative semidefinite—it has one positive and one negative curvature direction.</span>
+<p class="step"><span class="step-title">Step 3 (conclusion)..</span></p>
+Whenever a training point satisfies $x_n\ne\mu$, the per-term Hessian is indefinite, so the total NLL cannot be jointly convex in $(\mu,s)$ for that term. Likewise not jointly concave (trace terms can be positive). The $(\mu,s)$ parameterization is inherently saddle-shaped.
+<div class="corner">At $x=\mu$ the determinant is $0$ (singular Hessian)—convexity in $s$ still fails strictness because curvature in $\mu$ remains $e^{-s}>0$ but cross-terms vanish only at that measure-zero alignment.</div>
+<div class="final">
+$\nabla^2\ell$ as above; $\det=-\frac12(x-\mu)^2 e^{-2s}<0$ for $x\ne\mu$; hence indefinite and the Gaussian NLL is not jointly convex or concave in $(\mu,s)$.
+</div></div>
+</details>
+<details class="qa" id="p5-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.2(a)</span></summary>
+<div class="qa-body"><p>Rewrite $\mathcal N(x\mid\mu,e^s)$ in natural parameters $\eta_1=\mu e^{-s}$, $\eta_2=-\frac12 e^{-s}$, and show that the NLL is strictly convex in $\eta$.</p></div>
+</details>
+<details class="qa a" id="p5-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.2(a)</span></summary>
+<div class="qa-body"><div class="think">Exponential families have log-partition functions with positive-definite Hessians. I exhibit $\eta$, the sufficient statistics $(x,x^2)$, and the cumulant function $A(\eta)$ explicitly.</div>
+<div class="example">Standard Gaussian with $\mu=0$, $s=0$ corresponds to $\eta_1=0$, $\eta_2=-1/2$. Small changes in $\eta$ move mean and variance smoothly; $A(\eta)$ blows up if $\eta_2\ge 0$.</div>
+<p class="step"><span class="step-title">Step 1 (reparameterize)..</span></p>
+Set $\eta_1=\mu e^{-s}$ and $\eta_2=-\tfrac12 e^{-s}$, so $\eta_2<0$ and $e^{-s}=-2\eta_2$.
+<p class="step"><span class="step-title">Step 2 (density in $\eta$)..</span></p>
+Completing the square in the exponent,
+\[
+\mathcal N(x\given\mu,e^s)=\frac{1}{\sqrt{2\pi}}\exp(\eta_1 x+\eta_2 x^2-A(\eta)),
+\]
+\[
+A(\eta)=-\tfrac12\log(-2\eta_2)-\frac{\eta_1^2}{4\eta_2}.
+\]
+Hence $\ell=\tfrac12\log(2\pi)-\eta_1 x-\eta_2 x^2+A(\eta)$.
+<p class="step"><span class="step-title">Step 3 (convexity of $A$)..</span></p>
+Compute second derivatives:
+\[
+\partial_{\eta_1\eta_1}A=\frac{1}{-2\eta_2}>0,\qquad
+\det\nabla^2 A=-\frac{1}{4\eta_2^3}>0\quad(\eta_2<0).
+\]
+So $A$ is strictly convex on the valid region $\{\eta_2<0\}$.
+<p class="step"><span class="step-title">Step 4 (NLL convex in $\eta$)..</span></p>
+For fixed $x$, $-\eta_1 x-\eta_2 x^2$ is linear in $\eta$. A convex function plus a linear term is convex. Therefore $\ell$ is strictly convex in $\eta$.
+<span class="why">Changing $(\mu,s)$ is a nonlinear reparameterization; convexity in $\eta$ does not contradict nonconvexity in $(\mu,s)$.</span>
+<div class="corner">The domain constraint $\eta_2<0$ is essential: outside it, $A$ is not even real-valued.</div>
+<div class="final">
+Natural params $\eta_1=\mu e^{-s}$, $\eta_2=-e^{-s}/2$; $\ell=\frac12\log(2\pi)-\eta_1 x-\eta_2 x^2+A(\eta)$ with $A$ as above; $\nabla^2 A\succ 0$ on $\{\eta_2<0\}$, so $\ell$ is strictly convex in $\eta$.
+</div></div>
+</details>
+<details class="qa" id="p5-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.2(b)</span></summary>
+<div class="qa-body"><p>Show separate convexity of $\ell$ in $\mu$ and in $s$. For network parameters, show convexity in the mean weights $(v_d,b_d)$ and in the variance weights $(u_d,e_d)$ separately, and explain why joint convexity in $(v_d,u_d)$ fails.</p></div>
+</details>
+<details class="qa a" id="p5-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.2(b)</span></summary>
+<div class="qa-body"><div class="think">Even when $(\mu,s)$ is not jointly convex, fixing one coordinate can leave a convex profile. For the network, affine composition rules help until both $(\mu,s)$ must move together.</div>
+<div class="example">Fix $s=0$. Then $\ell$ is $\frac12(x-\mu)^2$ up to constants—a parabola in $\mu$. Fix $\mu=x$. Then $\partial^2\ell/\partial s^2=0$, but for $x\ne\mu$ curvature in $s$ is positive.</div>
+<p class="step"><span class="step-title">Step 1 (fix $s$)..</span></p>
+$\partial^2\ell/\partial\mu^2=e^{-s}>0$: strictly convex in $\mu$.
+<p class="step"><span class="step-title">Step 2 (fix $\mu$)..</span></p>
+$\partial^2\ell/\partial s^2=\tfrac12(x-\mu)^2 e^{-s}\ge 0$: convex in $s$, strictly when $x\ne\mu$.
+<p class="step"><span class="step-title">Step 3 (mean heads)..</span></p>
+Hold $(u_d,e_d,h_d)$ fixed. Then $\mu_d=v_d^\top h_d+b_d$ is affine in $(v_d,b_d)$. Convex $\ell(\mu_d,s_d)$ composed with affine map is convex in $(v_d,b_d)$; sum over $d$ stays convex.
+<p class="step"><span class="step-title">Step 4 (variance heads)..</span></p>
+Likewise $s_d=u_d^\top h_d+e_d$ is affine in $(u_d,e_d)$ with fixed $(v_d,b_d,h_d)$, so NLL is convex in variance parameters separately.
+<p class="step"><span class="step-title">Step 5 (failure of joint $(v_d,u_d)$)..</span></p>
+If $h_d\ne 0$, the map $(v_d,u_d)\mapsto(\mu_d,s_d)$ is surjective onto $\R^2$ (scale $v_d,u_d$ oppositely). Joint convexity in $(v_d,u_d)$ would force joint convexity in $(\mu,s)$ for the same fixed data point, which 5.2 forbids. Explicitly $h_d=1$, $b_d=e_d=0$, $x=0$, $\mu=v=1$, $s=u=0$:
+\[
+\nabla^2\ell=\begin{pmatrix}1&-1\\-1&1/2\end{pmatrix},\quad \det=-1/2<0.
+\]
+<div class="corner">Convexity in $(v_d,b_d)$ is &lt;em&gt;conditional&lt;/em&gt; on freezing variance weights and hidden state. Training everything jointly is not a convex program.</div>
+<div class="final">
+$\ell$ convex in $\mu$ for fixed $s$ and convex in $s$ for fixed $\mu$. With other weights frozen, convex in $(v_d,b_d)$ and in $(u_d,e_d)$ separately. Joint $(v_d,u_d)$ not convex because it can reproduce an indefinite $(\mu,s)$ Hessian.
+</div></div>
+</details>
+<details class="qa" id="p5-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.3</span></summary>
+<div class="qa-body"><p>In one dimension, is the training NLL bounded below for a single training point? For $N\ge 2$ distinct points? Give the greatest lower bound in the latter case.</p></div>
+</details>
+<details class="qa a" id="p5-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.3</span></summary>
+<div class="qa-body"><div class="think">One-dimensional training is where Gaussians can “collapse onto” a point. With enough spread, variance cannot go to zero without paying elsewhere.</div>
+<div class="example">One point $x=7$: set $\mu=7$, $s\to -\infty$ makes $(x-\mu)^2 e^{-s}\to 0$ while $s/2\to-\infty$, so average loss $\to-\infty$. Two points $\{-1,1\}$: any Gaussian pays at least entropy of the empirical two-point distribution.</div>
+<p class="step"><span class="step-title">Step 1 ($N=1$, unbounded below)..</span></p>
+Pick $\mu=x_1$, send $s\to-\infty$. Then $\ell\to s/2+\tfrac12\log(2\pi)\to-\infty$. A spike at the data wins arbitrarily.
+<p class="step"><span class="step-title">Step 2 ($N\ge 2$ distinct, lower bound)..</span></p>
+Let $S=\sum_n(x_n-\bar x)^2>0$. From 5.1(a), for every $(\mu,s)$,
+\[
+\sum_{n=1}^N\ell(x_n;\mu,s)\ge \frac N2\log\Bigl(2\pi e\frac{S}{N}\Bigr),
+\]
+with equality at $\mu=\bar x$, $e^s=S/N$.
+<span class="why">This is the minimum of $\frac N2(s+\log(2\pi)+S/(Ne^s))$—equivalent to not going below a Gaussian with the empirical mean and variance.</span>
+<p class="step"><span class="step-title">Step 3 (interpretation)..</span></p>
+Average training NLL is bounded below by $\tfrac12\log(2\pi e S/N)$; the bound is achievable and is the greatest lower bound.
+<div class="corner">Duplicate points reduce $S$; if only one unique value remains, we fall back to the $N=1$ pathology.</div>
+<div class="final">
+One training point: not bounded below ($\mu=x$, $s\to-\infty$). $N\ge 2$ distinct: greatest lower bound on total NLL is $\frac N2\log(2\pi e S/N)$, attained at sample mean and variance $S/N$.
+</div></div>
+</details>
+<details class="qa" id="p5-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.3(a)</span></summary>
+<div class="qa-body"><p>For a two-dimensional autoregressive Gaussian conditional model that can interpolate at the training inputs, is the training NLL bounded below? Contrast with a discrete model.</p></div>
+</details>
+<details class="qa a" id="p5-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.3(a)</span></summary>
+<div class="qa-body"><div class="think">Now $x_1$ is observed first; we fit $x_2\sim\mathcal N(\mu_2(x_1),e^{s_2(x_1)})$ with a network that can memorize finitely many $x_1$ values. The failure mode is the same collapse, but only at training $x_{n1}$.</div>
+<div class="example">Training points $(0,0)$ and $(1,1)$ with distinct $x_1$: pick $\mu_2(0)=0$, $\mu_2(1)=1$, send $s_2\to-\infty$ at both inputs. Each NLL term for coordinate $2$ blows up to $-\infty$.</div>
+<p class="step"><span class="step-title">Step 1 (construction)..</span></p>
+Assume distinct training $x_{n1}$ and a wide enough network to interpolate any target $(\mu_2,s_2)$ on that finite set. Set $\mu_2(x_{n1})=x_{n2}$, keep $s_1$ fixed, let $s_2(x_{n1})\to-\infty$ for each $n$.
+<span class="why">Interpolating means “choose parameters so the conditional heads hit prescribed values at finitely many inputs”—a finite constraint, feasible with enough width.</span>
+<p class="step"><span class="step-title">Step 2 (blow-up)..</span></p>
+Then $(x_{n2}-\mu_2)^2 e^{-s_2}\to 0$ but $s_2/2\to-\infty$ per point. Sum of NLLs $\to-\infty$: training objective unbounded below.
+<p class="step"><span class="step-title">Step 3 (discrete contrast)..</span></p>
+For pmf $q$ and data $p_{\mathrm{data}}$,
+\[
+-\E_{p_{\mathrm{data}}}\log q=H(p_{\mathrm{data}})+\KL(p_{\mathrm{data}}\Vert q)\ge H(p_{\mathrm{data}}).
+\]
+Cross-entropy cannot beat the entropy of the data. Continuous densities can put unbounded mass near training atoms; empirical measure is discrete, so there is no matching entropy floor.
+<div class="corner">This is an optimization pathology of maximum likelihood on continuous models, not a contradiction with PAC bounds. A variance floor (5.3(b)) restores a bound—the PDF phrase “change (b)” refers to flipping that unboundedness.</div>
+<div class="final">
+No: interpolate $\mu_2$ on training $x_1$ and take $s_2\to-\infty$ at each training input. Discrete models have $\mathbb{E}[-\log q]\ge H(p_{\mathrm{data}})$; continuous RealNADE on empirical atoms lacks this floor.
+</div></div>
+</details>
+<details class="qa" id="p5-7-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.3(b)</span></summary>
+<div class="qa-body"><p>Impose a variance floor $s_d\ge s_{\min}$. Show that the training NLL becomes bounded below, and identify what changed relative to problem 5.3(a).</p></div>
+</details>
+<details class="qa a" id="p5-7-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.3(b)</span></summary>
+<div class="qa-body"><div class="think">The escape in 5.3(a) used $s_2\to-\infty$. A floor removes that direction. I lower-bound one coordinate&#x27;s $\ell$, then sum over $D$ coordinates and training points.</div>
+<div class="example">With $s_{\min}=0$, each $\ell\ge \frac12\log(2\pi)$ regardless of $\mu$. Two dims $\Rightarrow -\log p(x)\ge\log(2\pi)$ per sample—finite.</div>
+<p class="step"><span class="step-title">Step 1 (per-coordinate bound)..</span></p>
+With $s\ge s_{\min}$,
+\[
+\ell(x;\mu,s)=\tfrac12\log(2\pi)+\tfrac s2+\frac{(x-\mu)^2}{2e^s}\ge \tfrac12\log(2\pi)+\tfrac{s_{\min}}2,
+\]
+since the residual is nonnegative and $s/2$ is increasing in $s$.
+<span class="why">This is the exact place 5.3(a) cheated: negative $\frac s2$ without limit.</span>
+<p class="step"><span class="step-title">Step 2 (density level)..</span></p>
+Summing over $d$ coordinates of an autoregressive Gaussian,
+\[
+-\log p_\theta(x)\ge \frac D2\bigl(\log(2\pi)+s_{\min}\bigr)
+\]
+for every $x$ and admissible parameters.
+<p class="step"><span class="step-title">Step 3 (training)..</span></p>
+Training NLL on $N$ points is at least $N$ times that constant---bounded below.
+<p class="step"><span class="step-title">Step 4 (what changed)..</span></p>
+Relative to 5.3(a): we forbade $s_2\to-\infty$ at memorized inputs. The \emph{quantity that changes} is the unboundedness of the training objective; ``change (b)'' in the PDF points at that flip.
+<span class="why">Without the floor, the lower bound in 5.3(b) is false; with it, 5.3(a)&#x27;s construction is illegal.</span>
+<div class="corner">A floor can be implemented as clipping, penalty, or parametrization $s=s_{\min}+\mathrm{softplus}(\cdot)$. The homework only needs existence of $s_{\min}$.</div>
+<div class="final">
+With $s_d\ge s_{\min}$, $\ell(x_d;\mu_d,s_d)\ge\frac12(\log(2\pi)+s_{\min})$; hence $-\log p_\theta(x)\ge\frac D2(\log(2\pi)+s_{\min})$ and training NLL $\ge N\cdot\frac D2(\log(2\pi)+s_{\min})$. This removes the $s\to-\infty$ path of 5.3(a)—the unboundedness “changes” when the floor is imposed.
+</div></div>
+</details>
+<details class="qa" id="p5-8-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.4(a)</span></summary>
+<div class="qa-body"><p>For a mixture of $C$ univariate Gaussians with mixture logits $\ell_c$, means $\mu_c$, and log-variances $s_c$, derive $\partial L/\partial\ell_c$, $\partial L/\partial\mu_c$, $\partial L/\partial s_c$, and $\partial L/\partial h$ when each natural parameter is linear in a shared hidden state $h$.</p></div>
+</details>
+<details class="qa a" id="p5-8-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.4(a)</span></summary>
+<div class="qa-body"><div class="think">Mixture NLL is $L=-\log Z$ with $Z=\sum_j\pi_j\mathcal N(x\mid\mu_j,e^{s_j})$. Backprop splits into softmax part on logits and Gaussian parts weighted by responsibilities $\gamma_c$.</div>
+<div class="example">Two components, equal priors, observation between means: both $\varphi_c$ are moderate, $\gamma_c\approx 1/2$, gradients on $\mu_c$ are half of the single-Gaussian $\delta^\mu_c$.</div>
+<p class="step"><span class="step-title">Step 1 (setup)..</span></p>
+$\varphi_c=\mathcal N(x\mid\mu_c,e^{s_c})$, $\pi_c=\mathrm{softmax}(\ell)$, $Z=\sum_j\pi_j\varphi_j$, $L=-\log Z$, $\gamma_c=\pi_c\varphi_c/Z$.
+<p class="step"><span class="step-title">Step 2 (logits)..</span></p>
+$\partial\pi_j/\partial\ell_c=\pi_j(\mathbf{1}_{j=c}-\pi_c)$. So
+\[
+\frac{\partial Z}{\partial\ell_c}=\pi_c\varphi_c-\pi_c Z,\qquad
+\frac{\partial L}{\partial\ell_c}=\pi_c-\gamma_c.
+\]
+Summing over $c$ gives $0$: adding a constant to all logits does not change $\pi$ (softmax redundancy).
+<p class="step"><span class="step-title">Step 3 (Gaussian parameters)..</span></p>
+Only component $c$ appears inside $\varphi_c$. Using $\partial\log\varphi_c/\partial\mu_c=(x-\mu_c)e^{-s_c}=-\delta^\mu_c$ and $\partial\log\varphi_c/\partial s_c=-\delta^s_c$,
+\[
+\frac{\partial L}{\partial\mu_c}=\gamma_c\,\delta^\mu_c,\qquad
+\frac{\partial L}{\partial s_c}=\gamma_c\,\delta^s_c.
+\]
+<span class="why">Compare 5.1: responsibilities $\gamma_c$ replace the hard assignment of a single Gaussian.</span>
+<p class="step"><span class="step-title">Step 4 (hidden state)..</span></p>
+If $\ell_c=a_c^\top h+\alpha_c$, $\mu_c=v_c^\top h+b_c$, $s_c=u_c^\top h+e_c$,
+\[
+\frac{\partial L}{\partial h}
+=\sum_{c=1}^C\Bigl((\pi_c-\gamma_c)a_c+\gamma_c\delta^\mu_c\,v_c+\gamma_c\delta^s_c\,u_c\Bigr).
+\]
+For $C=1$, $\gamma=1$ and $\pi_c$ drops out, recovering 5.1.
+<div class="corner">$\gamma_c$ can be exponentially small for far components—implementations often add log-sum-exp stabilization, but the symbolic gradients are unchanged.</div>
+<div class="final">
+$\partial L/\partial\ell_c=\pi_c-\gamma_c$ with $\sum_c\partial L/\partial\ell_c=0$; $\partial L/\partial\mu_c=\gamma_c\delta^\mu_c$, $\partial L/\partial s_c=\gamma_c\delta^s_c$; $\partial L/\partial h=\sum_c\bigl((\pi_c-\gamma_c)a_c+\gamma_c(\delta^\mu_c v_c+\delta^s_c u_c)\bigr)$.
+</div></div>
+</details>
+<details class="qa" id="p5-9-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.4(b)</span></summary>
+<div class="qa-body"><p>For $C\ge 2$ and $N\ge 2$ distinct points, is the mixture likelihood bounded above? Contrast with $C=1$.</p></div>
+</details>
+<details class="qa a" id="p5-9-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.4(b)</span></summary>
+<div class="qa-body"><div class="think">“Bounded above” for a density means the likelihood at fixed data cannot be capped. One component can spike on $x_1$ while another component carries the rest of the data at finite height.</div>
+<div class="example">Two points $\{0,10\}$, $C=2$, $\pi_1=\pi_2=1/2$: shrink component 1 around $0$ only; component 2 stays wide. Product of mixture densities at training points still grows.</div>
+<p class="step"><span class="step-title">Step 1 (pathology with $C\ge 2$)..</span></p>
+Put $\mu_1=x_1$, $s_1\to-\infty$ so $\varphi_1(x_1)\to\infty$. Keep $\pi_1=\pi_2=1/2$, fix $\mu_2,s_2$ so $\pi_2\varphi_2(x_n)$ stays at a positive constant for every $x_n\ne x_1$.
+<p class="step"><span class="step-title">Step 2 (product over data)..</span></p>
+At $x_1$ the mixture density $\to\infty$. At other training points it stays $>0$. The product over $n$ of mixture densities $\to\infty$: likelihood unbounded above (equivalently NLL unbounded below).
+<p class="step"><span class="step-title">Step 3 ($C=1$)..</span></p>
+Single Gaussian cannot split mass: 5.3 shows with $N\ge 2$ distinct points the best univariate Gaussian has finite optimal NLL; with one point the issue is unbounded below, but that is about \emph{minimizing} loss, not making likelihood arbitrarily large with two distinct points in one dimension---actually for $C=1$ and $N\ge 2$ distinct, the likelihood has a finite maximum at MLE. The mixture adds the extra spike degree of freedom.
+<div class="corner">In practice, BIC/priors penalize collapsing components; the unboundedness is pure MLE.</div>
+<div class="final">
+No finite supremum on likelihood for $C\ge 2$ and distinct training points: collapse one component on $x_1$, let the other carry remaining points. For $C=1$, no analogous blow-up with $N\ge 2$ distinct points (5.3); mixtures gain an extra escape route.
+</div></div>
+</details>
+<details class="qa" id="p5-10-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 5.4(c)</span></summary>
+<div class="qa-body"><p>Show that the mixture NLL is not convex, and identify the label-switching symmetry of order $C!$.</p></div>
+</details>
+<details class="qa a" id="p5-10-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 5.4(c)</span></summary>
+<div class="qa-body"><div class="think">Convexity of the total NLL would require every pairwise chord to lie above the graph. I find a one-dimensional counterexample in $(\mu_1,\mu_2)$. Separately, permuting component labels leaves the mixture density invariant.</div>
+<div class="example">Think of $L(\mu_1,\mu_2)=-\log(e^{-\mu_1^2/2}+e^{-\mu_2^2/2})$ with $C=2$, $x=0$, equal weights. Moving both means to the same place &lt;em&gt;increases&lt;/em&gt; $L$ compared with one mean far and one at zero.</div>
+<p class="step"><span class="step-title">Step 1 (non-convex example)..</span></p>
+$C=2$, one observation $x=0$, $\pi=(1/2,1/2)$, $s_1=s_2=0$, free means. Up to a constant,
+\[
+L(\mu_1,\mu_2)=-\log\bigl(e^{-\mu_1^2/2}+e^{-\mu_2^2/2}\bigr).
+\]
+At $(0,3)$ and $(3,0)$, $L=-\log(1+e^{-4.5})\approx -0.0111$. At midpoint $(1.5,1.5)$, $L=-\log(2e^{-1.125})\approx 0.4319$, which exceeds the average of the endpoints. The graph lies above the chord $\Rightarrow$ not convex.
+<p class="step"><span class="step-title">Step 2 (label switching)..</span></p>
+The mixture density $\sum_c\pi_c\mathcal N(x\mid\mu_c,e^{s_c})$ is symmetric under permuting labels $(\pi_c,\mu_c,s_c,\text{heads})$. With $C$ components, there are $C!$ equivalent parameter assignments related by relabeling (generically distinct if means differ). In the example, swapping $(\mu_1,\mu_2)$ leaves $L$ unchanged.
+<span class="why">Components are &lt;em&gt;unidentified&lt;/em&gt; in $\theta$ even when $p(x)$ is identified.</span>
+<div class="corner">EM can jump between equivalent modes during training; constraints (ties, ordered means) break symmetry artificially.</div>
+<div class="final">
+Explicit $(\mu_1,\mu_2)$ midpoint violates convexity. Mixture has label-switching symmetry: any permutation of the $C$ components leaves the density (and NLL) unchanged, an equivalence class of order $C!$ on generic parameters.
+</div></div>
+</details>
+</section><section id="p6"><h2>Problem 6 — Generative vs discriminative</h2>
+<details class="qa" id="p6-0-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.1</span></summary>
+<div class="qa-body"><p>Class-conditional Gaussians $x\mid y=c\sim\mathcal{N}(\mu_c,\Sigma_c)$ with $\mathbb{P}(y=1)=\pi$. Derive the Bayes classifier $\mathbb{P}(y=1\mid x)=\sigma(a(x))$ and simplify when $\Sigma_0=\Sigma_1=\Sigma$ vs.\ unequal covariances.</p></div>
+</details>
+<details class="qa a" id="p6-0-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.1</span></summary>
+<div class="qa-body"><div class="think">Bayes on labels compares $\mathbb{P}(y=1\mid x)$ to $\frac12$ by comparing log-odds. The generative pieces are $\log\pi$, $\log(1-\pi)$, and the two Gaussian log-densities. I expand the quadratic $(x-\mu)^\top\Sigma^{-1}(x-\mu)$ and collect terms in $x$.</div>
+<div class="example">1D equal variances: $\mu_0=0$, $\mu_1=2$, $\Sigma=1$, $\pi=\frac12$. Then $a(x)=2x-1$ and we predict class $1$ when $x>1/2$—midpoint between means.</div>
+<p class="step"><span class="step-title">Log-odds.</span></p>
+\[
+a(x)=\log\frac{\Pr(y=1\mid x)}{\Pr(y=0\mid x)}
+=\log\frac{\pi}{1-\pi}+\log\frac{\N(x\given\mu_1,\Sigma_1)}{\N(x\given\mu_0,\Sigma_0)}.
+\]
+<span class="why">Posterior odds = prior odds times likelihood ratio; log turns products into sums.</span>
+<p>For $\mathcal{N}(x\mid\mu,\Sigma)$, $$ \log\mathcal{N}(x\mid\mu,\Sigma) =-\frac12\log\det(2\pi\Sigma)-\frac12(x-\mu)^\top\Sigma^{-1}(x-\mu). $$</p>
+<p class="step"><span class="step-title">Expand quadratics.</span></p>
+Let $\Delta=\mu_1-\mu_0$, $\bar\mu=\tfrac12(\mu_0+\mu_1)$. Subtracting class-0 from class-1 log-density,
+\[
+a(x)=\log\frac{\pi}{1-\pi}-\tfrac12\log\frac{\det\Sigma_1}{\det\Sigma_0}
++\tfrac12(x-\mu_0)^\top\Sigma_0^{-1}(x-\mu_0)
+-\tfrac12(x-\mu_1)^\top\Sigma_1^{-1}(x-\mu_1).
+\]
+<p class="step"><span class="step-title">Shared covariance.</span></p>
+If $\Sigma_0=\Sigma_1=\Sigma$, the $x^\top\Sigma^{-1}x$ terms cancel and
+\[
+a(x)=w^\top x+b,\quad
+w=\Sigma^{-1}\Delta,\quad
+b=-w^\top\bar\mu+\log\frac{\pi}{1-\pi}.
+\]
+<span class="why">Linear decision boundary: hyperplane perpendicular to $\Sigma^{-1}\Delta$ in Mahalanobis geometry.</span>
+<p class="step"><span class="step-title">Unequal covariances.</span></p>
+Keep the quadratic pieces:
+\[
+a(x)=x^\top Q x + L^\top x + c,
+\quad Q=\tfrac12(\Sigma_0^{-1}-\Sigma_1^{-1}),\quad
+L=\Sigma_1^{-1}\mu_1-\Sigma_0^{-1}\mu_0,
+\]
+with $c$ collecting $\log(\pi/(1-\pi))$, $\log\det$ terms, and $-\tfrac12\mu_1^\top\Sigma_1^{-1}\mu_1+\tfrac12\mu_0^\top\Sigma_0^{-1}\mu_0$.
+<div class="corner">If $\Sigma_1$ is much “wider” than $\Sigma_0$, $Q\ne 0$ and the boundary can be a curve (quadratic discriminant), not a plane.</div>
+<div class="final">
+$\mathbb{P}(y=1\mid x)=\sigma(a(x))$ with $a$ as above. Equal $\Sigma$: affine logit $a(x)=w^\top x+b$, $w=\Sigma^{-1}(\mu_1-\mu_0)$. Unequal $\Sigma$: quadratic discriminant with $Q=\frac12(\Sigma_0^{-1}-\Sigma_1^{-1})$.
+</div></div>
+</details>
+<details class="qa" id="p6-1-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.1(a)</span></summary>
+<div class="qa-body"><p>Count parameters in the shared-covariance generative model vs.\ logistic regression; describe the fiber over fixed $(w,b)$ and surjectivity onto $\mathbb{R}^{D+1}$.</p></div>
+</details>
+<details class="qa a" id="p6-1-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.1(a)</span></summary>
+<div class="qa-body"><div class="think">Shared-covariance generative story: one $\pi$, two means $\mu_0,\mu_1\in\mathbb{R}^D$, one $\Sigma\succ 0$. Logistic regression only stores $(w,b)\in\mathbb{R}^{D+1}$. When two generative settings lead to the same $(w,b)$, they lie in the same &lt;em&gt;fiber&lt;/em&gt;. I need dimension counts to match.</div>
+<div class="example">$D=1$: generative has $\pi$, $\mu_0,\mu_1$, $\sigma^2$ (four scalars) but only $(w,b)$ (two). Fix $w,b$; choose any $\sigma^2>0$ and midpoint $\bar\mu$, recover $\mu_{0,1}=\bar\mu\pm\sigma^2 w/2$ and $\pi$ from the logit—one degree per scale $\sigma^2$ and one per $\bar\mu$.</div>
+<p class="step"><span class="step-title">Parameter counts.</span></p>
+Generative (shared $\Sigma$):
+\[
+1\;(\pi)+2D\;(\text{means})+\frac{D(D+1)}{2}\;(\text{symmetric }\Sigma)
+=1+2D+\frac{D(D+1)}{2}.
+\]
+Logistic: $D+1$.
+<p class="step"><span class="step-title">Map to $(w,b)$.</span></p>
+From 6.1, $w=\Sigma^{-1}(\mu_1-\mu_0)$ and $b=-w^\top\bar\mu+\log\frac{\pi}{1-\pi}$.
+<p class="step"><span class="step-title">Inverse from fixed $(w,b)$.</span></p>
+Pick any $\Sigma\succ 0$ and any $\bar\mu\in\R^D$. Set $\Delta=\Sigma w$, hence $\mu_0=\bar\mu-\Delta/2$, $\mu_1=\bar\mu+\Delta/2$. Solve
+\[
+\log\frac{\pi}{1-\pi}=b+w^\top\bar\mu
+\quad\Rightarrow\quad
+\pi=\frac{1}{1+\exp(-(b+w^\top\bar\mu))}\in(0,1).
+\]
+<span class="why">Different $(\Sigma,\bar\mu)$ generally give different $(\mu_0,\mu_1,\pi)$ but the same $(w,b)$.</span>
+<p>The fiber is $\{(\Sigma,\bar\mu):\Sigma\succ 0, \bar\mu\in\mathbb{R}^D\}$ with dimension $$ \frac{D(D+1)}{2}+D=\frac{D(D+3)}{2}. $$</p>
+<p class="step"><span class="step-title">Surjection.</span></p>
+Difference of parameter counts:
+\[
+\Bigl(1+2D+\frac{D(D+1)}{2}\Bigr)-(D+1)=\frac{D(D+3)}{2},
+\]
+exactly the fiber dimension. The generative map onto $(w,b)$ is a submersion: every logistic parameter arises from some Gaussian generative model.
+<div class="corner">Unequal $\Sigma_0,\Sigma_1$ would give a richer discriminant (quadratic); the fiber picture here is specific to shared covariance.</div>
+<div class="final">
+Generative: $1+2D+D(D+1)/2$ parameters; logistic: $D+1$. Fiber over $(w,b)$ has dimension $D(D+3)/2$ (free $\Sigma\succ 0$ and $\bar\mu$). Counts differ by exactly that amount, so the map onto logistic parameters is onto.
+</div></div>
+</details>
+<details class="qa" id="p6-2-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.2</span></summary>
+<div class="qa-body"><p>Only coordinates in $V$ are observed; $M$ is missing. Under shared $\Sigma$, write the marginal classifier $\mathbb{P}(y=1\mid x_V)$ and clarify what role $S_{V\mid M}$ does &lt;em&gt;not&lt;/em&gt; play.</p></div>
+</details>
+<details class="qa a" id="p6-2-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.2</span></summary>
+<div class="qa-body"><div class="think">The Bayes rule does not ask what $x_M$ &lt;em&gt;would&lt;/em&gt; have been—it integrates irrelevant dimensions out. For a joint Gaussian, the marginal on $V$ is still Gaussian with block mean and block covariance $\Sigma_{VV}$.</div>
+<div class="example">Partition $x=(x_V,x_M)$ with $V=\{1\}$, $M=\{2\}$, scalar case. Marginal $x_V\mid y\sim\mathcal{N}(\mu_{c,V},\Sigma_{VV})$ uses only the $(1,1)$ entry of $\Sigma$, not the conditional variance of $x_V$ given $x_M$.</div>
+<p class="step"><span class="step-title">Marginal class-conditional.</span></p>
+Block the shared $\Sigma$ and means. For $y=c$,
+\[
+x_V\mid y=c \sim \N(\mu_{c,V},\,\Sigma_{VV}).
+\]
+<span class="why">Marginal of a Gaussian is Gaussian with the corresponding mean and covariance block.</span>
+<p class="step"><span class="step-title">Apply 6.1 on $V$.</span></p>
+\[
+\Pr(y=1\mid x_V)=\sigma(w_V^\top x_V+b_V),
+\]
+\[
+w_V=\Sigma_{VV}^{-1}(\mu_{1,V}-\mu_{0,V})=\Sigma_{VV}^{-1}\Delta_V,
+\]
+\[
+b_V=-\Delta_V^\top\Sigma_{VV}^{-1}\bar\mu_V+\log\frac{\pi}{1-\pi},
+\quad \bar\mu_V=\tfrac12(\mu_{0,V}+\mu_{1,V}).
+\]
+<p class="step"><span class="step-title">Schur complement warning.</span></p>
+$S_{V\mid M}=\Sigma_{VV}-\Sigma_{VM}\Sigma_{MM}^{-1}\Sigma_{MV}$ is the covariance of $x_V$ \emph{given} $x_M$, not the covariance of the marginal on $V$. The masked Bayes rule inverts $\Sigma_{VV}$, not $S_{V\mid M}$.
+<div class="corner">Confusing marginal and conditional covariances is exactly what breaks if you “fill in” missing values and reuse the full-data formula—see 6.2(a).</div>
+<div class="final">
+$x_V\mid y=c\sim\mathcal{N}(\mu_{c,V},\Sigma_{VV})$; Bayes on $V$ uses $w_V=\Sigma_{VV}^{-1}\Delta_V$ and the same logit offset as 6.1 with $V$-blocks. $S_{V\mid M}$ is for conditioning on $x_M$, not for this marginal classifier.
+</div></div>
+</details>
+<details class="qa" id="p6-3-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.2(a)</span></summary>
+<div class="qa-body"><p>Replace missing $x_M$ by $\bar\mu_M$ and evaluate the &lt;em&gt;full-data&lt;/em&gt; affine logit. Compare the $V$-coefficient to the Bayes rule of 6.2; state when they agree.</p></div>
+</details>
+<details class="qa a" id="p6-3-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.2(a)</span></summary>
+<div class="qa-body"><div class="think">Mean imputation plugs $\bar\mu_M$ into the full discriminant as if we had observed the typical missing values. The algebra should peel off what multiplier hits $x_V$ and see whether it equals $\Sigma_{VV}^{-1}\Delta_V$.</div>
+<div class="example">Independent blocks $\Sigma_{VM}=0$: full $w=\Sigma^{-1}\Delta$ has $V$-block $\Sigma_{VV}^{-1}\Delta_V$ only. Imputation does not mix $M$ into the $V$ coefficient, so plug-in matches Bayes on $V$.</div>
+<p class="step"><span class="step-title">Full classifier.</span></p>
+$w=\Sigma^{-1}\Delta$, $b=-w^\top\bar\mu+\log(\pi/(1-\pi))$. Impute $\tilde x=(x_V,\bar\mu_M)$:
+$$\begin{align}
+w^\top\tilde x+b
+&=w_V^\top x_V+w_M^\top\bar\mu_M-w_V^\top\bar\mu_V-w_M^\top\bar\mu_M+\log\frac{\pi}{1-\pi}\\
+&=w_V^\top(x_V-\bar\mu_V)+\log\frac{\pi}{1-\pi}.
+\end{align}$$
+<span class="why">The mask means cancel: imputing at the pooled mean removes the $w_M^\top x_M$ term from the score.</span>
+<p>So the decision depends on $x_V$ through the &lt;em&gt;full&lt;/em&gt; block $w_V=(\Sigma^{-1}\Delta)_V$, not through $\Sigma_{VV}^{-1}\Delta_V$ alone.</p>
+<p class="step"><span class="step-title">Block inverse.</span></p>
+Partition $\Sigma^{-1}$:
+\[
+(\Sigma^{-1})_{VV}=S_{V\mid M}^{-1},\qquad
+(\Sigma^{-1})_{VM}=-S_{V\mid M}^{-1}\Sigma_{VM}\Sigma_{MM}^{-1}.
+\]
+Hence the imputed coefficient on $x_V$ is
+\[
+w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}\Bigl(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M\Bigr).
+\]
+Bayes on $V$ uses $w_V^{\mathrm{Bayes}}=\Sigma_{VV}^{-1}\Delta_V$.
+<p class="step"><span class="step-title">When they match.</span></p>
+Equality $w_V^{\mathrm{plug}}=w_V^{\mathrm{Bayes}}$ for all problems is equivalent to
+\[
+\Sigma_{VM}\Sigma_{MM}^{-1}\Bigl(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V\Bigr)=0.
+\]
+In particular: $\Sigma_{VM}=0$ (missing block uncorrelated with observed), or $\Delta_M=\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V$ (class mean shift on $M$ is the $\Sigma$-regression of the shift on $V$).
+<div class="corner">Imputation uses conditional precision $S_{V\mid M}^{-1}$ and corrects $\Delta_V$ by how $\Delta_M$ aligns with cross-covariance—that mimics “pretend we saw typical $M$” rather than marginalizing $M$ out.</div>
+<div class="final">
+Imputed logit uses $w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M)$ on $(x_V-\bar\mu_V)$. Bayes on $V$ uses $\Sigma_{VV}^{-1}\Delta_V$. They agree iff $\Sigma_{VM}\Sigma_{MM}^{-1}(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V)=0$ (includes $\Sigma_{VM}=0$).
+</div></div>
+</details>
+<details class="qa" id="p6-4-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.3</span></summary>
+<div class="qa-body"><p>Shared-covariance Gaussian classification MLE from data $(x_n,y_n)$: derive $\hat\pi$, $\hat\mu_c$, $\hat\Sigma$ and justify uniqueness when $\hat\Sigma\succ 0$.</p></div>
+</details>
+<details class="qa a" id="p6-4-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.3</span></summary>
+<div class="qa-body"><div class="think">The complete-data likelihood splits into Bernoulli $\pi$ and two Gaussian clouds with one shared $\Sigma$. I maximize each piece, then for $\Sigma$ reduce to a function of eigenvalues only.</div>
+<div class="example">$N=4$ points, two per class in 1D. $\hat\pi=1/2$, means at sample centers, $\hat\sigma^2$ is the pooled average squared distance to class means.</div>
+<p class="step"><span class="step-title">Class prior.</span></p>
+Label log-likelihood $N_1\log\pi+N_0\log(1-\pi)$ has derivative $N_1/\pi-N_0/(1-\pi)=0$, so
+\[
+\hat\pi=\frac{N_1}{N}.
+\]
+<p class="step"><span class="step-title">Class means.</span></p>
+For fixed $\Sigma$, Gaussian log-likelihood in $\mu_c$ is smooth quadratic; derivative gives sample mean
+\[
+\hat\mu_c=\frac{1}{N_c}\sum_{n:y_n=c}x_n,\qquad N_c\ge 1.
+\]
+<p class="step"><span class="step-title">Pooled scatter.</span></p>
+Plugging $\hat\mu_c$ in, the profile over $\Sigma\succ 0$ (up to constants) is
+\[
+L(\Sigma)=-\frac{N}{2}\log\det\Sigma-\frac{N}{2}\tr(\Sigma^{-1}\hat\Sigma),
+\quad \hat\Sigma=\frac{1}{N}\sum_c\sum_{n:y_n=c}(x_n-\hat\mu_c)(x_n-\hat\mu_c)^\top.
+\]
+<p class="step"><span class="step-title">Eigenvalue argument.</span></p>
+Let $\lambda_i>0$ be eigenvalues of $\Sigma^{-1/2}\hat\Sigma\Sigma^{-1/2}$. Then $\tr(\Sigma^{-1}\hat\Sigma)=\sum_i\lambda_i$ and $\log\det\Sigma=\log\det\hat\Sigma-\sum_i\log\lambda_i$, so
+\[
+L(\hat\Sigma)-L(\Sigma)=\frac{N}{2}\sum_{i=1}^D(\lambda_i-1-\log\lambda_i).
+\]
+<span class="why">For $t>0$, $t-1-\log t\ge 0$ with equality only at $t=1$ (derivative $1-1/t$ vanishes at $t=1$, second derivative $1/t^2>0$).</span>
+<p>Thus $L(\Sigma)\le L(\hat\Sigma)$ with equality iff every $\lambda_i=1$, i.e.\ $\Sigma=\hat\Sigma$ when $\hat\Sigma\succ 0$.</p>
+<div class="corner">If pooled scatter is singular (data live in a subspace), $\hat\Sigma$ is not invertible and the MLE over $\Sigma\succ 0$ may not exist in the interior—the homework assumes $\hat\Sigma\succ 0$.</div>
+<div class="final">
+$\hat\pi=N_1/N$; $\hat\mu_c$ = class sample means; $\hat\Sigma=N^{-1}\sum_c\sum_{n:y_n=c}(x_n-\hat\mu_c)(x_n-\hat\mu_c)^\top$. Unique maximizer when $\hat\Sigma\succ 0$.
+</div></div>
+</details>
+<details class="qa" id="p6-5-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.3(a)</span></summary>
+<div class="qa-body"><p>Logistic regression NLL: convexity, behavior under linear separation, contrast with generative MLE 6.3.</p></div>
+</details>
+<details class="qa a" id="p6-5-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.3(a)</span></summary>
+<div class="qa-body"><div class="think">Logistic loss per point is $-y\log\sigma(z)-(1-y)\log(1-\sigma(z))$ with $z=w^\top x+b$. I need second derivatives (Hessian PSD) and what happens if a hyperplane perfectly separates classes—can loss go to $0$ at finite $(w,b)$?</div>
+<div class="example">One point $(x,y)=(1,1)$: loss $\log(1+e^{-z})$. As $z\to+\infty$ loss $\to 0$; at any finite $z$, $\sigma(z)<1$ so loss $>0$. No finite minimizer—only $w\to+\infty$ helps.</div>
+<p class="step"><span class="step-title">Loss and gradient.</span></p>
+\[
+L(w,b)=\sum_{n=1}^N\bigl(\log(1+e^{z_n})-y_n z_n\bigr),\quad z_n=w^\top x_n+b.
+\]
+\[
+\nabla_w L=\sum_n(\sigma(z_n)-y_n)x_n,\qquad \frac{\partial L}{\partial b}=\sum_n(\sigma(z_n)-y_n).
+\]
+<span class="why">Derivative of $\log(1+e^z)$ is $\sigma(z)$; chain rule on $z_n$.</span>
+<p class="step"><span class="step-title">Convexity.</span></p>
+$\sigma'(z)=\sigma(z)(1-\sigma(z))\ge 0$. Each term's Hessian is $\sigma(z_n)(1-\sigma(z_n))\,\varphi_n\varphi_n^\top$ with $\varphi_n=(x_n,1)$, positive semidefinite. Sum over $n$ is PSD, so $L$ is convex.
+<p class="step"><span class="step-title">Separation.</span></p>
+Suppose $(w_0,b_0)$ has $z_n>0$ whenever $y_n=1$ and $z_n<0$ when $y_n=0$. Scale $(w,b)=t(w_0,b_0)$, $t\to\infty$: correct-label logits go to $+\infty$, others to $-\infty$, each summand $\to 0^+$, so $L\to 0$. For finite $(w,b)$, $\sigma(z)\in(0,1)$ strictly, so every term is $>0$ and $L>0$. Infimum $0$ is not attained---no MLE.
+<p class="step"><span class="step-title">Generative contrast.</span></p>
+Gaussian MLE penalizes exploding means through $\tr(\Sigma^{-1}\cdots)$ and $-\log\det\Sigma$. With $\hat\Sigma\succ 0$, the optimum stays finite even if data are linearly separable. Logistic has no covariance normalizer to push back on $\|w\|\to\infty$.
+<div class="corner">Convex plus “loss approaches $0$ but never equals $0$” is the standard separable-data pathology; $t(w_0,b_0)$ with $t\to\infty$ is a minimizing &lt;em&gt;sequence&lt;/em&gt;, not a minimizer.</div>
+<div class="final">
+$L$ is convex (Hessian $\sum_n\sigma(1-\sigma)\varphi_n\varphi_n^\top\succeq 0$). Perfect separation $\Rightarrow$ $L\downarrow 0$ along $t(w_0,b_0)$ but $L>0$ always at finite parameters $\Rightarrow$ no minimizer. Generative Gaussian MLE from 6.3 remains unique with finite $(w,b)$ when $\hat\Sigma\succ 0$.
+</div></div>
+</details>
+<details class="qa" id="p6-6-q">
+<summary><span class="kind">Question</span><span class="summary-title">Homework 1, problem 6.3(b)</span></summary>
+<div class="qa-body"><p>Add penalty $\frac{\lambda}{2}\|w\|^2$ ($\lambda>0$), leave $b$ unpenalized. Prove existence and uniqueness of the minimizer even under separation.</p></div>
+</details>
+<details class="qa a" id="p6-6-a">
+<summary><span class="kind">Walkthrough</span><span class="summary-title">Homework 1, problem 6.3(b)</span></summary>
+<div class="qa-body"><div class="think">The penalty stops $\|w\|$ from racing to infinity. I need strict convexity (unique) and coercivity (minimum attained). Hessian = logistic part + $\lambda I$ on $w$-coordinates.</div>
+<div class="example">1D separable data with penalty: objective $\ge \frac{\lambda}{2}w^2$, so as $|w|\to\infty$ the objective $\to\infty$ even if logistic part $\to 0$. A finite minimizer must exist.</div>
+<p class="step"><span class="step-title">Penalized objective.</span></p>
+\[
+J(w,b)=L(w,b)+\frac{\lambda}{2}\|w\|^2.
+\]
+<p class="step"><span class="step-title">Strict convexity.</span></p>
+Logistic Hessian is PSD. Adding $\lambda I_D$ on the $w$-block makes the Hessian positive definite in any direction with $w\ne 0$.
+<p>For a direction $(0,c)$ with $c\ne 0$ only shifting bias: $\sum_n\sigma(z_n)(1-\sigma(z_n))>0$ if $N\ge 1$ and logits are finite, so curvature in $b$ is positive. Hence $\nabla^2 J\succ 0$ everywhere—at most one minimizer.</p>
+<p class="step"><span class="step-title">Coercivity (existence).</span></p>
+If $\|w\|\to\infty$, then $J\ge \tfrac{\lambda}{2}\|w\|^2\to\infty$ because $L\ge 0$.
+<p>If $w$ bounded but $b\to+\infty$, every class-$0$ point has $z_n\to+\infty$ and $\log(1+e^{z_n})\to\infty$. If $b\to-\infty$, class-$1$ terms blow up. So $J\to\infty$ along all rays to infinity.</p>
+<span class="why">A convex function that tends to $+\infty$ at infinity on $\mathbb{R}^{D+1}$ attains its minimum (can&#x27;t sneak off to infinity).</span>
+<p>With both classes present, separation only makes the unpenalized $L$ small at large $\|w\|$—the penalty forbids that escape.</p>
+<div class="corner">$\lambda=0$ recovers 6.3(a); any $\lambda>0$ is enough for existence, not a particular large value.</div>
+<div class="final">
+$J=L+\frac{\lambda}{2}\|w\|^2$ has Hessian $\sum_n\sigma(1-\sigma)\varphi_n\varphi_n^\top+\lambda \mathrm{diag}(I_D,0)\succ 0$, so strict convexity and unique minimizer. Coercivity: $J\to\infty$ as $\|w\|\to\infty$ or $|b|\to\infty$. Minimizer exists even under separation.
+</div></div>
+</details>
+</section>
+  <section id="notes">
+    <h2>PDF phrasing notes</h2>
+    <ul>
+      <li><strong>1.4 “apply it to (b)”</strong>: apply closed-form Gaussian KL to the pair $(g,q)$.</li>
+      <li><strong>3.3 “compare with (b)”</strong>: restoring both forest edges reproduces the count $70$ of part (a).</li>
+      <li><strong>5.3 “change (b)”</strong>: the variance floor removes the unboundedness of 5.3(a).</li>
+      <li>Lecture JS bound $0\le\mathrm{JS}\le 1$ is sharp in bits; in nats the sharp upper bound is $\ln 2$.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

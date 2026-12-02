@@ -3,8 +3,8 @@
   "title": "How this session works",
   "slides": [
     {
-      "title": "Interactive theory session",
-      "html": "<p class=\"lede\">A bottom-up path from calculus and linear algebra to the mathematics of Homework 1 and Homework 2.</p><aside class=\"box prereq\"><p class=\"box-title\">How to navigate</p><ul><li>Use <strong>Next / Prev</strong>, arrow keys, or Space.</li><li><strong>T</strong> opens the table of contents; <strong>S</strong> opens sources; <strong>F</strong> fullscreen.</li><li>Teal / navy / plum chips under a slide open papers, local PDFs, and videos.</li><li>Modules are ordered bottom-up: finish prerequisites before VAE and flow modules.</li></ul></aside><aside class=\"box intuition\"><p class=\"box-title\">Design of the curriculum</p><p>Each module starts with prerequisites, builds intuition with a picture or tiny example, then states the formal result. Homework proofs are rearrangements of these blocks\u2014not new inventions.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>This is not a math module. It asks: how do you use the interactive DGM session so that Homework 1 and Homework 2 stop feeling like disconnected theorem dumps? The goal is a <strong>bottom-up path</strong> from calculus and linear algebra up through variational bounds and invertible flows \u2014 written like study notes from a Master\u2019s student who is a bit behind, not like a cheat sheet.</p><p>So what is being asked of <em>you</em>? Not to memorize every identity on day one, but to rebuild each move (chain rule \u2192 concave-log inequality \u2192 divergence \u2192 variational bound \u2192 change of variables) until you can explain the tiny numeric example aloud. This meta-deck shows the navigation, the module map, the acronyms you will meet, and the study loop that the later decks assume.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map (even for a meta module)</p><p><strong>Hop 0:</strong> how to navigate slides; walkthrough structure; module \u2192 homework map. <strong>Hop 1:</strong> where lectures/guide/HW walkthroughs live; prerequisite checklist from Lecture 0. <strong>Hop 2:</strong> HW1 vs HW2 topic split; why foundations precede generative-model decks. You need hop 2 because jumping to coding first hides the algebra that HW theory grades.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (platform words)</p><p>A <dfn>module</dfn> is one interactive deck (e.g. 05-kl). A <dfn>walkthrough cluster</dfn> is the fixed slide pattern: orient \u2192 warm-up \u2192 steps+why \u2192 corner \u2192 practice \u2192 HW sample. The <dfn>homework bridge</dfn> (module 10) maps each HW part onto those clusters without pasting full solutions. Forward math acronyms (ELBO, Jensen, KL, \u2026) get one-sentence glosses on the next slide before they appear in the map.</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -17,16 +17,43 @@
           "kind": "local"
         },
         {
-          "label": "Lecture 2 Foundation (local)",
-          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "label": "Lecture 0 Logistics (local)",
+          "href": "../../lectures/DGM_Presentation-0_Logistics.pdf",
           "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Map of modules",
-      "html": "<ol><li><strong>Foundations:</strong> calculus, linear algebra, convexity</li><li><strong>Probability & information:</strong> densities, Bayes, Jensen, KL, Gaussians, Monte Carlo</li><li><strong>Generative models:</strong> latent variables, ELBO, reparameterization, CVAE, hierarchical VAEs</li><li><strong>Flows:</strong> change of variables, coupling, dequantization, Glow</li><li><strong>Homework bridge:</strong> how each HW2 problem uses the blocks above</li></ol><aside class=\"box sources\"><p class=\"box-title\">Where heavier reading lives</p><p>Open papers are mirrored under <code>study/slides/sources/papers/</code>. Books (Tomczak, Murphy, Bishop) are linked externally\u2014buy or use library access; this platform does not redistribute copyrighted books.</p></aside>",
+      "title": "Forward glossary: acronyms you will meet",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">One-sentence glosses (read once, reuse everywhere)</p><p><dfn>Jensen\u2019s inequality</dfn> (for concave \\(\\log\\)): \\(\\log\\mathbb{E}[Y]\\ge\\mathbb{E}[\\log Y]\\), with equality when \\(Y\\) is almost-surely constant \u2014 the inequality that turns an intractable log-marginal into a tractable lower bound. <dfn>KL</dfn> (Kullback\u2013Leibler divergence) \\(D_{\\mathrm{KL}}(q\\|p)=\\mathbb{E}_q[\\log(q/p)]\\) measures how one density differs from another; it is nonnegative and asymmetric. <dfn>ELBO</dfn> (Evidence Lower BOund) is a lower bound on \\(\\log p(x)\\) obtained from Jensen or from rewriting \\(\\log p(x)-D_{\\mathrm{KL}}(q\\|p(\\cdot\\mid x))\\). <dfn>VAE</dfn> (Variational Autoencoder) is a latent-variable model trained by maximizing an ELBO with an encoder network approximating the posterior.</p><p><dfn>Monte Carlo</dfn> (MC) means replacing an expectation by an average of random samples. <dfn>MADE</dfn> (Masked Autoencoder for Distribution Estimation) is an autoregressive net whose masks enforce a valid factorization \u2014 reused later as a flow conditioner. <dfn>RealNVP</dfn> (Real-valued Non-Volume Preserving) is a normalizing-flow architecture built from affine coupling layers with triangular Jacobians. <dfn>Glow</dfn> extends that family with invertible \\(1\\times 1\\) convolutions (learned channel mixes) whose log-determinants need linear-algebra facts times spatial size.</p></aside><aside class=\"box example\"><p class=\"box-title\">Tiny numeric check that the glosses are usable</p><p>Two-point toy: let \\(Y\\) be 1 or 9 each with probability \\(1/2\\). Then \\(\\mathbb{E}[Y]=5\\) so \\(\\log\\mathbb{E}[Y]=\\log 5\\approx 1.61\\), while \\(\\mathbb{E}[\\log Y]=(\\log 1+\\log 9)/2\\approx 1.10\\). The gap is Jensen for concave log \u2014 exactly the move that produces an ELBO when \\(Y=p(x,z)/q(z\\mid x)\\). If that paragraph is fuzzy, reopen modules 03 and 05 before any VAE slide.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why gloss acronyms in a meta deck?</p><p><em>Why:</em> later modules teach each idea in depth, but the session map and HW bridge keep dropping the acronyms as routing keywords. A one-liner here stops \u201cELBO / KL / Glow\u201d from becoming unexplained bold stickers when you are only trying to learn where to click.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up: how a slide cluster is built",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up pattern (every topic deck)</p><p>Pick any later module and you should see the same six roles. <strong>1. Ask / orient</strong> \u2014 restate the goal in plain language. <strong>2. Tiny example</strong> \u2014 numbers or 1-D / 2-D before symbols. <strong>3. Steps + <em>why</em></strong> \u2014 derive; justify non-obvious lines in italic asides. <strong>4. Corner / what-if</strong> \u2014 broken assumptions, \u03b5\u21920, support mismatch. <strong>5. Practice</strong> \u2014 one short check. <strong>6. HW sample</strong> \u2014 short prompt + link to the walkthrough (not the full solution pasted here).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this voice</p><p><em>Why:</em> jumping to the final boxed identity feels productive and then fails on homework. Warm-ups catch the algebra traps before they show up in HW2. The course AGENTS / student-walkthrough standard forbids \u201cby Theorem \u2026\u201d without a local derivation in the same section.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a slide only has a definition?</p><p>Treat that as a bug in the deck, not as success. Deep-teaching modules expand definition-only stubs into hop clusters, quizzes, and playgrounds. If you find a thin slide mid-course, reopen the matching guide chapter instead of memorizing the sticker.</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -34,10 +61,289 @@
           "kind": "local"
         }
       ],
+      "videos": []
+    },
+    {
+      "title": "How to navigate the platform",
+      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Controls (hop 1: where things live)</p><p>Use <strong>Next / Prev</strong>, arrow keys, or Space to move. <strong>T</strong> opens the table of contents; <strong>S</strong> opens sources; <strong>F</strong> fullscreen. Teal / navy / plum chips under a slide open papers, local PDFs, and videos. Modules are ordered bottom-up: finish prerequisites before VAE and flow modules.</p><p>Local PDFs live under <code>lectures/</code>. Detailed homework answers live in <a href=\"../../hw1/theory-solutions.html\">HW1 walkthrough</a> and <a href=\"../../hw2/theory-solutions.html\">HW2 walkthrough</a>. The HTML theory guide is linked as \u201cTheory guide\u201d on many slides. Open papers are mirrored under <code>study/slides/sources/papers/</code> \u2014 books (Tomczak, Murphy, Bishop) are linked externally; this platform does not redistribute copyrighted books.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Trap: skimming only result boxes</p><p>The burgundy \u201ctakeaway\u201d boxes are checkpoints, not substitutes for the warm-up and <em>why</em> slides. If you only read takeaways, HW proofs will feel sudden. Same trap: opening a coding notebook before the matching theory cluster \u2014 library calls hide the algebra.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: sources vs videos chips</p><p><dfn>Sources</dfn> chips point at course PDFs, papers, StatProofBook pages, and guide HTML. <dfn>Videos</dfn> chips point at playlists (3Blue1Brown, MIT probability, CS236 hub). Both are optional depth, not required to finish a first pass \u2014 but they are the citations behind the derivations.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: prerequisites from Lecture 0",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What L0 assumes you already know</p><p>Lecture 0 (Logistics) slide 5 lists prerequisites and says the course is <em>not</em> an introduction to probability or deep learning. Slide 12 names the books: Tomczak <cite>Deep Generative Modeling</cite>, Murphy <cite>PML: Advanced Topics</cite>, Bishop <cite>Deep Learning: Foundations and Concepts</cite>, plus CS236 / Berkeley CS294-style online courses.</p></aside><aside class=\"box example\"><p class=\"box-title\">Concrete checklist (from the study map)</p><p>You should be able to: (1) write joint / conditional / marginal densities and use Bayes + the chain rule; (2) take expectations of functions and apply Jensen for concave \\(\\log\\); (3) know KL is nonnegative, zero iff densities agree a.e., and asymmetric; (4) replace an expectation by a Monte Carlo average; (5) recall that an affine image of a Gaussian is Gaussian (\\(z=\\mu+\\sigma\\varepsilon\\)); (6) compute \\(\\det\\) of a triangular matrix and use \\(\\det(AB)=\\det(A)\\det(B)\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Modules 01\u201306 exist to rebuild those skills in walkthrough voice before Lecture 4/5 identities appear. If a prerequisite line is rusty, jump to that foundation deck \u2014 do not wait until the ELBO slide to discover you forgot Jensen\u2019s equality case.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I am weak on deep learning engineering?</p><p>The coding notebooks scaffold PyTorch around TODOs. Theory still comes first: you can write the ELBO split without training a net. Engineering gaps hurt simulation points, not the written proofs \u2014 but leaving theory for last usually costs both.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 0 Logistics (local)",
+          "href": "../../lectures/DGM_Presentation-0_Logistics.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "web"
+        }
+      ],
       "videos": [
         {
           "label": "Stanford CS236 Deep Generative Models",
           "href": "https://deepgenerativemodels.github.io/"
+        }
+      ]
+    },
+    {
+      "title": "Hop 0: map of modules",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"10\" y=\"20\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"1.5\"/>\n  <text x=\"55\" y=\"45\" text-anchor=\"middle\" font-size=\"11\">01\u201303 foundations</text>\n  <rect x=\"120\" y=\"20\" width=\"100\" height=\"40\" rx=\"6\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"1.5\"/>\n  <text x=\"170\" y=\"45\" text-anchor=\"middle\" font-size=\"11\">04\u201306 prob / KL / MC</text>\n  <rect x=\"250\" y=\"20\" width=\"90\" height=\"40\" rx=\"6\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"1.5\"/>\n  <text x=\"295\" y=\"45\" text-anchor=\"middle\" font-size=\"11\">07 VAE</text>\n  <rect x=\"360\" y=\"20\" width=\"70\" height=\"40\" rx=\"6\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"1.5\"/>\n  <text x=\"395\" y=\"45\" text-anchor=\"middle\" font-size=\"11\">08 hier</text>\n  <rect x=\"450\" y=\"20\" width=\"60\" height=\"40\" rx=\"6\" fill=\"#efe8f4\" stroke=\"#5a3d6e\" stroke-width=\"1.5\"/>\n  <text x=\"480\" y=\"45\" text-anchor=\"middle\" font-size=\"11\">09 flows</text>\n  <line x1=\"100\" y1=\"40\" x2=\"120\" y2=\"40\" stroke=\"#334\" stroke-width=\"2\"/>\n  <line x1=\"220\" y1=\"40\" x2=\"250\" y2=\"40\" stroke=\"#334\" stroke-width=\"2\"/>\n  <line x1=\"340\" y1=\"40\" x2=\"360\" y2=\"40\" stroke=\"#334\" stroke-width=\"2\"/>\n  <line x1=\"430\" y1=\"40\" x2=\"450\" y2=\"40\" stroke=\"#334\" stroke-width=\"2\"/>\n  <rect x=\"180\" y=\"110\" width=\"160\" height=\"50\" rx=\"6\" fill=\"#fff8e8\" stroke=\"#a67c00\" stroke-width=\"1.5\"/>\n  <text x=\"260\" y=\"140\" text-anchor=\"middle\" font-size=\"12\">10 homework bridge</text>\n  <line x1=\"295\" y1=\"60\" x2=\"260\" y2=\"110\" stroke=\"#a67c00\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>\n  <text x=\"260\" y=\"185\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">Bottom-up: foundations \u2192 generative models \u2192 HW map</text>\n</svg><div class=\"cap\">Module dependency sketch. Skip arrows at your peril: variational lower-bound lines assume Jensen/KL; flows assume Jacobians.</div></figure><aside class=\"box result\"><p class=\"box-title\">Five bands</p><p><strong>Foundations:</strong> 01 calculus, 02 linear algebra, 03 convexity. <strong>Probability &amp; information:</strong> 04 densities/Bayes, 05 KL, 06 Gaussians &amp; Monte Carlo. <strong>Generative models:</strong> 07 VAE/ELBO/reparam, 08 hierarchical VAEs, 09 normalizing flows (RealNVP / Glow ideas). <strong>Homework bridge:</strong> 10 maps HW1/HW2 parts onto those clusters. The dashed arrow into 10 means every earlier band can be an entry point when a homework line feels sudden.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">How this showed up in the course</p><p>Lecture 2 builds densities and KL; Lecture 4 turns them into ELBO and reparameterization; Lecture 5 replaces the ELBO with exact likelihood under invertible maps. Homework rearranges these blocks rather than inventing new ones. CS236 is the external parallel curriculum named on L0 \u2014 useful when a local slide is dense, not a substitute for attempting the HW warm-up first.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "web"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: HW1 vs HW2 topics",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why split the two homeworks in your head</p><p>HW1 drills the foundation tools: Gaussian KL algebra, Monte Carlo / importance sampling, MADE / autoregression, information measures. HW2 <em>reuses</em> those tools inside conditional-VAE ELBO proofs, hierarchical latents, flow priors, coupling, dequantization, and Glow\u2019s \\(1\\times 1\\) convolution. If you treat HW2 as brand-new math, you will re-derive HW1 under time pressure.</p></aside><aside class=\"box example\"><p class=\"box-title\">Numeric warm-up: one phrase \u2192 one module</p><p>Phrase: \u201cdiagonal Gaussian KL for \\(q=\\mathcal N(\\mu,\\mathrm{diag}(\\sigma^2))\\) against \\(\\mathcal N(0,I)\\).\u201d Modules: 05-kl (definition + nonnegativity), 06-gaussian-mc (moments / closed form), then 07-vae consumes the formula in the regularization term. Phrase: \u201cfine-code KL inside \\(\\mathbb{E}_{q(z_2\\mid x)}[\\cdot]\\).\u201d Module: 08-hierarchical. Phrase: \u201ctriangular Jacobian of an affine coupling.\u201d Module: 09-flows (+ 02-linear-algebra for \\(\\det\\) facts).</p></aside><aside class=\"box practice\"><p class=\"box-title\">Practice before the playground</p><p>Without looking ahead: name which module owns (a) Jensen for log, (b) reparameterization \\(z=\\mu+\\sigma\\varepsilon\\), (c) Glow log-det with an \\(HW\\) factor. Then check module 10\u2019s tables \u2014 or run the playground two slides ahead.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Worked study loop: HW2 \u00a71.1 in ~25 minutes",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Concrete timing walkthrough (not a solution dump)</p><p>Minute 0\u20133: name the modules aloud \u2014 03/05 for Jensen, 05 for KL identity, 07 for the conditional write-up with label \\(u\\). Minute 3\u20138: rebuild the two-point Jensen numeric check from the glossary slide on paper (no PDF open). Minute 8\u201318: attempt Path A (Jensen on \\(\\log\\mathbb{E}_q[p/q]\\)) and Path B (\\(\\log p(x)-D_{\\mathrm{KL}}\\)) with every density conditioned on \\(u\\). Minute 18\u201322: only if stuck, open the matching 07-vae cluster \u2014 still not the full HW walkthrough. Minute 22\u201325: compare your equality case (constant RV / matching posterior) to what HW2 asks, then decide whether the walkthrough HTML is needed.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why time-box the first attempt</p><p><em>Why:</em> without a clock, \u201cI\u2019ll just peek at the solution\u201d happens at minute two. A 25-minute loop forces the warm-up and the two proof paths into working memory the same way the phrase\u2192module playground forces routing. If you finish early, spend the leftover minutes on the equality-case what-if, not on polishing LaTeX.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if 25 minutes is not enough?</p><p>Stop writing the full proof and diagnose which hop failed. Fuzzy inequality direction \u2192 stay in 03/05. Fuzzy \\(D_{\\mathrm{KL}}(q\\|p)=\\mathbb{E}_q[\\log q-\\log p]\\) algebra \u2192 05. Fuzzy \u201cput \\(u\\) in every factor\u201d \u2192 07\u2019s conditional slides. Do not open Glow papers for \u00a71.1 \u2014 wrong band.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample checkpoint before solutions</p><p>Can you state, in one sentence each, (i) what the ELBO lower-bounds, (ii) when equality holds for Jensen\u2019s path, and (iii) which three module ids you would reopen if the conditional prior \\(p(z\\mid u)\\) notation feels sudden? If any sentence stalls, rerun this loop before <a href=\"../../hw2/theory-solutions.html#p1-1\">HW2 \u00a71.1</a>.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: map phrases to modules",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Interactive check</p><p>The snippet below is a tiny self-test of the same routing skill as the 25-minute loop. Change <code>your_guess</code> deliberately to a wrong module id and re-run \u2014 you should see <code>correct? False</code>. Then restore the right ids for conditional ELBO, hierarchical fine-code KL, and affine-coupling log-det. Naming the cluster before opening solutions is exactly what the homework bridge grades.</p></aside><pre class=\"playground\"># Tiny self-check: map three HW2 phrases to module ids.\n# Edit the right-hand strings, then run. Correct answers print True.\n\nmapping = {\n    \"conditional ELBO with label u\": \"07-vae\",\n    \"fine-code KL inside E_q(z2|x)\": \"08-hierarchical\",\n    \"affine coupling log-det\": \"09-flows\",\n}\n\nyour_guess = {\n    \"conditional ELBO with label u\": \"07-vae\",       # try changing this\n    \"fine-code KL inside E_q(z2|x)\": \"08-hierarchical\",\n    \"affine coupling log-det\": \"09-flows\",\n}\n\nfor phrase, truth in mapping.items():\n    ok = your_guess.get(phrase) == truth\n    print(phrase, \"\u2192\", your_guess.get(phrase), \"| correct?\", ok)\n</pre><aside class=\"box intuition\"><p class=\"box-title\">Why a playground in a meta deck?</p><p><em>Why:</em> orientation without a check becomes a read-only tour. A three-line mapping forces the dependency graph into working memory the same way a numeric Jensen check forces inequality direction into working memory in module 03/05. If all three print True on the first try, invent a fourth phrase from HW2 \u00a75 (Glow / invertible \\(1\\times 1\\)) and decide whether it belongs in 09 alone or 09+02.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases: how studying goes wrong",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if I skip foundations?</p><p>Then every ELBO line looks like \u201cby Jensen.\u201d Without a 1-D Jensen check, the inequality direction and the equality case (constant random variable) stay fuzzy \u2014 and HW2 asks for both. Same story for triangular determinants before coupling Jacobians.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What if I open coding first?</p><p>Notebooks hide the algebra behind library calls. Do the matching theory slide cluster first, then the coding notebook feels like applying a tool you already understand. Part I of the flow notebook is long experimentally; the <em>idea</em> is still RealNVP coupling from the flows deck.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I only memorize the final ELBO split?</p><p>HW2 asks for two proofs and the equality case. Memorizing \\(\\mathcal L=\\mathbb{E}[\\log p(x\\mid z)]-\\mathrm{KL}\\) without Jensen/KL paths fails the write-up. Module 07 rebuilds both Path A and Path B on purpose.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Practice, HW sample, further",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Without looking ahead: name the three calculus skills this course leans on most, and one place each shows up in a VAE or a flow. Hint shape: chain rule; concavity of log; gradients of scalars.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Short hint (not a full solution)</p><p>Chain rule \u2192 reparameterization / backprop through \\(z=\\mu+\\sigma\\varepsilon\\). Concavity of \\(\\log\\) \u2192 Jensen \u2192 ELBO / dequantization bounds. Gradients of scalars \u2192 Gaussian log-likelihood / KL derivatives.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample energy from the homeworks</p><p>Before opening solutions: pick HW2 \u00a71.1 and name which modules you will reopen (hint: calculus/Jensen, probability, KL, VAE). Then use <a href=\"../../hw2/theory-solutions.html#p1-1\">HW2 \u00a71.1 walkthrough</a> only after a first attempt.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Treat every module as a walkthrough cluster, not a definition dump. When stuck on homework, jump to the matching module and rebuild the tiny example first. Next: module 01 calculus \u2014 or skip ahead only if the prerequisite checklist above already feels automatic.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Pre-quiz checklist (write before clicking)</p><p>Close the TOC and, on paper, write: (1) the six walkthrough roles in order \u2014 orient, warm-up, steps+why, corner, practice, HW sample; (2) the keyboard key that opens the table of contents, plus what S and F do; (3) three module ids for a diagonal-Gaussian KL homework line (probability / KL / Gaussians-MC, with VAE only as consumer); (4) one sentence stating what fails if you skip Jensen warm-ups before the ELBO module \u2014 inequality direction and the constant-RV equality case. If any of those four stalls, skim the glossary and navigation slides once more before you touch the quiz widget.</p></aside><aside class=\"box example\"><p class=\"box-title\">Quick self-score rubric</p><p>Give yourself one point per item above. Score 4/4 \u2192 use the quiz as confirmation. Score 2\u20133 \u2192 guess after a 60-second reread of the module-map SVG caption. Score 0\u20131 \u2192 do not click yet; reopen the forward-glossary slide and the 25-minute \u00a71.1 loop instead. The quiz is feedback, not a substitute for that paper checklist.</p></aside><div data-quiz=\"[{\"q\": \"What is the recommended order for a new topic in this session?\", \"choices\": [\"Read the burgundy takeaway box, then skim formulas\", \"Orient \\u2192 tiny numeric warm-up \\u2192 steps with why \\u2192 corner case \\u2192 practice \\u2192 HW sample\", \"Open the coding notebook first, then reverse-engineer the math\", \"Memorize theorem names from Tomczak without local derivations\"], \"answer\": \"Orient \\u2192 tiny numeric warm-up \\u2192 steps with why \\u2192 corner case \\u2192 practice \\u2192 HW sample\", \"why\": \"Every deck is built as a student walkthrough cluster. Takeaways are checkpoints, not substitutes for warm-ups and why-asides.\"}, {\"q\": \"You are stuck on HW2 \\u00a71.3 (diagonal Gaussian KL). Which three modules should you reopen first?\", \"choices\": [\"00-session, 08-hierarchical, 09-flows\", \"04-probability (expectations), 05-kl, 06-gaussian-mc \\u2014 then consume the closed form in 07-vae\", \"Only 09-flows, because Gaussians appear in Glow\", \"Only Lecture 5 PDFs\"], \"answer\": \"04-probability (expectations), 05-kl, 06-gaussian-mc \\u2014 then consume the closed form in 07-vae\", \"why\": \"The closed-form KL is probability + KL algebra + Gaussian moments. The VAE module uses the result; it does not re-derive the integral.\"}, {\"q\": \"Keyboard: which key opens the table of contents in this slide platform?\", \"choices\": [\"T\", \"Q\", \"Esc\", \"Enter\"], \"answer\": \"T\", \"why\": \"T = TOC, S = sources, F = fullscreen. Arrow keys / Space / Next\\u2013Prev move slides.\"}, {\"q\": \"What fails if you skip Jensen warm-ups before the ELBO module?\", \"choices\": [\"Nothing \\u2014 ELBO formulas are self-contained stickers\", \"Inequality direction and equality case (constant RV) stay fuzzy; HW2 asks for both\", \"Only the flow Jacobian proofs fail\", \"Only the coding notebooks break\"], \"answer\": \"Inequality direction and equality case (constant RV) stay fuzzy; HW2 asks for both\", \"why\": \"ELBO Path A is literally Jensen on log. Without a 1-D check, \\u201cby Jensen\\u201d becomes a black box \\u2014 forbidden by the course walkthrough standard.\"}]\"></div><aside class=\"box result\"><p class=\"box-title\">After the quiz \u2014 remediation routes</p><p>Missed walkthrough order \u2192 reread the warm-up cluster slide; the burgundy takeaway boxes are checkpoints, not the whole method. Missed TOC key \u2192 spend thirty seconds pressing T / S / F on this deck until muscle memory sticks. Missed the KL module trio \u2192 reopen hop 2\u2019s phrase\u2192module examples, then the playground. Missed the Jensen-skip failure mode \u2192 redo the two-point numeric check on the glossary slide. If navigation is clear but the HW map is fuzzy, skim module 10 next. If prerequisites feel shaky, start at 01\u201306 in order. If you are ready for generative models, 07 \u2192 08 \u2192 09 is the spine of HW2.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 0 Logistics (local)",
+          "href": "../../lectures/DGM_Presentation-0_Logistics.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "What is the recommended order for a new topic in this session?",
+          "choices": [
+            "Read the burgundy takeaway box, then skim formulas",
+            "Orient \u2192 tiny numeric warm-up \u2192 steps with why \u2192 corner case \u2192 practice \u2192 HW sample",
+            "Open the coding notebook first, then reverse-engineer the math",
+            "Memorize theorem names from Tomczak without local derivations"
+          ],
+          "answer": "Orient \u2192 tiny numeric warm-up \u2192 steps with why \u2192 corner case \u2192 practice \u2192 HW sample",
+          "why": "Every deck is built as a student walkthrough cluster. Takeaways are checkpoints, not substitutes for warm-ups and why-asides."
+        },
+        {
+          "q": "You are stuck on HW2 \u00a71.3 (diagonal Gaussian KL). Which three modules should you reopen first?",
+          "choices": [
+            "00-session, 08-hierarchical, 09-flows",
+            "04-probability (expectations), 05-kl, 06-gaussian-mc \u2014 then consume the closed form in 07-vae",
+            "Only 09-flows, because Gaussians appear in Glow",
+            "Only Lecture 5 PDFs"
+          ],
+          "answer": "04-probability (expectations), 05-kl, 06-gaussian-mc \u2014 then consume the closed form in 07-vae",
+          "why": "The closed-form KL is probability + KL algebra + Gaussian moments. The VAE module uses the result; it does not re-derive the integral."
+        },
+        {
+          "q": "Keyboard: which key opens the table of contents in this slide platform?",
+          "choices": [
+            "T",
+            "Q",
+            "Esc",
+            "Enter"
+          ],
+          "answer": "T",
+          "why": "T = TOC, S = sources, F = fullscreen. Arrow keys / Space / Next\u2013Prev move slides."
+        },
+        {
+          "q": "What fails if you skip Jensen warm-ups before the ELBO module?",
+          "choices": [
+            "Nothing \u2014 ELBO formulas are self-contained stickers",
+            "Inequality direction and equality case (constant RV) stay fuzzy; HW2 asks for both",
+            "Only the flow Jacobian proofs fail",
+            "Only the coding notebooks break"
+          ],
+          "answer": "Inequality direction and equality case (constant RV) stay fuzzy; HW2 asks for both",
+          "why": "ELBO Path A is literally Jensen on log. Without a 1-D check, \u201cby Jensen\u201d becomes a black box \u2014 forbidden by the course walkthrough standard."
         }
       ]
     }

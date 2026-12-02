@@ -3,8 +3,8 @@
   "title": "Hierarchical VAEs",
   "slides": [
     {
-      "title": "Why two latents?",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>ELBO\u2013KL identity; chain rule for three variables.</p></aside>\\[p(x,z_1,z_2)=p(z_2)p(z_1\\mid z_2)p(x\\mid z_1),\\quad x\\perp z_2\\mid z_1.\\]<aside class=\"box intuition\"><p class=\"box-title\">Coarse then fine</p><p>\\(z_2\\) picks a style family; \\(z_1\\) fills in strokes; pixels depend on \\(z_1\\) only.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>One latent can be too blunt: a single code has to explain both coarse structure and fine detail. Hierarchical VAEs stack latents so a coarse code \\(z_2\\) shapes a fine code \\(z_1\\), which then shapes \\(x\\). The real question is not \u201cmore latents = better samples\u201d \u2014 it is: write the ELBO for the pair, see why one KL sits inside an expectation, and compare honestly to a one-layer bound.</p><p>This module treats \\((z_1,z_2)\\) as one big latent for the ordinary ELBO\u2013KL identity, then expands using generative and variational factorizations. That is exactly Homework 2 problem 2.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> hierarchical generative model; hierarchical ELBO; comparison to one-layer. <strong>Hop 1:</strong> conditional prior \\(p(z_1\\mid z_2)\\); matching inference factorization; amortized encoders at each level. <strong>Hop 2:</strong> single-layer ELBO\u2013KL identity; chain rule for three variables; tower property / nested expectations; KL chain decomposition. You need hop 2 because every hierarchical line is those tools applied to a pair \u2014 not a new black-box theorem.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <dfn>hierarchical VAE</dfn> is a latent-variable model with stacked codes (here two). The <dfn>coarse code</dfn> \\(z_2\\) is higher in the generative chain; the <dfn>fine code</dfn> \\(z_1\\) sits closer to \\(x\\). <dfn>Conditional independence</dfn> \\(x\\perp z_2\\mid z_1\\) means: once strokes are fixed, the family label adds nothing about pixels.</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -12,16 +12,302 @@
           "kind": "local"
         },
         {
-          "label": "Tomczak \u00a75.5.2 (book)",
-          "href": "https://github.com/jmtomczak/intro_dgm"
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Hierarchical ELBO",
-      "html": "<p>Treat \\((z_1,z_2)\\) as one latent; expand the joint:</p>\\[\\mathcal{L}_H=\\mathbb{E}[\\log p(x\\mid z_1)]-\\mathrm{KL}(q(z_2\\mid x)\\| p(z_2))-\\mathbb{E}_{q(z_2\\mid x)}[\\mathrm{KL}(q(z_1\\mid z_2,x)\\| p(z_1\\mid z_2))].\\]<aside class=\"box intuition\"><p class=\"box-title\">Why the outer expectation?</p><p>The fine-code KL is a function of the random coarse code, so it must be averaged.</p></aside>",
+      "title": "History: Ladder VAEs and stacked latents",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did this idea show up?</p><p>S\u00f8nderby, Raiko, Maal\u00f8e, S\u00f8nderby &amp; Winther\u2019s <cite>Ladder Variational Autoencoders</cite> (NeurIPS 2016; arXiv:1602.02282) popularized a practical hierarchical VAE with top-down inference that recursively corrects the generative prior using approximate likelihood information \u2014 their Fig.&nbsp;1 contrasts bottom-up-only inference with the ladder path on an identical generative model. Earlier and parallel work stacks latents for feature hierarchies; the Ermon-group blog \u201cLearning Hierarchical Features from Generative Models\u201d walks the factorization \\(p(x\\mid z)=p(x\\mid z_1)\\prod_\\ell p(z_\\ell\\mid z_{\\ell+1})\\) in plain language.</p><p>Kingma &amp; Welling\u2019s VAE tutorial discusses deeper latent hierarchies as an extension of the single-layer story. Murphy\u2019s PML2 chapter on VAEs and Tomczak \u00a75.5.2.1 (two-level VAEs) are the outside readings named on the course study map for HW2 problem 2.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">How this showed up in our course</p><p>Lecture 4 builds the single-latent ELBO\u2013KL identity. Hierarchical discussion reuses that template on a pair. HW2 problem 2 asks for the decomposed three-term ELBO and for the comparison / variational prior representation in 2.2. Diffusion models later in the course are also hierarchical latents \u2014 but they are <em>not</em> the model in problem 2; leave them until this homework is done.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Canonical paper trail: Ladder VAE (2016) + Tomczak \u00a75.5.2 for the two-level ELBO algebra this homework grades. Course spine: Lecture 4 identity + guide chapter Hierarchical latents.</p></aside>",
       "sources": [
+        {
+          "label": "S\u00f8nderby et al. Ladder VAE (arXiv:1602.02282)",
+          "href": "https://arxiv.org/abs/1602.02282",
+          "kind": "web"
+        },
+        {
+          "label": "Ladder VAE NeurIPS PDF",
+          "href": "https://proceedings.neurips.cc/paper_files/paper/2016/file/6ae07dcb33ec3b7c814df797cbda0f87-Paper.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Ermon group \u2014 hierarchical features blog",
+          "href": "https://ermongroup.github.io/blog/hierarchy/",
+          "kind": "web"
+        },
+        {
+          "label": "Kingma & Welling VAE tutorial (local)",
+          "href": "./sources/papers/kingma-welling-vae-tutorial.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "Murphy PML2 (HTML)",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: chain rule for three variables",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: chain rule</p><p>For random variables \\(A,B,C\\) with a joint density (or mass), the <strong>chain rule</strong> says \\(p(a,b,c)=p(a)\\,p(b\\mid a)\\,p(c\\mid a,b)\\) (any variable order works if conditionals match). You need this because the hierarchical joint is literally a three-factor chain: \\(p(z_2)p(z_1\\mid z_2)p(x\\mid z_1)\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up: three binary bits</p><p>Let \\(Z_2,Z_1,X\\in\\{0,1\\}\\) with \\(p(z_2=1)=1/2\\), \\(p(z_1=1\\mid z_2)=0.2+0.5 z_2\\) (so 0.2 if \\(z_2=0\\), 0.7 if \\(z_2=1\\)), and \\(p(x=1\\mid z_1)=0.1+0.7 z_1\\). Then one joint atom is \\(p(0,0,1)=p(z_2=0)p(z_1=0\\mid 0)p(x=1\\mid 0)=(1/2)(0.8)(0.1)=0.04\\). No new idea \u2014 just multiply conditionals.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Conditional independence as a missing arrow</p><p><em>Why</em> write \\(p(x\\mid z_1)\\) instead of \\(p(x\\mid z_1,z_2)\\)? Because we assume \\(x\\perp z_2\\mid z_1\\): the second argument drops. Graphically that is \u201cno direct arrow from \\(z_2\\) to \\(x\\).\u201d HW2 writes that independence into the model statement.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we keep p(x|z\u2081,z\u2082)?</p><p>The algebra still works, but reconstruction depends on both codes and the three-term split changes. The course homework uses the cleaner factorization so reconstruction is only a function of \\(z_1\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: tower property (nested expectations)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why nested expectations appear</p><p>When we write \\(\\mathbb{E}_{q(z_2\\mid x)}[\\mathrm{KL}(q(z_1\\mid z_2,x)\\| p(z_1\\mid z_2))]\\), we are using the fact that an expectation of a conditional expectation is the joint expectation. That is the <strong>law of total expectation</strong> (tower property): \\(\\mathbb{E}[\\mathbb{E}[U\\mid V]]=\\mathbb{E}[U]\\). StatProofBook\u2019s page is the proof pointer; we sketch it locally.</p></aside><aside class=\"box def\"><p class=\"box-title\">Local derivation (discrete)</p><p>Let \\(U=f(Z_1,Z_2)\\) and sum over a finite support. \\(\\mathbb{E}[\\mathbb{E}[U\\mid Z_2]]=\\sum_{z_2} q(z_2)\\Big(\\sum_{z_1} q(z_1\\mid z_2) f(z_1,z_2)\\Big)=\\sum_{z_1,z_2} q(z_1,z_2) f(z_1,z_2)=\\mathbb{E}[U]\\). <em>Why</em> the parentheses move: multiplying \\(q(z_2)q(z_1\\mid z_2)\\) rebuilds the joint mass \u2014 that is the definition of the conditional.</p></aside><aside class=\"box example\"><p class=\"box-title\">Tiny numbers</p><p>Let \\(Z_2\\in\\{0,1\\}\\) equally likely, and \\(U=Z_2+1\\) (so \\(U\\) is already a function of \\(Z_2\\)). Then \\(\\mathbb{E}[U\\mid Z_2]=Z_2+1\\) and \\(\\mathbb{E}[\\mathbb{E}[U\\mid Z_2]]=\\tfrac12(1)+\\tfrac12(2)=1.5=\\mathbb{E}[U]\\). When \\(U\\) is a KL that depends on \\(Z_2\\), the same move produces the outer expectation in \\(\\mathcal L_H\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Students often ask \u201cwhy not plug in the mean of \\(z_2\\)?\u201d Because KL is nonlinear in the conditional distributions: averaging the KL is not the KL at the average. The tower property tells you which average the joint ELBO actually wrote.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 law of total expectation",
+          "href": "https://statproofbook.github.io/P/mean-tot.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: single-layer ELBO reminder",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: ELBO\u2013KL identity (one latent)</p><p>For a single latent \\(z\\) and variational \\(q(z\\mid x)\\), the ELBO\u2013KL identity states that the log evidence splits into a tractable lower bound plus a nonnegative gap:</p></aside>\\[\\log p(x)=\\mathcal L(x)+\\mathrm{KL}\\big(q(z\\mid x)\\| p(z\\mid x)\\big),\\]<p>with \\(\\mathcal L(x)=\\mathbb{E}_q[\\log p(x,z)-\\log q(z\\mid x)]\\). Because KL\\(\\ge 0\\), \\(\\mathcal L\\le\\log p\\), with equality iff \\(q\\) matches the true posterior almost everywhere. Module 07 derived this two ways (Jensen path and KL path); here we only need the identity as a reusable tool \u2014 not a black-box name.</p><aside class=\"box example\"><p class=\"box-title\">Reconstruction \u2212 KL form</p><p>Expanding the joint \\(p(x,z)=p(x\\mid z)p(z)\\) yields \\(\\mathcal L=\\mathbb{E}_q[\\log p(x\\mid z)]-\\mathrm{KL}(q(z\\mid x)\\| p(z))\\). Read it as \u201chow well we reconstruct, minus how far the encoder strays from the prior.\u201d Hierarchical ELBO is the same split after substituting a <em>longer</em> factorization for the joint \u2014 the reconstruction piece still looks like \\(\\mathbb{E}[\\log p(x\\mid z_1)]\\), while the KL piece splits across coarse and fine codes.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Bridge into hop 0</p><p><em>Why</em> start from the single-layer identity? Because treating \\((z_1,z_2)\\) as one big latent means we inherit \\(\\log p(x)-\\mathcal L_H=\\mathrm{KL}(q(z_1,z_2\\mid x)\\|p(z_1,z_2\\mid x))\\) for free \u2014 then the work is only expanding \\(\\mathcal L_H\\) with chain-rule factorizations. If this slide feels unfamiliar, you are missing hop 2, not \u201chierarchical magic.\u201d</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if you never saw Path B?</p><p>Reopen module 07\u2019s KL-identity slide before continuing. Hierarchical homework assumes that gap-equals-KL move is muscle memory. A common failure mode is rewriting \\(\\mathcal L_H\\) from scratch with Jensen while forgetting that the gap is still a joint KL on the pair.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: hierarchical generative model",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 460 210\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"80\" cy=\"40\" r=\"22\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n  <text x=\"80\" y=\"45\" text-anchor=\"middle\" font-size=\"14\">z\u2082</text>\n  <text x=\"80\" y=\"78\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">coarse</text>\n  <circle cx=\"80\" cy=\"120\" r=\"22\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n  <text x=\"80\" y=\"125\" text-anchor=\"middle\" font-size=\"14\">z\u2081</text>\n  <text x=\"80\" y=\"158\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">fine</text>\n  <circle cx=\"80\" cy=\"185\" r=\"0\"/>\n  <circle cx=\"80\" cy=\"190\" r=\"22\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"80\" y=\"195\" text-anchor=\"middle\" font-size=\"14\">x</text>\n  <line x1=\"80\" y1=\"62\" x2=\"80\" y2=\"98\" stroke=\"#334\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <line x1=\"80\" y1=\"142\" x2=\"80\" y2=\"168\" stroke=\"#334\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <text x=\"200\" y=\"50\" font-size=\"12\" fill=\"#555\">p(z\u2082)</text>\n  <text x=\"200\" y=\"125\" font-size=\"12\" fill=\"#555\">p(z\u2081|z\u2082)</text>\n  <text x=\"200\" y=\"195\" font-size=\"12\" fill=\"#555\">p(x|z\u2081)  \u00b7  x \u22a5 z\u2082 | z\u2081</text>\n  <circle cx=\"360\" cy=\"40\" r=\"20\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"45\" text-anchor=\"middle\" font-size=\"12\">q(z\u2082|x)</text>\n  <circle cx=\"360\" cy=\"120\" r=\"20\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"125\" text-anchor=\"middle\" font-size=\"11\">q(z\u2081|z\u2082,x)</text>\n  <line x1=\"340\" y1=\"50\" x2=\"110\" y2=\"50\" stroke=\"#1d6a5a\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>\n  <line x1=\"340\" y1=\"120\" x2=\"110\" y2=\"120\" stroke=\"#1d6a5a\" stroke-width=\"1.5\" stroke-dasharray=\"4 3\"/>\n  <defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n    <path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#334\"/></marker></defs>\n</svg><div class=\"cap\">Solid: generative factorization. Dashed: variational factorization matching HW2 problem 2.</div></figure><aside class=\"box def\"><p class=\"box-title\">Generative factorization</p><p>The model HW2 writes down is</p></aside>\\[p_\\theta(x,z_1,z_2)=p_\\theta(z_2)\\,p_\\theta(z_1\\mid z_2)\\,p_\\theta(x\\mid z_1),\\]<p>with conditional independence \\(x\\perp z_2\\mid z_1\\). Intuition story: \\(z_2\\) = \u201cdigit family,\u201d \\(z_1\\) = \u201cstroke plan,\u201d \\(x\\) = pixels. Once strokes are fixed, the family label adds nothing about pixels.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up story continued</p><p>Sampling is top-down: draw \\(z_2\\sim p(z_2)\\), then \\(z_1\\sim p(z_1\\mid z_2)\\), then \\(x\\sim p(x\\mid z_1)\\). That matches the solid arrows in the diagram. Inference will need dashed arrows going the other way \u2014 approximate posteriors \u2014 because the true joint posterior is intractable for neural decoders. Notice there is no solid arrow from \\(z_2\\) to \\(x\\>: that missing edge is exactly \\(x\\perp z_2\\mid z_1\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why conditional independence</p><p><em>Why:</em> it matches the generative factorization HW2 writes down, and it makes reconstruction depend only on \\(z_1\\). Without it, every ELBO term would carry both latents and the comparison to a one-layer bound gets messier. You need this hop because the three-term split\u2019s first term is \\(\\mathbb{E}[\\log p(x\\mid z_1)]\\) \u2014 that formula is illegal unless the independence assumption holds.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Ermon group \u2014 hierarchical features blog",
+          "href": "https://ermongroup.github.io/blog/hierarchy/",
+          "kind": "web"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "HW2 theory PDF",
+          "href": "../../hw2/theory/DGM-HW2.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: inference factorization (bottom-up vs ladder)",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Variational family in HW2</p><p>Inference uses a matching factorization</p></aside>\\[q_\\phi(z_1,z_2\\mid x)=q_\\phi(z_2\\mid x)\\,q_\\phi(z_1\\mid z_2,x).\\]<p>Read left to right: first guess the coarse code from the image, then guess the fine code given both the image and the coarse code. Both factors are typically diagonal Gaussians with neural means/variances (<dfn>amortized inference</dfn>: one encoder network per factor, shared across the dataset).</p><aside class=\"box think\"><p class=\"box-title\">Bottom-up vs top-down / ladder</p><p>A purely bottom-up scheme predicts every latent from \\(x\\) (and maybe lower latents) without using the generative prior\u2019s top-down structure. Ladder VAEs instead let approximate likelihood information correct the generative prior recursively when forming \\(q\\) \u2014 same generative model, richer inference path (S\u00f8nderby et al., Fig.&nbsp;1). HW2\u2019s algebra does not force the ladder parameterization; it only needs some factorized \\(q\\) of the form above. Papers such as <cite>Hierarchical VAEs Know What They Don\u2019t Know</cite> (arXiv:2102.08248) catalogue bottom-up vs top-down \\(q\\) factorizations while still training with an ELBO.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Same joint, richer latent</p><p>Treat \\((z_1,z_2)\\) as one big latent for the ordinary ELBO\u2013KL identity; then expand using the factorizations. The inference diagram\u2019s dashed arrows are exactly those \\(q\\) factors.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if q ignores z\u2082 in the fine encoder?</p><p>If \\(q(z_1\\mid z_2,x)=q(z_1\\mid x)\\), you threw away the conditional prior\u2019s dependence structure. The fine KL may stay large for every \\(z_2\\), hurting \\(\\mathcal L_H\\).</p></aside>",
+      "sources": [
+        {
+          "label": "S\u00f8nderby et al. Ladder VAE (arXiv:1602.02282)",
+          "href": "https://arxiv.org/abs/1602.02282",
+          "kind": "web"
+        },
+        {
+          "label": "Hierarchical VAEs Know What They Don\u2019t Know",
+          "href": "https://arxiv.org/abs/2102.08248",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hierarchical ELBO \u2014 derivation",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Start from the pair identity</p><p>Apply the single-latent ELBO\u2013KL identity to the pair \\((z_1,z_2)\\). Mentally rename \u201cthe latent\u201d to \u201cthe pair\u201d and copy the same gap equation:</p></aside>\\[\\log p_\\theta(x)=\\mathcal L_H(x)+\\mathrm{KL}\\big(q_\\phi(z_1,z_2\\mid x)\\|p_\\theta(z_1,z_2\\mid x)\\big),\\]<p>where \\(\\mathcal L_H=\\mathbb{E}_q[\\log p(x,z_1,z_2)-\\log q(z_1,z_2\\mid x)]\\). Nothing new yet \u2014 only a larger latent. The homework\u2019s first ask is exactly this recognition: hierarchical ELBO is ordinary ELBO on a bigger code.</p><aside class=\"box step\"><p class=\"box-title\">Substitute factorizations</p><p>Plug in \\(p=p(z_2)p(z_1\\mid z_2)p(x\\mid z_1)\\) and \\(q=q(z_2\\mid x)q(z_1\\mid z_2,x)\\). Expand every log, then group terms that depend only on \\(z_2\\), terms that are conditional on \\(z_2\\), and leftover reconstruction:</p></aside>\\[\\begin{aligned}\\mathcal L_H=&\\mathbb{E}_q[\\log p(x\\mid z_1)]-\\mathrm{KL}\\big(q(z_2\\mid x)\\| p(z_2)\\big)\\\\&-\\mathbb{E}_{q(z_2\\mid x)}\\Big[\\mathrm{KL}\\big(q(z_1\\mid z_2,x)\\| p(z_1\\mid z_2)\\big)\\Big].\\end{aligned}\\]<aside class=\"box intuition\"><p class=\"box-title\">Read each line (why)</p><p><em>Why</em> reconstruction only depends on \\(z_1\\): \\(x\\perp z_2\\mid z_1\\), so \\(\\log p(x\\mid z_1)\\) never sees \\(z_2\\). <em>Why</em> a coarse KL: the \\(\\log p(z_2)-\\log q(z_2\\mid x)\\) pieces are exactly the definition of \\(\\mathrm{KL}(q(z_2\\mid x)\\| p(z_2))\\). <em>Why</em> the outer expectation: the fine-code KL is a function of the random coarse code, so the joint forces an average under \\(q(z_2\\mid x)\\) \u2014 tower property from the hop-2 slide. Freezing one \\(z_2\\) would describe a different, degenerate inference distribution.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Common algebra slip</p><p>Do not replace \\(\\mathbb{E}_{q(z_2)}[\\mathrm{KL}(\\cdot\\mid z_2)]\\) by \\(\\mathrm{KL}\\) at \\(\\mathbb{E}[z_2]\\). KL is not linear in that sense. Also watch signs: both KL terms enter \\(\\mathcal L_H\\) with a minus, because they came from \\(-\\log q\\) pieces in the ELBO definition.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Numerical toy: discrete hierarchical ELBO",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">End-to-end numbers (before the playground)</p><p>Take binary \\(z_2,z_1,x\\) with \\(p(z_2)=(\\tfrac12,\\tfrac12)\\), \\(p(z_1\\mid z_2=0)=(0.8,0.2)\\), \\(p(z_1\\mid z_2=1)=(0.3,0.7)\\), \\(p(x=1\\mid z_1=0)=0.1\\), \\(p(x=1\\mid z_1=1)=0.8\\). There are only eight joint atoms, so you can sum \\(p(z_2)p(z_1\\mid z_2)p(x\\mid z_1)\\) by hand to get \\(p(x=1)\\). With a variational \\(q(z_2\\mid x=1)=(0.4,0.6)\\) and fine conditionals \\(q(z_1\\mid z_2,x)\\) that are <em>not</em> equal to \\(p(z_1\\mid z_2)\\), the three-term \\(\\mathcal L_H\\) is strictly below \\(\\log p(x)\\). The playground on the next slide prints recon, coarse KL, averaged fine KL, and the gap so you can watch each term move when you edit \\(q\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">What to watch for</p><p><em>Why</em> enumerate? Because with eight joint atoms you can compute the exact joint posterior and see the gap equal \\(\\mathrm{KL}(q\\|\\text{true joint posterior})\\) \u2014 the same identity as module 07\u2019s discrete ELBO playground, now with two latents. If the printed gap ever goes negative, a sign error crept into the three-term split.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Before running code</p><p>On paper: if you set \\(q(z_1\\mid z_2,x)=p(z_1\\mid z_2)\\) for every \\(z_2\\), which term of \\(\\mathcal L_H\\) vanishes? (Answer: the averaged fine KL.) Does that make \\(\\mathcal L_H=\\log p\\)? Only if the coarse \\(q(z_2\\mid x)\\) also matches the true marginal posterior \u2014 both factors of the joint must match. That is the equality case of the pair identity, not a property of the fine KL alone.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: discrete L_H and the gap",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Run the three-term split</p><p>This Pyodide playground enumerates the toy above, prints \\(p(x)\\), \\(\\mathcal L_H\\), and the nonnegative gap. Try editing \\(q\\) toward the true posterior factors and watch the gap shrink; try a terrible fine conditional and watch \\(\\mathbb{E}[\\mathrm{KL}_{\\mathrm{fine}}]\\) dominate.</p></aside><pre class=\"playground\">import math\n\n# Discrete hierarchical toy (all variables binary).\n# Generative: p(z2), p(z1|z2), p(x|z1) with x \u22a5 z2 | z1.\np_z2 = {0: 0.5, 1: 0.5}\np_z1_given_z2 = {\n    0: {0: 0.8, 1: 0.2},\n    1: {0: 0.3, 1: 0.7},\n}\np_x_given_z1 = {\n    0: {0: 0.9, 1: 0.1},  # P(x|z1)\n    1: {0: 0.2, 1: 0.8},\n}\n\n# Fix observed x=1. Build joint q(z1,z2|x) factorized as q(z2|x) q(z1|z2,x).\nq_z2 = {0: 0.4, 1: 0.6}\nq_z1_given_z2 = {\n    0: {0: 0.5, 1: 0.5},\n    1: {0: 0.25, 1: 0.75},\n}\n\nx = 1\n# Exact p(x) by enumerating latents\np_x = 0.0\nfor z2 in (0, 1):\n    for z1 in (0, 1):\n        joint = p_z2[z2] * p_z1_given_z2[z2][z1] * p_x_given_z1[z1][x]\n        p_x += joint\n\n# Hierarchical ELBO terms\nrecon = 0.0\nkl_coarse = 0.0\nkl_fine_avg = 0.0\nfor z2 in (0, 1):\n    kl_coarse += q_z2[z2] * math.log(q_z2[z2] / p_z2[z2])\n    # fine KL at this z2\n    kl_f = 0.0\n    for z1 in (0, 1):\n        q = q_z1_given_z2[z2][z1]\n        p = p_z1_given_z2[z2][z1]\n        kl_f += q * math.log(q / p)\n        recon += q_z2[z2] * q * math.log(p_x_given_z1[z1][x])\n    kl_fine_avg += q_z2[z2] * kl_f\n\nL_H = recon - kl_coarse - kl_fine_avg\nprint(\"p(x=1) =\", round(p_x, 4))\nprint(\"log p(x) =\", round(math.log(p_x), 4))\nprint(\"L_H =\", round(L_H, 4))\nprint(\"gap = log p - L_H =\", round(math.log(p_x) - L_H, 4), \"(\u2265 0)\")\nprint(\"coarse KL =\", round(kl_coarse, 4))\nprint(\"E[fine KL] =\", round(kl_fine_avg, 4))\n</pre><aside class=\"box result\"><p class=\"box-title\">Checkpoint</p><p>If gap printed negative, a coding bug crept in \u2014 KL terms must enter with minus signs in \\(\\mathcal L_H\\). If gap is positive and shrinks as \\(q\\to p(\\cdot\\mid x)\\), you have verified the identity on a finite support.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 law of total expectation",
+          "href": "https://statproofbook.github.io/P/mean-tot.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Compare to one-layer bound (HW2 \u00a72.2)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Same marginal on z\u2081, two bounds</p><p>Let \\(q(z_1\\mid x)\\) be the marginal of the variational joint, and define the ordinary one-layer ELBO that uses only \\(z_1\\) with prior \\(p(z_1)\\):</p></aside>\\[\\mathcal L_M=\\mathbb{E}_{q(z_1\\mid x)}[\\log p(x\\mid z_1)]-\\mathrm{KL}\\big(q(z_1\\mid x)\\| p(z_1)\\big).\\]<aside class=\"box step\"><p class=\"box-title\">Rewrite q and expand</p><p>Factor \\(q=q(z_1\\mid x)q(z_2\\mid z_1,x)\\) and \\(p(z_1,z_2)=p(z_1)p(z_2\\mid z_1)\\). Expanding \\(\\mathcal L_H\\) yields</p></aside>\\[\\mathcal L_H=\\mathcal L_M-\\mathbb{E}_{q(z_1\\mid x)}\\Big[\\mathrm{KL}\\big(q(z_2\\mid z_1,x)\\| p(z_2\\mid z_1)\\big)\\Big].\\]<aside class=\"box intuition\"><p class=\"box-title\">What this is saying</p><p>The subtracted term is nonnegative, so \\(\\mathcal L_H\\le\\mathcal L_M\\). Equality iff \\(q(z_2\\mid z_1,x)=p(z_2\\mid z_1)\\) almost everywhere. For fixed marginal \\(q(z_1\\mid x)\\), that true conditional is exactly the unique maximizer of \\(\\mathcal L_H\\). <em>Why</em> this matters for homework and for research intuition: adding a second latent does <strong>not</strong> automatically raise the ELBO. A bad variational family for \\(z_2\\mid z_1,x\\) can make the hierarchical bound <em>worse</em> than a carefully tuned one-layer bound. The math is honest about that cost \u2014 Tomczak \u00a75.5.2.1 makes the same point.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Intractable marginal prior p(z\u2081)</p><p>Often \\(p(z_1)=\\int p(z_1\\mid z_2)p(z_2)\\,dz_2\\) has no closed form, so the one-layer prior KL against \\(p(z_1)\\) is itself awkward. HW2 \u00a72.2 asks for a variational representation: for an arbitrary positive auxiliary \\(r(z_2\\mid z_1)\\),</p>\\[\\log p(z_1)=\\mathbb{E}_r[\\log p(z_1\\mid z_2)]-\\mathrm{KL}(r\\| p(z_2))+\\mathrm{KL}(r\\| p(z_2\\mid z_1)).\\]<p>Drop the last nonnegative KL to obtain a lower bound; taking the supremum over \\(r\\) recovers \\(\\log p(z_1)\\) exactly at \\(r=p(z_2\\mid z_1)\\). That is the ELBO\u2013KL pattern in disguise \u2014 same algebra as Path B, now aimed at the marginal prior.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory PDF",
+          "href": "../../hw2/theory/DGM-HW2.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "Murphy PML2 (HTML)",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases, applications, hard practice",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if q(z\u2081|z\u2082,x) is a bad match to p(z\u2081|z\u2082)?</p><p>The third term grows and the hierarchical bound can be worse than a careful one-layer bound \u2014 same message as \\(\\mathcal L_H\\le\\mathcal L_M\\).</p></aside><aside class=\"box result\"><p class=\"box-title\">Applications (course + outside)</p><p>Course: HW2 problem 2; Lecture 4\u2019s single-latent slides as the template; later diffusion lectures reuse hierarchical latents in a different guise. Outside: Ladder VAEs for richer image latents; OOD detection papers using hierarchical VAEs; any stacked latent model where you must decide whether the variational family matches the generative chain.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Harder practice (Edinburgh ATML Week 3 \u2014 found, not invented)</p><p>Research pack cites Edinburgh ATML Week 3 on the IW-ELBO: show the importance-weighted bound is tighter than the ELBO for any \\(K\\ge 1\\) using \\(\\log\\)-average \\(\\ge\\) average-\\(\\log\\). That argument applies whenever hierarchical posteriors are loose \u2014 tighter bounds are one response to a large KL gap. Walk through the PDF; do not confuse IW-ELBO with inventing a new hierarchical identity.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2, problem 2.1 (paraphrase)</p><p>From the joint KL between approximate and true posteriors, prove \\(\\log p(x)=\\mathcal L_H+\\mathrm{KL}(q(z_1,z_2\\mid x)\\|p(z_1,z_2\\mid x))\\) and derive the three-term ELBO. Then attempt 2.2\u2019s comparison before opening <a href=\"../../hw2/theory-solutions.html\">HW2 theory</a>.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Edinburgh ATML Week 3 (IW-ELBO)",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems2.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "S\u00f8nderby et al. Ladder VAE (arXiv:1602.02282)",
+          "href": "https://arxiv.org/abs/1602.02282",
+          "kind": "web"
+        },
+        {
+          "label": "Ermon group \u2014 hierarchical features blog",
+          "href": "https://ermongroup.github.io/blog/hierarchy/",
+          "kind": "web"
+        },
         {
           "label": "Theory guide (HTML)",
           "href": "../guide/?guide=hw1-hw2",
@@ -29,6 +315,111 @@
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Further study / next bridge",
+      "html": "<aside class=\"box sources\"><p class=\"box-title\">Where to read more</p><p>Guide chapter Hierarchical latents (local course narrative); Tomczak \u00a75.5.2.1 for the two-level ELBO write-up named on the study map; Murphy\u2019s VAE / hierarchical chapter for a second textbook voice; Ladder VAE (S\u00f8nderby et al.) for the inference-path story; Ermon hierarchy blog for stacked-feature intuition; Kingma\u2013Welling tutorial (local PDF) for hierarchical remarks. Proof pointer for nested expectations: StatProofBook law of total expectation. Harder bound practice: Edinburgh ATML Week 3 IW-ELBO PDF.</p></aside><aside class=\"box result\"><p class=\"box-title\">Module takeaway</p><p>Carry this three-term split into the exam room: \\(\\mathcal L_H=\\mathbb{E}[\\log p(x\\mid z_1)]-\\mathrm{KL}(q(z_2\\mid x)\\| p(z_2))-\\mathbb{E}_{q(z_2\\mid x)}[\\mathrm{KL}(q(z_1\\mid z_2,x)\\|p(z_1\\mid z_2))]\\). For fixed \\(q(z_1\\mid x)\\), \\(\\mathcal L_H\\le\\mathcal L_M\\) with equality iff the reverse conditional matches the true \\(p(z_2\\mid z_1)\\). If you can explain the outer expectation and that comparison inequality aloud \u2014 without saying \u201cby theorem\u201d \u2014 you are ready for HW2 problem 2.</p></aside><aside class=\"box further\"><p class=\"box-title\">Next</p><p>Module 09 normalizing flows \u2014 exact likelihood when maps are invertible. Hierarchical VAEs still optimize a bound; flows remove the bound when the architecture allows a tractable Jacobian. After flows, module 10 places every HW2 part on the module map so you know when to reopen this deck.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "S\u00f8nderby et al. Ladder VAE (arXiv:1602.02282)",
+          "href": "https://arxiv.org/abs/1602.02282",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 law of total expectation",
+          "href": "https://statproofbook.github.io/P/mean-tot.html",
+          "kind": "web"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Before clicking: write the three-term \\(\\mathcal L_H\\) from memory, explain the outer expectation in one sentence, and state whether adding a latent automatically raises the ELBO. Then use the quiz.</p></aside><div data-quiz=\"[{\"q\": \"In the three-term hierarchical ELBO, why is the fine-code KL inside an expectation over q(z\\u2082|x)?\", \"choices\": [\"Because the fine KL is a function of the random coarse code under the variational joint\", \"Because z\\u2082 is observed\", \"Because KL is always an expectation by definition of density\", \"Because the decoder depends on z\\u2082 directly\"], \"answer\": \"Because the fine KL is a function of the random coarse code under the variational joint\", \"why\": \"KL(q(z\\u2081|z\\u2082,x)||p(z\\u2081|z\\u2082)) depends on z\\u2082. The joint draws z\\u2082 ~ q(z\\u2082|x) first. Freezing one z\\u2082 would describe a different inference distribution.\"}, {\"q\": \"For a fixed marginal q(z\\u2081|x), how does L_H compare to the one-layer ELBO L_M that uses only z\\u2081?\", \"choices\": [\"Always L_H > L_M because two latents are richer\", \"L_H = L_M \\u2212 E[KL(q(z\\u2082|z\\u2081,x)||p(z\\u2082|z\\u2081))] \\u2264 L_M\", \"L_H is unrelated to L_M\", \"L_H \\u2265 L_M with equality only when the decoder ignores z\\u2081\"], \"answer\": \"L_H = L_M \\u2212 E[KL(q(z\\u2082|z\\u2081,x)||p(z\\u2082|z\\u2081))] \\u2264 L_M\", \"why\": \"The subtracted conditional KL is nonnegative. Adding a latent does not automatically raise the ELBO; a bad q(z\\u2082|z\\u2081,x) can make the hierarchical bound worse.\"}, {\"q\": \"In the discrete toy with x\\u22a5z\\u2082|z\\u2081, which factorization is the generative model?\", \"choices\": [\"p(x)p(z\\u2081|x)p(z\\u2082|z\\u2081)\", \"p(z\\u2082)p(z\\u2081|z\\u2082)p(x|z\\u2081)\", \"q(z\\u2082|x)q(z\\u2081|z\\u2082,x) only\", \"p(x|z\\u2081,z\\u2082) with no conditional independence\"], \"answer\": \"p(z\\u2082)p(z\\u2081|z\\u2082)p(x|z\\u2081)\", \"why\": \"Coarse prior, conditional prior for the fine code, decoder depending only on z\\u2081 \\u2014 matching HW2\\u2019s x \\u22a5 z\\u2082 | z\\u2081 assumption.\"}, {\"q\": \"Equality L_H = log p(x) holds when\\u2026\", \"choices\": [\"The decoder is Gaussian\", \"q(z\\u2081,z\\u2082|x) equals the true joint posterior p(z\\u2081,z\\u2082|x) almost everywhere\", \"We use one Monte Carlo sample\", \"q(z\\u2082|x) equals the prior p(z\\u2082) only\"], \"answer\": \"q(z\\u2081,z\\u2082|x) equals the true joint posterior p(z\\u2081,z\\u2082|x) almost everywhere\", \"why\": \"Same ELBO\\u2013KL identity as the single-latent case, applied to the pair (z\\u2081,z\\u2082). Gap = KL(q||joint posterior).\"}]\"></div><aside class=\"box result\"><p class=\"box-title\">After the quiz</p><p>If the comparison inequality is still fuzzy, re-read the \\(\\mathcal L_H\\le\\mathcal L_M\\) slide and redo the discrete playground with a deliberately bad \\(q(z_2\\mid z_1,x)\\). Next: flows, or homework bridge to place problem 2 on the map.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "S\u00f8nderby et al. Ladder VAE (arXiv:1602.02282)",
+          "href": "https://arxiv.org/abs/1602.02282",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 law of total expectation",
+          "href": "https://statproofbook.github.io/P/mean-tot.html",
+          "kind": "web"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "In the three-term hierarchical ELBO, why is the fine-code KL inside an expectation over q(z\u2082|x)?",
+          "choices": [
+            "Because the fine KL is a function of the random coarse code under the variational joint",
+            "Because z\u2082 is observed",
+            "Because KL is always an expectation by definition of density",
+            "Because the decoder depends on z\u2082 directly"
+          ],
+          "answer": "Because the fine KL is a function of the random coarse code under the variational joint",
+          "why": "KL(q(z\u2081|z\u2082,x)||p(z\u2081|z\u2082)) depends on z\u2082. The joint draws z\u2082 ~ q(z\u2082|x) first. Freezing one z\u2082 would describe a different inference distribution."
+        },
+        {
+          "q": "For a fixed marginal q(z\u2081|x), how does L_H compare to the one-layer ELBO L_M that uses only z\u2081?",
+          "choices": [
+            "Always L_H > L_M because two latents are richer",
+            "L_H = L_M \u2212 E[KL(q(z\u2082|z\u2081,x)||p(z\u2082|z\u2081))] \u2264 L_M",
+            "L_H is unrelated to L_M",
+            "L_H \u2265 L_M with equality only when the decoder ignores z\u2081"
+          ],
+          "answer": "L_H = L_M \u2212 E[KL(q(z\u2082|z\u2081,x)||p(z\u2082|z\u2081))] \u2264 L_M",
+          "why": "The subtracted conditional KL is nonnegative. Adding a latent does not automatically raise the ELBO; a bad q(z\u2082|z\u2081,x) can make the hierarchical bound worse."
+        },
+        {
+          "q": "In the discrete toy with x\u22a5z\u2082|z\u2081, which factorization is the generative model?",
+          "choices": [
+            "p(x)p(z\u2081|x)p(z\u2082|z\u2081)",
+            "p(z\u2082)p(z\u2081|z\u2082)p(x|z\u2081)",
+            "q(z\u2082|x)q(z\u2081|z\u2082,x) only",
+            "p(x|z\u2081,z\u2082) with no conditional independence"
+          ],
+          "answer": "p(z\u2082)p(z\u2081|z\u2082)p(x|z\u2081)",
+          "why": "Coarse prior, conditional prior for the fine code, decoder depending only on z\u2081 \u2014 matching HW2\u2019s x \u22a5 z\u2082 | z\u2081 assumption."
+        },
+        {
+          "q": "Equality L_H = log p(x) holds when\u2026",
+          "choices": [
+            "The decoder is Gaussian",
+            "q(z\u2081,z\u2082|x) equals the true joint posterior p(z\u2081,z\u2082|x) almost everywhere",
+            "We use one Monte Carlo sample",
+            "q(z\u2082|x) equals the prior p(z\u2082) only"
+          ],
+          "answer": "q(z\u2081,z\u2082|x) equals the true joint posterior p(z\u2081,z\u2082|x) almost everywhere",
+          "why": "Same ELBO\u2013KL identity as the single-latent case, applied to the pair (z\u2081,z\u2082). Gap = KL(q||joint posterior)."
+        }
+      ]
     }
   ]
 }

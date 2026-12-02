@@ -3,8 +3,8 @@
   "title": "Gaussians & Monte Carlo",
   "slides": [
     {
-      "title": "Affine images of Gaussians",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Univariate Gaussian density; mean and variance.</p></aside><aside class=\"box result\"><p class=\"box-title\">Reparameterization seed</p><p>If \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\) and \\(z=\\mu+\\sigma\\varepsilon\\) with \\(\\sigma>0\\), then \\(z\\sim\\mathcal{N}(\\mu,\\sigma^2)\\).</p></aside><p>This is why the VAE encoder can output \\((\\mu,\\log\\sigma^2)\\) and still sample differentiably.</p>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>VAEs lean on two engines that look unrelated until you write them next to each other. First: <strong>affine images of Gaussians stay Gaussian</strong>, so an encoder can output \\((\\mu,\\sigma)\\) and still sample \\(z=\\mu+\\sigma\\varepsilon\\) with a parameter-free \\(\\varepsilon\\). Second: many training objectives are expectations we cannot integrate in closed form, so we replace them by <strong>Monte Carlo averages</strong> \u2014 and sometimes by <strong>importance sampling</strong> cousins of the ELBO rewrite.</p><p>This module builds those slowly: mean/covariance language, the linear transformation theorem, sample averages and why they converge, then importance weights, with a playground for MC vs IS variance.</p></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> affine Gaussian pushforwards; MC; importance sampling. <strong>Hop 1:</strong> multivariate normal, affine pushforward, sample-mean MC, importance weights, reparameterization link. <strong>Hop 2:</strong> mean/covariance, LOTUS, weak law of large numbers, variance of the sample mean, 1-D change of variables. You need hop 2 because \u201cMC converges\u201d and \u201c\\(a+b\\varepsilon\\) is Gaussian\u201d are not slogans \u2014 they are short derivations.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>Gaussian</em> (normal) random variable is determined by mean and covariance. A <em>Monte Carlo estimate</em> replaces an expectation by an average of i.i.d. samples. <em>Importance sampling</em> reweights samples from a proposal to target another distribution.</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -15,30 +15,149 @@
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
           "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 MVN linear transform",
+          "href": "https://statproofbook.github.io/P/mvn-ltt.html",
+          "kind": "web"
         }
       ],
-      "videos": []
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
     },
     {
-      "title": "Monte Carlo averages",
-      "html": "\\[\\widehat f_N=\\frac1N\\sum_{n=1}^N f(x^{(n)}),\\qquad x^{(n)}\\stackrel{iid}{\\sim}p.\\]<aside class=\"box intuition\"><p class=\"box-title\">Unbiased \u2260 accurate</p><p>The average of many surveys centres on the truth. One sample is usually a rough sketch. Error scales like \\(1/\\sqrt{N}\\).</p></aside>",
+      "title": "History: Gauss to Monte Carlo to reparam",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did these ideas show up?</p><p>The normal distribution\u2019s name points at Gauss\u2019s work on measurement errors; the multivariate story and closure under linear maps are classical multivariate statistics (see StatProofBook\u2019s MVN pages). Monte Carlo methods were popularized in the 1940s\u201350s around Los Alamos scientific computing \u2014 the idea is older than deep learning by decades: replace integrals by sample averages when the integrand is nasty.</p><p>The <em>reparameterization trick</em> for VAEs (Kingma &amp; Welling; Rezende et al.) is a modern packaging of \u201cwrite \\(z=g_\\phi(\\varepsilon)\\) so gradients flow through \\(g_\\phi\\)\u201d. Importance sampling is older still and sits behind many ELBO readings as \u201crewrite an expectation under \\(p\\) as an expectation under \\(q\\) with weights \\(p/q\\).\u201d</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the history helps</p><p><em>Why</em> separate \u201cGaussian algebra\u201d from \u201cMC estimation\u201d? Because closed-form KL for diagonal Gaussians is algebra; reconstruction terms are usually MC. Mixing the two makes homework feel like magic instead of two toolkits.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course arc</p><p>Lecture 2 foundations \u2192 Gaussian family + Monte Carlo guide chapters \u2192 Lecture 4 reparameterization \u2192 HW1/HW2 sampling objectives. Outside: any Bayesian ML pipeline that samples latents.</p></aside>",
       "sources": [
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
         {
           "label": "Lecture 2 Foundation (local)",
           "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
           "kind": "local"
+        },
+        {
+          "label": "Edinburgh ATML DGM Week 2",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
         }
       ],
       "videos": []
     },
     {
-      "title": "Importance sampling",
-      "html": "\\[\\mathbb{E}_p[f]=\\mathbb{E}_q\\Big[f(x)\\frac{p(x)}{q(x)}\\Big].\\]<aside class=\"box watch\"><p class=\"box-title\">Same rewrite as the ELBO, different ending</p><p>Importance sampling averages the weights (unbiased, possibly wild). The ELBO takes log + Jensen instead (biased low, trainable).</p></aside>",
+      "title": "Hop 2: mean, covariance, LOTUS",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: mean and covariance</p><p>For a random vector \\(X\\), the <strong>mean</strong> is \\(\\mu=\\mathbb{E}[X]\\) (componentwise). The <strong>covariance</strong> is \\(\\Sigma=\\mathbb{E}[(X-\\mu)(X-\\mu)^\\top]\\), a PSD matrix whose diagonal holds variances. <strong>LOTUS</strong> (Law of the Unconscious Statistician) still applies: \\(\\mathbb{E}[g(X)]\\) averages \\(g\\) under the law of \\(X\\) \u2014 you need not derive the density of \\(g(X)\\) first.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">1-D warm-up</p><p>If \\(X\\sim\\mathcal{N}(0,1)\\), then \\(\\mathbb{E}[X]=0\\) and \\(\\mathrm{Var}(X)=\\mathbb{E}[X^2]=1\\). For \\(Z=2+3X\\), linearity gives \\(\\mathbb{E}[Z]=2\\) and \\(\\mathrm{Var}(Z)=9\\mathbb{E}[X^2]=9\\). We did not need the density of \\(Z\\) yet \u2014 LOTUS + linearity.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop exists</p><p>You need mean/covariance language because the affine theorem\u2019s conclusion is stated entirely in those parameters: new mean \\(A\\mu+b\\), new cov \\(A\\Sigma A^\\top\\). Without hop 2, that formula is a memorized sticker.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if \u03a3 is singular?</p><p>Then the Gaussian is degenerate (supported on a lower-dimensional subspace). Densities w.r.t. Lebesgue measure on \\(\\mathbb{R}^d\\) fail; you must work on the affine support. VAEs usually keep diagonal \\(\\sigma^2 I\\) with \\(\\sigma_i>0\\) to avoid this.</p></aside><aside class=\"box think\"><p class=\"box-title\">Parameters before densities</p><p>Affine closure is a statement about means and covariances first, densities second. If I can push \\(\\mu\\) and \\(\\Sigma\\) through \\(A,b\\), I already know the output law is Gaussian with those parameters \u2014 even before writing the exp(-\u00bd\u00b7quadratic) formula again. That is why reparameterization proofs feel short once hop 2 is solid.</p><p>Singular \\(\\Sigma\\) is the warning light: no density on full \\(\\mathbb{R}^d\\), support collapses, KL formulas that assume full rank misbehave.</p></aside>",
       "sources": [
+        {
+          "label": "StatProofBook \u2014 MVN mean",
+          "href": "https://statproofbook.github.io/P/mvn-mean.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 normal variance",
+          "href": "https://statproofbook.github.io/P/norm-var.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 LOTUS",
+          "href": "https://statproofbook.github.io/P/mean-lotus.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: WLLN and Var of the sample mean",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why Monte Carlo \u201cworks\u201d</p><p>Let \\(X_1,\\ldots,X_n\\) be i.i.d. with mean \\(\\mu\\) and variance \\(\\sigma^2&lt;\\infty\\). The sample mean \\(\\bar X_n=\\frac1n\\sum_i X_i\\) has \\(\\mathbb{E}[\\bar X_n]=\\mu\\) (linearity) and \\(\\mathrm{Var}(\\bar X_n)=\\sigma^2/n\\) (independence: variances add, then divide by \\(n^2\\)).</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Chebyshev \u2192 weak law (local derivation)</p><p><strong>Chebyshev\u2019s inequality</strong> (finite-variance form): for any random variable \\(Y\\) with mean \\(m\\) and variance \\(v&lt;\\infty\\), and any \\(\\varepsilon&gt;0\\),</p>\\[\\mathbb{P}(|Y-m|\\ge\\varepsilon)\\le \\frac{v}{\\varepsilon^2}.\\]<p><em>Why</em> (one-line sketch): \\(v=\\mathbb{E}[(Y-m)^2]\\ge\\mathbb{E}[(Y-m)^2\\mathbf{1}_{|Y-m|\\ge\\varepsilon}]\\ge\\varepsilon^2\\mathbb{P}(|Y-m|\\ge\\varepsilon)\\). Apply to \\(Y=\\bar X_n\\): \\(m=\\mu\\), \\(v=\\sigma^2/n\\), so</p>\\[\\mathbb{P}(|\\bar X_n-\\mu|\\ge\\varepsilon)\\le\\frac{\\sigma^2}{n\\varepsilon^2}\\xrightarrow{n\\to\\infty}0.\\]<p>That is the <strong>weak law of large numbers (WLLN)</strong>: \\(\\bar X_n\\to\\mu\\) in probability. StatProofBook\u2019s WLLN page is this same argument \u2014 we just wrote the two lines here so the name is not a black box.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric intuition</p><p>If each \\(f(z^{(s)})\\) has variance 4, then an average of \\(n=100\\) independent draws has variance \\(0.04\\), so typical fluctuations are order \\(0.2\\). Want smaller error? Pay with larger \\(n\\), or choose a lower-variance gradient estimator (the next diagram contrasts pathwise reparameterization against score-function estimators).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Italic why for ELBO training</p><p><em>Why</em> one sample often \u201cworks\u201d in VAE training: SGD already sees noisy gradients; a single-sample MC estimate of the reconstruction term is just more noise, averaged across minibatches. That does not make the estimator magic \u2014 it makes the variance tolerable under Chebyshev\u2019s \\(1/n\\) rate.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if variance is infinite?</p><p>Then this Chebyshev proof fails and MC can be arbitrarily badly behaved. Heavy-tailed importance weights are the practical cousin of this failure mode.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 WLLN",
+          "href": "https://statproofbook.github.io/P/mean-wlln.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: 1-D change of variables",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this hop exists</p><p>The orient map promised a 1-D change-of-variables hop because reparameterization is literally \\(z=a+b\\varepsilon\\) with a density factor \\(1/|b|\\). If we only say \u201caffine images of Gaussians stay Gaussian,\u201d a reader never sees where the density Jacobian came from.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: 1-D change of variables</p><p>Let \\(\\varepsilon\\) have density \\(p_\\varepsilon\\) on \\(\\mathbb{R}\\), and set \\(z=g(\\varepsilon)=a+b\\varepsilon\\) with \\(b\\neq 0\\). Then \\(g\\) is invertible, \\(g^{-1}(z)=(z-a)/b\\), and</p>\\[p_z(z)=p_\\varepsilon\\!\\left(\\frac{z-a}{b}\\right)\\cdot\\frac{1}{|b|}.\\]<p><em>Why</em> the \\(1/|b|\\): probability mass in a tiny interval must match; lengths stretch by \\(|b|\\), so heights scale by \\(1/|b|\\). Absolute value keeps density nonnegative if \\(b&lt;0\\) reverses orientation.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up with a standard normal</p><p>If \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\) with density \\((2\\pi)^{-1/2}e^{-\\varepsilon^2/2}\\), and \\(z=2+3\\varepsilon\\), then</p>\\[p_z(z)=\\frac{1}{\\sqrt{2\\pi}\\,|3|}\\exp\\!-\\tfrac12\\left(\\frac{z-2}{3}\\right)^2,\\]<p>which is exactly \\(\\mathcal{N}(2,9)\\). Same conclusion as \u201caffine Gaussian closure,\u201d but derived from the density transform \u2014 the hop that ties reparam to change-of-variables.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Bridge to reparameterization</p><p>Encoder sampling \\(z=\\mu+\\sigma\\odot\\varepsilon\\) is this map coordinatewise. Gradients flow through \\((\\mu,\\sigma)\\) because \\(g\\) is smooth in those parameters; the density factor is what likelihoods need when you evaluate \\(p(z)\\), while MC training often only needs samples of \\(z\\).</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if b=0?</p><p>The map collapses to a constant; no density w.r.t. Lebesgue on \\(\\mathbb{R}\\). Same singularity warning as a zero Jacobian determinant in flows.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 invertible PDF",
+          "href": "https://statproofbook.github.io/P/pdf-linfct.html"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: multivariate normal &amp; affine maps",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: multivariate normal</p><p>We say \\(X\\sim\\mathcal{N}(\\mu,\\Sigma)\\) if it has the usual MVN density when \\(\\Sigma\\succ 0\\), or equivalently if \\(X=\\mu+AZ\\) for standard normal \\(Z\\) and \\(\\Sigma=AA^\\top\\). StatProofBook\u2019s mean page uses that construction.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Linear transformation theorem (local 1-D + extension)</p><p>If \\(X\\sim\\mathcal{N}(\\mu,\\Sigma)\\) and \\(Y=AX+b\\), then \\(Y\\sim\\mathcal{N}(A\\mu+b,\\,A\\Sigma A^\\top)\\).</p><p><strong>1-D local proof (no MGF):</strong> take \\(X\\sim\\mathcal{N}(\\mu,\\sigma^2)\\) with \\(\\sigma&gt;0\\) and \\(Y=aX+b\\) with \\(a\\neq 0\\). From the hop-2 change-of-variables slide,</p>\\[p_Y(y)=p_X\\!\\left(\\frac{y-b}{a}\\right)\\frac{1}{|a|}.\\]<p>Plug in the Gaussian density of \\(X\\): the quadratic \\(\\bigl((y-b)/a-\\mu\\bigr)^2/\\sigma^2\\) becomes \\((y-(a\\mu+b))^2/(a^2\\sigma^2)\\), and the prefactor supplies \\(1/(|a|\\sigma)\\), which is exactly \\(\\mathcal{N}(a\\mu+b,\\,a^2\\sigma^2)\\). Mean/variance also follow from linearity + LOTUS without writing the density: \\(\\mathbb{E}[Y]=a\\mu+b\\), \\(\\mathrm{Var}(Y)=a^2\\sigma^2\\).</p><p><strong>Vector case:</strong> the same mean/cov calculation gives \\(\\mathbb{E}[Y]=A\\mu+b\\) and \\(\\mathrm{Cov}(Y)=A\\Sigma A^\\top\\); matching the MVN density (or characteristic function) is recorded on StatProofBook <code>mvn-ltt</code> \u2014 we do not need a moment-generating-function black box for the VAE special case \\(A=\\mathrm{diag}(\\sigma)\\), \\(b=\\mu\\), \\(X\\sim\\mathcal{N}(0,I)\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: pushforward</p><p>Sample \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\). Set \\(z=2+3\\varepsilon\\). Then \\(\\mathbb{E}[z]=2\\), \\(\\mathrm{Var}(z)=9\\), so \\(z\\sim\\mathcal{N}(2,9)\\) by the 1-D argument above. In \\(d\\) dimensions with diagonal \\(\\sigma\\): \\(z=\\mu+\\sigma\\odot\\varepsilon\\), \\(\\varepsilon\\sim\\mathcal{N}(0,I)\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Reparameterization seed</p><p><em>Why</em> encoders output \\((\\mu,\\log\\sigma^2)\\): the sampling noise \\(\\varepsilon\\) is parameter-free, so autodiff routes gradients into \\(\\mu,\\sigma\\) through the affine map without differentiating a nondifferentiable \u201csample\u201d node.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Construction vs density</p><p>Defining \\(X=\\mu+AZ\\) with standard normal \\(Z\\) makes theorems easy: linearity does the work. The density formula is what you need to evaluate log-likelihoods; the 1-D change-of-variables hop is what justifies the density factor. Diagonal \\(\\sigma\\odot\\varepsilon\\) is the construction with \\(A=\\mathrm{diag}(\\sigma)\\).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 MVN LTT",
+          "href": "https://statproofbook.github.io/P/mvn-ltt.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 MVN mean",
+          "href": "https://statproofbook.github.io/P/mvn-mean.html",
+          "kind": "web"
+        },
         {
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
           "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Diagram: reparameterization vs score-function",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 520 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Reparam vs score function\">\n  <rect x=\"20\" y=\"30\" width=\"220\" height=\"140\" rx=\"8\" fill=\"#e7f0f7\" stroke=\"#1f4e79\"/>\n  <text x=\"45\" y=\"58\" font-size=\"14\" fill=\"#1f4e79\">Reparameterization</text>\n  <text x=\"40\" y=\"88\" font-size=\"12\">\u03b5 ~ N(0,I) fixed law</text>\n  <text x=\"40\" y=\"112\" font-size=\"12\">z = \u03bc_\u03c6 + \u03c3_\u03c6 \u2299 \u03b5</text>\n  <text x=\"40\" y=\"136\" font-size=\"12\">grad flows through \u03bc,\u03c3</text>\n  <text x=\"40\" y=\"160\" font-size=\"12\">low variance typical</text>\n  <rect x=\"280\" y=\"30\" width=\"220\" height=\"140\" rx=\"8\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\"/>\n  <text x=\"310\" y=\"58\" font-size=\"14\" fill=\"#8d3b2e\">Score-function</text>\n  <text x=\"300\" y=\"88\" font-size=\"12\">sample z ~ q_\u03c6 directly</text>\n  <text x=\"300\" y=\"112\" font-size=\"12\">weight by \u2207 log q_\u03c6(z)</text>\n  <text x=\"300\" y=\"136\" font-size=\"12\">unbiased but noisy</text>\n  <text x=\"300\" y=\"160\" font-size=\"12\">needs score of q</text>\n</svg><div class=\"cap\">Same expectation, different gradient estimators \u2014 Edinburgh ATML Week 2 contrasts them.</div></figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: score-function estimator</p><p>The <strong>score-function</strong> (likelihood-ratio) gradient estimator keeps \\(z\\sim q_\\phi\\) as a direct sample and uses the identity \\(\\nabla_\\phi\\mathbb{E}_{q_\\phi}[f(z)]=\\mathbb{E}_{q_\\phi}[f(z)\\,\\nabla_\\phi\\log q_\\phi(z)]\\) under mild regularity. The factor \\(\\nabla_\\phi\\log q_\\phi(z)\\) is the <em>score</em> of the sampling density. Contrast: <strong>reparameterization</strong> writes \\(z=g_\\phi(\\varepsilon)\\) with \\(\\varepsilon\\) parameter-free and differentiates \\(f(g_\\phi(\\varepsilon))\\) pathwise.</p></aside>\n<aside class=\"box think\"><p class=\"box-title\">Reading the diagram</p><p>Both aim at \\(\\nabla_\\phi \\mathbb{E}_{z\\sim q_\\phi}[f(z)]\\). Unbiasedness can hold for both under regularity; variance usually favors reparam when a smooth \\(g_\\phi\\) exists (Gaussians do).</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>If \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\), what is the law of \\(a+b\\varepsilon\\) for \\(b&gt;0\\)? Rewrite \\(\\mathbb{E}_{z\\sim\\mathcal{N}(\\mu,\\sigma^2)}[f(z)]\\) as an expectation under \\(\\mathcal{N}(0,1)\\).</p></aside>",
+      "sources": [
+        {
+          "label": "Edinburgh ATML DGM Week 2",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: Monte Carlo averages",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Monte Carlo estimate</p><p>To estimate \\(\\mathbb{E}_{z\\sim q}[f(z)]\\), draw i.i.d. \\(z^{(1)},\\ldots,z^{(S)}\\sim q\\) and form \\(\\hat I_S=\\frac1S\\sum_{s=1}^S f(z^{(s)})\\). Unbiasedness: \\(\\mathbb{E}[\\hat I_S]=\\mathbb{E}[f]\\) by linearity. Consistency: WLLN when \\(\\mathrm{Var}(f(z))&lt;\\infty\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">End-to-end numeric example</p><p>Estimate \\(\\mathbb{E}_{z\\sim\\mathcal{N}(0,1)}[z^2]\\) (truth = 1). Five toy draws \\(\\{0.2,-1.1,0.5,1.4,-0.3\\}\\) give average of squares \\((0.04+1.21+0.25+1.96+0.09)/5=0.71\\). Another batch will differ \u2014 that scatter <em>is</em> the \\(\\sigma/\\sqrt{S}\\) story from the WLLN slide.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">How this showed up</p><p>Guide chapter \u201cMonte Carlo\u201d: sample averages for expectations inside ELBO reconstruction terms. Lecture 4: train with \\(S=1\\) often. HW1 asks you to recognize when a Gaussian expectation is closed form (KL) versus when you should MC (nonlinear \\(f\\)).</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Bias vs variance</p><p>MC as above is unbiased for the expectation. Neural net optimization introduces its own biases (finite steps, minibatches). Do not confuse estimator unbiasedness with \u201cthe trained model is unbiased.\u201d</p></aside><aside class=\"box think\"><p class=\"box-title\">Unbiased is not \u201caccurate\u201d</p><p>A one-sample MC estimate is unbiased for the expectation and often wildly noisy. Training still works because SGD averages noise across steps. That does not excuse using MC for a closed-form KL \u2014 compute the closed form \u2014 and it does not excuse pretending a five-sample average has zero error on a homework numeric check.</p><p>Report \\(S\\) when you quote an MC number. Variance shrinks like \\(1/S\\), not like magic.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 WLLN",
+          "href": "https://statproofbook.github.io/P/mean-wlln.html",
+          "kind": "web"
         },
         {
           "label": "Lecture 2 Foundation (local)",
@@ -47,6 +166,175 @@
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Hop 1: importance sampling",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: importance weights</p><p>If we want \\(\\mathbb{E}_{x\\sim p}[f(x)]\\) but can sample from proposal \\(q\\) with the same support, write</p>\\[\\mathbb{E}_{p}[f]=\\mathbb{E}_{q}\\Big[f(x)\\frac{p(x)}{q(x)}\\Big]\\]<p>whenever \\(q(x)&gt;0\\) wherever \\(p(x)f(x)\\neq 0\\). The ratio \\(w(x)=p(x)/q(x)\\) is the <strong>importance weight</strong>. MacKay\u2019s ITILA chapters on Monte Carlo develop this; the course guide\u2019s IS section matches the ELBO rewrite spirit.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Tiny discrete example</p><p>Let outcomes \\(\\{1,2\\}\\), \\(p=(0.9,0.1)\\), \\(q=(0.5,0.5)\\), \\(f(x)=x\\). Truth \\(\\mathbb{E}_p[f]=0.9\\cdot1+0.1\\cdot2=1.1\\). IS under \\(q\\): weights \\(w=(1.8,0.2)\\), so average \\(0.5(1\\cdot1.8+2\\cdot0.2)=1.1\\) exactly in expectation. With few samples, weight imbalance hurts variance.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Bridge to ELBO</p><p><em>Why</em> IS belongs next to VAEs: changing measure from \\(p(z\\mid x)\\) to \\(q(z\\mid x)\\) introduces a weight that rearranges into a KL gap plus an evidence lower bound. Same algebraic move, different packaging.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if supports mismatch?</p><p>If \\(q\\) misses a region where \\(p\\) lives, the identity fails and estimators are biased. If weights have huge dynamic range, variance explodes even when the identity holds.</p></aside>",
+      "sources": [
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: MC vs IS variance",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Run the comparison</p><p>Pyodide playground: estimate \\(\\mathbb{E}_{p}[x]\\) on \\(\\{0,1\\}\\) with \\(p=(0.9,0.1)\\) using (i) direct samples from \\(p\\) and (ii) importance sampling from uniform \\(q\\). Increase \\(S\\) and watch both converge \u2014 IS usually wobbles more here because weights are unbalanced.</p></aside>\n<pre class=\"playground\">import random\n\np = [0.9, 0.1]   # target on {0,1}\nq = [0.5, 0.5]   # proposal\ntruth = 0*p[0] + 1*p[1]\nS = 200\nrandom.seed(0)\n\n# Direct MC from p\nmc = []\nfor _ in range(S):\n    x = 0 if random.random() < p[0] else 1\n    mc.append(x)\nmc_est = sum(mc)/S\n\n# Importance sampling from q\nis_vals = []\nfor _ in range(S):\n    x = 0 if random.random() < q[0] else 1\n    w = p[x]/q[x]\n    is_vals.append(x * w)\nis_est = sum(is_vals)/S\n\nprint(\"truth E_p[x] =\", truth)\nprint(\"MC estimate  =\", round(mc_est, 4))\nprint(\"IS estimate  =\", round(is_est, 4))\nprint(\"MC empir var =\", round(sum((v-mc_est)**2 for v in mc)/S, 4))\nprint(\"IS empir var =\", round(sum((v-is_est)**2 for v in is_vals)/S, 4))\n</pre>\n<aside class=\"box watch\"><p class=\"box-title\">What to try</p><p>Set \\(p=[0.99,0.01]\\) and watch IS variance inflate. Set \\(q=p\\) and watch IS collapse to ordinary MC.</p></aside>",
+      "sources": [
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Gaussian KL closed forms (bridge)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Why Gaussians are special in VAEs</p><p>For univariate normals, StatProofBook expands \\(\\mathrm{KL}(p\\|q)\\) in closed form involving means and variances. The multivariate version uses traces and log-determinants. Diagonal-Gaussian encoder vs standard normal prior collapses further into a simple sum over coordinates \u2014 the regularizer you implement in HW.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">1-D numeric check</p><p>Let \\(p=\\mathcal{N}(0,1)\\), \\(q=\\mathcal{N}(0,e)\\). Then the KL formula yields a concrete finite number (work it on paper using \\(\\sigma_p=1,\\sigma_q=\\sqrt{e}\\)). Contrast: if \\(q\\) were uniform on \\([-1,1]\\), supports mismatch for a Gaussian \\(p\\) and KL is infinite \u2014 closed forms assume compatible families.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Italic why</p><p><em>Why</em> teach this next to MC: KL to the prior is often closed form; reconstruction is often MC. A correct implementation uses both, not \u201cMC for everything\u201d or \u201cclosed form for everything.\u201d</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Look up StatProofBook <code>norm-kl</code> and plug in \\(\\mu_p=\\mu_q=0\\), \\(\\sigma_p=\\sigma_q\\). Confirm KL\\(=0\\). Then change only \\(\\mu_p\\).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 univariate normal KL",
+          "href": "https://statproofbook.github.io/P/norm-kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 MVN KL",
+          "href": "https://statproofbook.github.io/P/mvn-kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if \\(\\sigma\\to 0\\) in reparameterization?</p><p>Then \\(z\\approx\\mu\\) deterministically. Gradients w.r.t. \\(\\sigma\\) can become poorly scaled; numerically \\(\\log\\sigma\\to-\\infty\\). Practically we parameterize \\(\\log\\sigma^2\\) and sometimes clamp.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if proposal \\(q\\) is a terrible IS proposal?</p><p>Weights concentrate on a few samples (\u201cweight degeneracy\u201d). Estimator stays unbiased in theory but useless in practice. ELBO with a mismatched \\(q(z\\mid x)\\) shows an analogous gap: valid bound, weak bound.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Score-function without a baseline</p><p>High variance can drown the signal. A <strong>baseline</strong> is any function \\(b\\) (often a moving average of past returns) subtracted inside the score-function estimator \u2014 \\(\\mathbb{E}[(f(z)-b)\\nabla\\log q(z)]\\) stays unbiased when \\(b\\) does not depend on the current sample in a biased way, but typically cuts variance. <strong>REINFORCE</strong> is the classic RL name for this score-function gradient on expected rewards. Reparam is preferred for continuous Gaussians; discrete latents may force score-function / REINFORCE-style estimators.</p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">Dependent samples</p><p>WLLN assumed i.i.d. MCMC introduces dependence; effective sample size shrinks. This course\u2019s VAE MC draws are typically i.i.d. from \\(q_\\phi\\), so the basic variance formula applies.</p></aside><aside class=\"box think\"><p class=\"box-title\">Failure modes travel in pairs</p><p>Tiny \\(\\sigma\\) and terrible IS proposals both concentrate mass and hurt gradients or weights. Score-function estimators without baselines drown in variance. Dependent MCMC samples invalidate the naive \\(\\sigma^2/S\\) formula. Naming the failure mode is half the debugging.</p><p>Edinburgh Week 2\u2019s reparam-vs-score contrast is the homework-shaped version of this slide.</p></aside>",
+      "sources": [
+        {
+          "label": "Edinburgh ATML DGM Week 2",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hard practice (Edinburgh ATML Week 2)",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Real problem set (Edinburgh ATML DGM Week 2)</p><p>From the sourced PDF: (1) write density+support and evaluate \\(\\mathbb{E},\\mathrm{Var}\\) for Uniform and Gaussian examples via integrals. (2) If \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\), law of \\(a+b\\varepsilon\\); rewrite \\(\\mathbb{E}_{\\mathcal{N}(\\mu,\\sigma^2)}[f]\\) as \\(\\mathbb{E}_{\\mathcal{N}(0,1)}[\\cdot]\\). (3) Compare score-function vs reparameterization gradients for MC.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Walkthrough strategy</p><p>For (1), write the density with indicator/support, then integrate \\(x f(x)\\) and \\(x^2 f(x)\\). For (2), apply the affine theorem / the 1-D change-of-variables hop (density factor \\(1/|b|\\)). For (3), write both gradient estimators explicitly and discuss variance qualitatively \u2014 the PDF\u2019s point is the comparison, not a single numeric answer.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Optional qual flavor (Tsinghua 2025 Spring, sourced)</p><p>Mean-zero Gaussian vector with a given covariance; constraints on correlation parameters; write a linear representation with an independent standard normal. Use only if you want linear-algebra-heavy Gaussian practice; link in research pack.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course homework bridge</p><p>HW1 Gaussian family + MC objectives; HW2 reparameterized ELBO terms. Guide chapters 05\u201306.</p></aside>",
+      "sources": [
+        {
+          "label": "Edinburgh ATML DGM Week 2",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Further study",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Put together</p><p>Affine maps send Gaussians to Gaussians with explicit mean/cov \u2014 that is the reparameterization seed. Monte Carlo estimates expectations by sample averages whose error scales like \\(\\sigma/\\sqrt{S}\\) when variances are finite (WLLN via the local Chebyshev argument). Importance sampling changes measure with weights \\(p/q\\), staying unbiased only when the proposal covers the target\u2019s relevant support.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course packaging</p><p>VAE training typically uses reparameterized MC for reconstruction and closed-form KL for diagonal-Gaussian priors. Mixing those toolkits on purpose is the skill; using MC for a closed-form KL is waste, and pretending a nonlinear reconstruction has a closed form is wishful.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further reading</p><p>StatProofBook MVN LTT / WLLN / Gaussian KL pages; MacKay Monte Carlo chapters; course guide Gaussian family + Monte Carlo; Edinburgh Week 2 PDF. Next interactive module: VAEs (ELBO + reparam in full). Optional qual: Tsinghua Gaussian-vector problem linked in the research pack.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Self-check before leaving</p><p>Explain in one breath why \\(z=\\mu+\\sigma\\varepsilon\\) lets gradients reach encoder parameters, and why IS weights can have high variance even when the estimator is unbiased.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 MVN LTT",
+          "href": "https://statproofbook.github.io/P/mvn-ltt.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Answer without scrolling. If affine-Gaussian law or MC variance trips you, reopen hop 2: expectation of \\(\u000barepsilon\\), variance of the sample mean, importance support, and reparameterization versus score-function gradients.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: if \\(\u000barepsilon\\sim\\mathcal{N}(0,1)\\) and \\(z=\\mu+\\sigma\u000barepsilon\\), then \\(z\\sim\\mathcal{N}(\\mu,\\sigma^2)\\), not \\(\\mathcal{N}(\\mu,\\sigma)\\). Sample mean variance scales like \\(\\sigma^2/n\\). Importance sampling needs support coverage \u2014 weights blow up otherwise. Reparam routes noise outside \\(\\phi\\); score-function multiplies by \\(\nabla\\log q_\\phi\\).</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item contrasts reparam with REINFORCE-style score gradients: higher variance and noisier learning curves are the usual failure mode when reparameterization is impossible.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Four items: affine Gaussian law, variance of \\(\bar X_n\\), IS support condition, reparam-versus-score. Predict, then click. Feedback ties each trap back to the Chebyshev \\(\rightarrow\\) WLLN slide if MC error still feels hand-wavy.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>Affine maps preserve Gaussianity; MC averages converge when variance is finite; importance reweights with coverage; reparameterization passes gradients through \\(g_\\phi(\u000barepsilon)\\) while score estimators multiply by \\(\nabla\\log q_\\phi\\).</p></aside>",
+      "sources": [],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "If \u03b5 ~ N(0,1) and z = \u03bc + \u03c3 \u03b5 with \u03c3>0, what is the law of z?",
+          "choices": [
+            "N(0,1) still",
+            "N(\u03bc, \u03c3)",
+            "N(\u03bc, \u03c3\u00b2)",
+            "Uniform[\u03bc\u2212\u03c3, \u03bc+\u03c3]"
+          ],
+          "answer": "N(\u03bc, \u03c3\u00b2)",
+          "why": "Affine image of a Gaussian is Gaussian with mean \u03bc and variance \u03c3\u00b2 Var(\u03b5)=\u03c3\u00b2 (StatProofBook MVN LTT special case)."
+        },
+        {
+          "q": "For i.i.d. samples with finite variance \u03c3\u00b2, Var of the sample mean with S samples is:",
+          "choices": [
+            "\u03c3\u00b2",
+            "\u03c3\u00b2/S",
+            "\u03c3/S",
+            "\u03c3\u00b2 S"
+          ],
+          "answer": "\u03c3\u00b2/S",
+          "why": "Linearity of variance for independent summands: Var(sum)=S \u03c3\u00b2, then divide by S\u00b2, getting \u03c3\u00b2/S. This feeds Chebyshev/WLLN."
+        },
+        {
+          "q": "Importance sampling identity E_p[f]=E_q[f p/q] requires which condition?",
+          "choices": [
+            "p=q everywhere",
+            "q(x)>0 whenever p(x)f(x)\u22600 (support coverage)",
+            "f must be linear",
+            "S\u2192\u221e before the identity holds"
+          ],
+          "answer": "q(x)>0 whenever p(x)f(x)\u22600 (support coverage)",
+          "why": "Otherwise the change of measure misses mass and the equality fails. Finite-S error is separate from the identity."
+        },
+        {
+          "q": "Why does the reparameterization trick usually have lower gradient variance than score-function for Gaussian latents?",
+          "choices": [
+            "Because it is biased toward zero",
+            "Because \u03b5 has a fixed noise law and gradients flow through a smooth map g_\u03c6",
+            "Because it does not require samples at all",
+            "Because KL becomes zero automatically"
+          ],
+          "answer": "Because \u03b5 has a fixed noise law and gradients flow through a smooth map g_\u03c6",
+          "why": "Differentiating f(\u03bc+\u03c3\u03b5) uses the pathwise derivative; score-function multiplies by \u2207 log q which is often high variance (Edinburgh Week 2 theme)."
+        }
+      ]
     }
   ]
 }

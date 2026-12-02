@@ -1,0 +1,529 @@
+\section{Problem 5 --- RealNADE}
+
+%======================================================================
+\subsection{5.1 Gradients}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 5.1}]
+For the Gaussian negative log-density with variance $e^s$,
+\[
+\ell(x;\mu,s)=\tfrac12\log(2\pi)+\tfrac s2+\frac{(x-\mu)^2}{2e^s},
+\]
+compute $\partial\ell/\partial\mu$ and $\partial\ell/\partial s$. For an autoregressive RealNADE with $\mu_1=b_1$, $s_1=e_1$, and for $d\ge 2$, $\mu_d=v_d^\top h_d+b_d$, $s_d=u_d^\top h_d+e_d$, derive gradients w.r.t.\ biases, output weights, hidden state, pre-activations, and shared $(c,W)$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.1}]
+
+\begin{thinkbox}
+RealNADE replaces Bernoulli logits with Gaussian conditionals $\mathcal N(x_d\mid\mu_d,e^{s_d})$. I differentiate one scalar term $\ell(x_d;\mu_d,s_d)$, then chain-rule through the same NADE backbone as Problem~4.2.
+\end{thinkbox}
+
+\begin{exbox}
+Single Gaussian $\mathcal N(x\mid\mu,e^s)$: derivative w.r.t.\ $\mu$ looks like a scaled error $(\mu-x)e^{-s}$; w.r.t.\ $s$ balances the $\log$-variance term $\tfrac12$ against the scaled squared error.
+\end{exbox}
+
+\stephead{Step 1 (per-coordinate partials).}
+Differentiate $\ell$:
+\[
+\delta^\mu:=\frac{\partial\ell}{\partial\mu}=(\mu-x)e^{-s},\qquad
+\delta^s:=\frac{\partial\ell}{\partial s}=\tfrac12-\frac{(x-\mu)^2}{2e^s}.
+\]
+\why{The $\tfrac s2$ in $\ell$ contributes $1/2$ to $\delta^s$; the residual contributes the negative normalized square.}
+
+\stephead{Step 2 (sum over coordinates).}
+For a vector $x$, $L=\sum_d\ell(x_d;\mu_d,s_d)$. Each $(\mu_d,s_d)$ is predicted by its own head from $h_d$ (or constants for $d=1$).
+
+\stephead{Step 3 (heads and biases).}
+$\mu_1=b_1$, $s_1=e_1$ give $\partial L/\partial b_1=\delta^\mu_1$, $\partial L/\partial e_1=\delta^s_1$. For $d\ge 2$,
+\[
+\frac{\partial L}{\partial b_d}=\delta^\mu_d,\quad
+\frac{\partial L}{\partial e_d}=\delta^s_d,\quad
+\frac{\partial L}{\partial v_d}=\delta^\mu_d\,h_d,\quad
+\frac{\partial L}{\partial u_d}=\delta^s_d\,h_d.
+\]
+
+\stephead{Step 4 (hidden and pre-activation).}
+\[
+\frac{\partial L}{\partial h_d}=\delta^\mu_d v_d+\delta^s_d u_d,\qquad
+\frac{\partial L}{\partial a_d}=\phi'(a_d)\odot\frac{\partial L}{\partial h_d}\quad(d\ge 2).
+\]
+
+\stephead{Step 5 (shared parameters).}
+With $g_d=\partial L/\partial a_d$, exactly as in NADE:
+\[
+\frac{\partial L}{\partial c}=\sum_{d\ge 2} g_d,\qquad
+\frac{\partial L}{\partial W_{:,k}}=x_k\sum_{d>k} g_d.
+\]
+\why{Mean and log-variance heads both backprop into the same $h_d$ and hence the same masked $W$.}
+
+\begin{cornerbox}
+Sign conventions matter: some texts write $\ell$ with $-(x-\mu)^2$ inside; the homework's $\delta^\mu$ uses $(\mu-x)$. Stay consistent with the displayed $\ell$.
+\end{cornerbox}
+
+\finalans{
+$\delta^\mu=(\mu-x)e^{-s}$, $\delta^s=\tfrac12-(x-\mu)^2 e^{-s}/2$; bias and head gradients as above; $\partial L/\partial h_d=\delta^\mu_d v_d+\delta^s_d u_d$; shared $(c,W)$ accumulation identical to Bernoulli NADE with $g_d=\partial L/\partial a_d$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.1(a) Constant Gaussian MLE}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.1(a)}]
+For a constant Gaussian fit of $N$ i.i.d.\ samples, find the critical point in $(\mu,s)$, argue it is the global minimum when the sample variance is positive, and compute $\E[e^{\hat s}]$ under $x_n\sim\N(\mu_0,\sigma_0^2)$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.1(a)}]
+
+\begin{thinkbox}
+This is plain 1D Gaussian MLE, but written in log-variance $s$ with variance $e^s$. I solve normal equations, then prove the sample mean/variance cannot be beaten, then compute bias of $e^{\hat s}$.
+\end{thinkbox}
+
+\begin{exbox}
+Two points $x_1\ne x_2$: $\hat\mu=(x_1+x_2)/2$, $e^{\hat s}=(x_1-x_2)^2/2$---the unique width that balances the two squared errors.
+\end{exbox}
+
+\stephead{Step 1 (mean).}
+Stationarity $\sum_n(\mu-x_n)e^{-s}=0$ with $e^{-s}>0$ forces $\mu=\bar x$.
+
+\stephead{Step 2 (variance).}
+Insert $\mu=\bar x$. Setting $\sum_n\delta^s=0$ gives
+\[
+\frac{N}{2}=\frac{1}{2e^s}\sum_n(x_n-\bar x)^2\quad\Rightarrow\quad e^{\hat s}=\frac1N\sum_n(x_n-\bar x)^2.
+\]
+
+\stephead{Step 3 (global minimum when $S_N>0$).}
+Let $S_N=\sum_n(x_n-\bar x)^2$. For any $(\mu,s)$,
+\[
+\sum_n\ell(x_n;\mu,s)\ge \tfrac N2\log(2\pi)+\tfrac N2 s+\frac{S_N}{2e^s},
+\]
+because replacing $(x_n-\mu)^2$ by $(x_n-\bar x)^2$ only decreases the residual sum when $\mu=\bar x$. For fixed $t=e^s>0$, $\tfrac N2\log t+S_N/(2t)$ is minimized at $t=S_N/N$ (derivative $N/(2t)-S_N/(2t^2)=0$). Combined with $\mu=\bar x$, equality holds at the critical point. As $|\mu|\to\infty$ or $s\to\pm\infty$ with $S_N>0$, at least one term blows up.
+\why{This is completing the square in $(\mu,t)$ without invoking a named ``MLE theorem.''}
+
+\stephead{Step 4 (degenerate sample).}
+If all $x_n$ are equal, $S_N=0$ and $s\to-\infty$ with $\mu$ at that value drives $\ell\to-\infty$---no minimizer (variance can shrink without penalty).
+
+\stephead{Step 5 (expectation of fitted variance).}
+At the critical point, $(x_n-\bar x)^2/\sigma_0^2\sim\chi^2_1$ with $N-1$ df, so
+\[
+\E[e^{\hat s}]=\frac{\sigma_0^2}{N}\,\E\Bigl[\sum_{n=1}^N\frac{(x_n-\bar x)^2}{\sigma_0^2}\Bigr]=\sigma_0^2\frac{N-1}{N}.
+\]
+
+\begin{cornerbox}
+The $(N-1)/N$ factor is the familiar Bessel correction: the plug-in variance underestimates $\sigma_0^2$ on average.
+\end{cornerbox}
+
+\finalans{
+Critical point: $\hat\mu=\bar x$, $e^{\hat s}=\frac1N\sum_n(x_n-\bar x)^2$. Unique global minimum when $S_N>0$; no minimum if all points coincide. Under $\N(\mu_0,\sigma_0^2)$ data, $\E[e^{\hat s}]=\sigma_0^2(N-1)/N$.
+}
+
+\end{hwsolbox}
+
+%======================================================================
+\subsection{5.2 Hessian in $(\mu,s)$}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 5.2}]
+Compute the Hessian of $\ell$ in $(\mu,s)$ and show that it is indefinite whenever $x\ne\mu$. Conclude that the NLL is not jointly convex (nor jointly concave) in $(\mu,s)$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.2}]
+
+\begin{thinkbox}
+Joint convexity would require a positive semidefinite Hessian for all $(\mu,s)$ and all data points---that is too strong for one Gaussian log-density. I compute $\nabla^2\ell$ and look at its determinant.
+\end{thinkbox}
+
+\begin{exbox}
+At $x=5$, $\mu=0$, $s=0$: $\nabla^2\ell=\begin{pmatrix}1&5\\5&25/2\end{pmatrix}$ has determinant $-25/2<0$ already.
+\end{exbox}
+
+\stephead{Step 1 (Hessian entries).}
+Differentiate $\delta^\mu$ and $\delta^s$:
+\[
+\nabla^2\ell=\begin{pmatrix}
+e^{-s} & (x-\mu)e^{-s}\\
+(x-\mu)e^{-s} & \tfrac12(x-\mu)^2 e^{-s}
+\end{pmatrix}.
+\]
+
+\stephead{Step 2 (determinant).}
+For a $2\times 2$ matrix, $\det=e^{-s}\cdot\frac12(x-\mu)^2 e^{-s}-(x-\mu)^2 e^{-2s}=-\frac12(x-\mu)^2 e^{-2s}\le 0$, strictly negative if $x\ne\mu$.
+\why{A matrix with negative determinant is neither positive nor negative semidefinite---it has one positive and one negative curvature direction.}
+
+\stephead{Step 3 (conclusion).}
+Whenever a training point satisfies $x_n\ne\mu$, the per-term Hessian is indefinite, so the total NLL cannot be jointly convex in $(\mu,s)$ for that term. Likewise not jointly concave (trace terms can be positive). The $(\mu,s)$ parameterization is inherently saddle-shaped.
+
+\begin{cornerbox}
+At $x=\mu$ the determinant is $0$ (singular Hessian)---convexity in $s$ still fails strictness because curvature in $\mu$ remains $e^{-s}>0$ but cross-terms vanish only at that measure-zero alignment.
+\end{cornerbox}
+
+\finalans{
+$\nabla^2\ell$ as above; $\det=-\tfrac12(x-\mu)^2 e^{-2s}<0$ for $x\ne\mu$; hence indefinite and the Gaussian NLL is not jointly convex or concave in $(\mu,s)$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.2(a) Natural parameters}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.2(a)}]
+Rewrite $\mathcal N(x\given\mu,e^s)$ in natural parameters $\eta_1=\mu e^{-s}$, $\eta_2=-\tfrac12 e^{-s}$, and show that the NLL is strictly convex in $\eta$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.2(a)}]
+
+\begin{thinkbox}
+Exponential families have log-partition functions with positive-definite Hessians. I exhibit $\eta$, the sufficient statistics $(x,x^2)$, and the cumulant function $A(\eta)$ explicitly.
+\end{thinkbox}
+
+\begin{exbox}
+Standard Gaussian with $\mu=0$, $s=0$ corresponds to $\eta_1=0$, $\eta_2=-1/2$. Small changes in $\eta$ move mean and variance smoothly; $A(\eta)$ blows up if $\eta_2\ge 0$.
+\end{exbox}
+
+\stephead{Step 1 (reparameterize).}
+Set $\eta_1=\mu e^{-s}$ and $\eta_2=-\tfrac12 e^{-s}$, so $\eta_2<0$ and $e^{-s}=-2\eta_2$.
+
+\stephead{Step 2 (density in $\eta$).}
+Completing the square in the exponent,
+\[
+\mathcal N(x\given\mu,e^s)=\frac{1}{\sqrt{2\pi}}\exp(\eta_1 x+\eta_2 x^2-A(\eta)),
+\]
+\[
+A(\eta)=-\tfrac12\log(-2\eta_2)-\frac{\eta_1^2}{4\eta_2}.
+\]
+Hence $\ell=\tfrac12\log(2\pi)-\eta_1 x-\eta_2 x^2+A(\eta)$.
+
+\stephead{Step 3 (convexity of $A$).}
+Compute second derivatives:
+\[
+\partial_{\eta_1\eta_1}A=\frac{1}{-2\eta_2}>0,\qquad
+\det\nabla^2 A=-\frac{1}{4\eta_2^3}>0\quad(\eta_2<0).
+\]
+So $A$ is strictly convex on the valid region $\{\eta_2<0\}$.
+
+\stephead{Step 4 (NLL convex in $\eta$).}
+For fixed $x$, $-\eta_1 x-\eta_2 x^2$ is linear in $\eta$. A convex function plus a linear term is convex. Therefore $\ell$ is strictly convex in $\eta$.
+\why{Changing $(\mu,s)$ is a nonlinear reparameterization; convexity in $\eta$ does not contradict nonconvexity in $(\mu,s)$.}
+
+\begin{cornerbox}
+The domain constraint $\eta_2<0$ is essential: outside it, $A$ is not even real-valued.
+\end{cornerbox}
+
+\finalans{
+Natural params $\eta_1=\mu e^{-s}$, $\eta_2=-e^{-s}/2$; $\ell=\tfrac12\log(2\pi)-\eta_1 x-\eta_2 x^2+A(\eta)$ with $A$ as above; $\nabla^2 A\succ 0$ on $\{\eta_2<0\}$, so $\ell$ is strictly convex in $\eta$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.2(b) Separate convexity in network parameters}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.2(b)}]
+Show separate convexity of $\ell$ in $\mu$ and in $s$. For network parameters, show convexity in the mean weights $(v_d,b_d)$ and in the variance weights $(u_d,e_d)$ separately, and explain why joint convexity in $(v_d,u_d)$ fails.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.2(b)}]
+
+\begin{thinkbox}
+Even when $(\mu,s)$ is not jointly convex, fixing one coordinate can leave a convex profile. For the network, affine composition rules help until both $(\mu,s)$ must move together.
+\end{thinkbox}
+
+\begin{exbox}
+Fix $s=0$. Then $\ell$ is $\tfrac12(x-\mu)^2$ up to constants---a parabola in $\mu$. Fix $\mu=x$. Then $\partial^2\ell/\partial s^2=0$, but for $x\ne\mu$ curvature in $s$ is positive.
+\end{exbox}
+
+\stephead{Step 1 (fix $s$).}
+$\partial^2\ell/\partial\mu^2=e^{-s}>0$: strictly convex in $\mu$.
+
+\stephead{Step 2 (fix $\mu$).}
+$\partial^2\ell/\partial s^2=\tfrac12(x-\mu)^2 e^{-s}\ge 0$: convex in $s$, strictly when $x\ne\mu$.
+
+\stephead{Step 3 (mean heads).}
+Hold $(u_d,e_d,h_d)$ fixed. Then $\mu_d=v_d^\top h_d+b_d$ is affine in $(v_d,b_d)$. Convex $\ell(\mu_d,s_d)$ composed with affine map is convex in $(v_d,b_d)$; sum over $d$ stays convex.
+
+\stephead{Step 4 (variance heads).}
+Likewise $s_d=u_d^\top h_d+e_d$ is affine in $(u_d,e_d)$ with fixed $(v_d,b_d,h_d)$, so NLL is convex in variance parameters separately.
+
+\stephead{Step 5 (failure of joint $(v_d,u_d)$).}
+If $h_d\ne 0$, the map $(v_d,u_d)\mapsto(\mu_d,s_d)$ is surjective onto $\R^2$ (scale $v_d,u_d$ oppositely). Joint convexity in $(v_d,u_d)$ would force joint convexity in $(\mu,s)$ for the same fixed data point, which 5.2 forbids. Explicitly $h_d=1$, $b_d=e_d=0$, $x=0$, $\mu=v=1$, $s=u=0$:
+\[
+\nabla^2\ell=\begin{pmatrix}1&-1\\-1&1/2\end{pmatrix},\quad \det=-1/2<0.
+\]
+
+\begin{cornerbox}
+Convexity in $(v_d,b_d)$ is \emph{conditional} on freezing variance weights and hidden state. Training everything jointly is not a convex program.
+\end{cornerbox}
+
+\finalans{
+$\ell$ convex in $\mu$ for fixed $s$ and convex in $s$ for fixed $\mu$. With other weights frozen, convex in $(v_d,b_d)$ and in $(u_d,e_d)$ separately. Joint $(v_d,u_d)$ not convex because it can reproduce an indefinite $(\mu,s)$ Hessian.
+}
+
+\end{hwsolbox}
+
+%======================================================================
+\subsection{5.3 Training NLL in one dimension}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 5.3}]
+In one dimension, is the training NLL bounded below for a single training point? For $N\ge 2$ distinct points? Give the greatest lower bound in the latter case.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.3}]
+
+\begin{thinkbox}
+One-dimensional training is where Gaussians can ``collapse onto'' a point. With enough spread, variance cannot go to zero without paying elsewhere.
+\end{thinkbox}
+
+\begin{exbox}
+One point $x=7$: set $\mu=7$, $s\to -\infty$ makes $(x-\mu)^2 e^{-s}\to 0$ while $s/2\to-\infty$, so average loss $\to-\infty$. Two points $\{-1,1\}$: any Gaussian pays at least entropy of the empirical two-point distribution.
+\end{exbox}
+
+\stephead{Step 1 ($N=1$, unbounded below).}
+Pick $\mu=x_1$, send $s\to-\infty$. Then $\ell\to s/2+\tfrac12\log(2\pi)\to-\infty$. A spike at the data wins arbitrarily.
+
+\stephead{Step 2 ($N\ge 2$ distinct, lower bound).}
+Let $S=\sum_n(x_n-\bar x)^2>0$. From 5.1(a), for every $(\mu,s)$,
+\[
+\sum_{n=1}^N\ell(x_n;\mu,s)\ge \frac N2\log\Bigl(2\pi e\frac{S}{N}\Bigr),
+\]
+with equality at $\mu=\bar x$, $e^s=S/N$.
+\why{This is the minimum of $\tfrac N2(s+\log(2\pi)+S/(Ne^s))$---equivalent to not going below a Gaussian with the empirical mean and variance.}
+
+\stephead{Step 3 (interpretation).}
+Average training NLL is bounded below by $\tfrac12\log(2\pi e S/N)$; the bound is achievable and is the greatest lower bound.
+
+\begin{cornerbox}
+Duplicate points reduce $S$; if only one unique value remains, we fall back to the $N=1$ pathology.
+\end{cornerbox}
+
+\finalans{
+One training point: not bounded below ($\mu=x$, $s\to-\infty$). $N\ge 2$ distinct: greatest lower bound on total NLL is $\tfrac N2\log(2\pi e S/N)$, attained at sample mean and variance $S/N$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.3(a) Two-dimensional conditional, no floor}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.3(a)}]
+For a two-dimensional autoregressive Gaussian conditional model that can interpolate at the training inputs, is the training NLL bounded below? Contrast with a discrete model.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.3(a)}]
+
+\begin{thinkbox}
+Now $x_1$ is observed first; we fit $x_2\sim\mathcal N(\mu_2(x_1),e^{s_2(x_1)})$ with a network that can memorize finitely many $x_1$ values. The failure mode is the same collapse, but only at training $x_{n1}$.
+\end{thinkbox}
+
+\begin{exbox}
+Training points $(0,0)$ and $(1,1)$ with distinct $x_1$: pick $\mu_2(0)=0$, $\mu_2(1)=1$, send $s_2\to-\infty$ at both inputs. Each NLL term for coordinate $2$ blows up to $-\infty$.
+\end{exbox}
+
+\stephead{Step 1 (construction).}
+Assume distinct training $x_{n1}$ and a wide enough network to interpolate any target $(\mu_2,s_2)$ on that finite set. Set $\mu_2(x_{n1})=x_{n2}$, keep $s_1$ fixed, let $s_2(x_{n1})\to-\infty$ for each $n$.
+\why{Interpolating means ``choose parameters so the conditional heads hit prescribed values at finitely many inputs''---a finite constraint, feasible with enough width.}
+
+\stephead{Step 2 (blow-up).}
+Then $(x_{n2}-\mu_2)^2 e^{-s_2}\to 0$ but $s_2/2\to-\infty$ per point. Sum of NLLs $\to-\infty$: training objective unbounded below.
+
+\stephead{Step 3 (discrete contrast).}
+For pmf $q$ and data $p_{\mathrm{data}}$,
+\[
+-\E_{p_{\mathrm{data}}}\log q=H(p_{\mathrm{data}})+\KL(p_{\mathrm{data}}\Vert q)\ge H(p_{\mathrm{data}}).
+\]
+Cross-entropy cannot beat the entropy of the data. Continuous densities can put unbounded mass near training atoms; empirical measure is discrete, so there is no matching entropy floor.
+
+\begin{cornerbox}
+This is an optimization pathology of maximum likelihood on continuous models, not a contradiction with PAC bounds. A variance floor (5.3(b)) restores a bound---the PDF phrase ``change (b)'' refers to flipping that unboundedness.
+\end{cornerbox}
+
+\finalans{
+No: interpolate $\mu_2$ on training $x_1$ and take $s_2\to-\infty$ at each training input. Discrete models have $\E[-\log q]\ge H(p_{\mathrm{data}})$; continuous RealNADE on empirical atoms lacks this floor.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.3(b) Variance floor}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.3(b)}]
+Impose a variance floor $s_d\ge s_{\min}$. Show that the training NLL becomes bounded below, and identify what changed relative to problem~5.3(a).
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.3(b)}]
+
+\begin{thinkbox}
+The escape in 5.3(a) used $s_2\to-\infty$. A floor removes that direction. I lower-bound one coordinate's $\ell$, then sum over $D$ coordinates and training points.
+\end{thinkbox}
+
+\begin{exbox}
+With $s_{\min}=0$, each $\ell\ge \tfrac12\log(2\pi)$ regardless of $\mu$. Two dims $\Rightarrow -\log p(x)\ge\log(2\pi)$ per sample---finite.
+\end{exbox}
+
+\stephead{Step 1 (per-coordinate bound).}
+With $s\ge s_{\min}$,
+\[
+\ell(x;\mu,s)=\tfrac12\log(2\pi)+\tfrac s2+\frac{(x-\mu)^2}{2e^s}\ge \tfrac12\log(2\pi)+\tfrac{s_{\min}}2,
+\]
+since the residual is nonnegative and $s/2$ is increasing in $s$.
+\why{This is the exact place 5.3(a) cheated: negative $\tfrac s2$ without limit.}
+
+\stephead{Step 2 (density level).}
+Summing over $d$ coordinates of an autoregressive Gaussian,
+\[
+-\log p_\theta(x)\ge \frac D2\bigl(\log(2\pi)+s_{\min}\bigr)
+\]
+for every $x$ and admissible parameters.
+
+\stephead{Step 3 (training).}
+Training NLL on $N$ points is at least $N$ times that constant---bounded below.
+
+\stephead{Step 4 (what changed).}
+Relative to 5.3(a): we forbade $s_2\to-\infty$ at memorized inputs. The \emph{quantity that changes} is the unboundedness of the training objective; ``change (b)'' in the PDF points at that flip.
+\why{Without the floor, the lower bound in 5.3(b) is false; with it, 5.3(a)'s construction is illegal.}
+
+\begin{cornerbox}
+A floor can be implemented as clipping, penalty, or parametrization $s=s_{\min}+\mathrm{softplus}(\cdot)$. The homework only needs existence of $s_{\min}$.
+\end{cornerbox}
+
+\finalans{
+With $s_d\ge s_{\min}$, $\ell(x_d;\mu_d,s_d)\ge\tfrac12(\log(2\pi)+s_{\min})$; hence $-\log p_\theta(x)\ge\frac D2(\log(2\pi)+s_{\min})$ and training NLL $\ge N\cdot\frac D2(\log(2\pi)+s_{\min})$. This removes the $s\to-\infty$ path of 5.3(a)---the unboundedness ``changes'' when the floor is imposed.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.4(a) Mixture responsibilities}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.4(a)}]
+For a mixture of $C$ univariate Gaussians with mixture logits $\ell_c$, means $\mu_c$, and log-variances $s_c$, derive $\partial L/\partial\ell_c$, $\partial L/\partial\mu_c$, $\partial L/\partial s_c$, and $\partial L/\partial h$ when each natural parameter is linear in a shared hidden state $h$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.4(a)}]
+
+\begin{thinkbox}
+Mixture NLL is $L=-\log Z$ with $Z=\sum_j\pi_j\mathcal N(x\mid\mu_j,e^{s_j})$. Backprop splits into softmax part on logits and Gaussian parts weighted by responsibilities $\gamma_c$.
+\end{thinkbox}
+
+\begin{exbox}
+Two components, equal priors, observation between means: both $\varphi_c$ are moderate, $\gamma_c\approx 1/2$, gradients on $\mu_c$ are half of the single-Gaussian $\delta^\mu_c$.
+\end{exbox}
+
+\stephead{Step 1 (setup).}
+$\varphi_c=\mathcal N(x\mid\mu_c,e^{s_c})$, $\pi_c=\mathrm{softmax}(\ell)$, $Z=\sum_j\pi_j\varphi_j$, $L=-\log Z$, $\gamma_c=\pi_c\varphi_c/Z$.
+
+\stephead{Step 2 (logits).}
+$\partial\pi_j/\partial\ell_c=\pi_j(\mathbf{1}_{j=c}-\pi_c)$. So
+\[
+\frac{\partial Z}{\partial\ell_c}=\pi_c\varphi_c-\pi_c Z,\qquad
+\frac{\partial L}{\partial\ell_c}=\pi_c-\gamma_c.
+\]
+Summing over $c$ gives $0$: adding a constant to all logits does not change $\pi$ (softmax redundancy).
+
+\stephead{Step 3 (Gaussian parameters).}
+Only component $c$ appears inside $\varphi_c$. Using $\partial\log\varphi_c/\partial\mu_c=(x-\mu_c)e^{-s_c}=-\delta^\mu_c$ and $\partial\log\varphi_c/\partial s_c=-\delta^s_c$,
+\[
+\frac{\partial L}{\partial\mu_c}=\gamma_c\,\delta^\mu_c,\qquad
+\frac{\partial L}{\partial s_c}=\gamma_c\,\delta^s_c.
+\]
+\why{Compare 5.1: responsibilities $\gamma_c$ replace the hard assignment of a single Gaussian.}
+
+\stephead{Step 4 (hidden state).}
+If $\ell_c=a_c^\top h+\alpha_c$, $\mu_c=v_c^\top h+b_c$, $s_c=u_c^\top h+e_c$,
+\[
+\frac{\partial L}{\partial h}
+=\sum_{c=1}^C\Bigl((\pi_c-\gamma_c)a_c+\gamma_c\delta^\mu_c\,v_c+\gamma_c\delta^s_c\,u_c\Bigr).
+\]
+For $C=1$, $\gamma=1$ and $\pi_c$ drops out, recovering 5.1.
+
+\begin{cornerbox}
+$\gamma_c$ can be exponentially small for far components---implementations often add log-sum-exp stabilization, but the symbolic gradients are unchanged.
+\end{cornerbox}
+
+\finalans{
+$\partial L/\partial\ell_c=\pi_c-\gamma_c$ with $\sum_c\partial L/\partial\ell_c=0$; $\partial L/\partial\mu_c=\gamma_c\delta^\mu_c$, $\partial L/\partial s_c=\gamma_c\delta^s_c$; $\partial L/\partial h=\sum_c\bigl((\pi_c-\gamma_c)a_c+\gamma_c(\delta^\mu_c v_c+\delta^s_c u_c)\bigr)$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.4(b) Mixture likelihood unbounded}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.4(b)}]
+For $C\ge 2$ and $N\ge 2$ distinct points, is the mixture likelihood bounded above? Contrast with $C=1$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.4(b)}]
+
+\begin{thinkbox}
+``Bounded above'' for a density means the likelihood at fixed data cannot be capped. One component can spike on $x_1$ while another component carries the rest of the data at finite height.
+\end{thinkbox}
+
+\begin{exbox}
+Two points $\{0,10\}$, $C=2$, $\pi_1=\pi_2=1/2$: shrink component~1 around $0$ only; component~2 stays wide. Product of mixture densities at training points still grows.
+\end{exbox}
+
+\stephead{Step 1 (pathology with $C\ge 2$).}
+Put $\mu_1=x_1$, $s_1\to-\infty$ so $\varphi_1(x_1)\to\infty$. Keep $\pi_1=\pi_2=1/2$, fix $\mu_2,s_2$ so $\pi_2\varphi_2(x_n)$ stays at a positive constant for every $x_n\ne x_1$.
+
+\stephead{Step 2 (product over data).}
+At $x_1$ the mixture density $\to\infty$. At other training points it stays $>0$. The product over $n$ of mixture densities $\to\infty$: likelihood unbounded above (equivalently NLL unbounded below).
+
+\stephead{Step 3 ($C=1$).}
+Single Gaussian cannot split mass: 5.3 shows with $N\ge 2$ distinct points the best univariate Gaussian has finite optimal NLL; with one point the issue is unbounded below, but that is about \emph{minimizing} loss, not making likelihood arbitrarily large with two distinct points in one dimension---actually for $C=1$ and $N\ge 2$ distinct, the likelihood has a finite maximum at MLE. The mixture adds the extra spike degree of freedom.
+
+\begin{cornerbox}
+In practice, BIC/priors penalize collapsing components; the unboundedness is pure MLE.
+\end{cornerbox}
+
+\finalans{
+No finite supremum on likelihood for $C\ge 2$ and distinct training points: collapse one component on $x_1$, let the other carry remaining points. For $C=1$, no analogous blow-up with $N\ge 2$ distinct points (5.3); mixtures gain an extra escape route.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{5.4(c) Mixture NLL not convex; label switching}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 5.4(c)}]
+Show that the mixture NLL is not convex, and identify the label-switching symmetry of order $C!$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 5.4(c)}]
+
+\begin{thinkbox}
+Convexity of the total NLL would require every pairwise chord to lie above the graph. I find a one-dimensional counterexample in $(\mu_1,\mu_2)$. Separately, permuting component labels leaves the mixture density invariant.
+\end{thinkbox}
+
+\begin{exbox}
+Think of $L(\mu_1,\mu_2)=-\log(e^{-\mu_1^2/2}+e^{-\mu_2^2/2})$ with $C=2$, $x=0$, equal weights. Moving both means to the same place \emph{increases} $L$ compared with one mean far and one at zero.
+\end{exbox}
+
+\stephead{Step 1 (non-convex example).}
+$C=2$, one observation $x=0$, $\pi=(1/2,1/2)$, $s_1=s_2=0$, free means. Up to a constant,
+\[
+L(\mu_1,\mu_2)=-\log\bigl(e^{-\mu_1^2/2}+e^{-\mu_2^2/2}\bigr).
+\]
+At $(0,3)$ and $(3,0)$, $L=-\log(1+e^{-4.5})\approx -0.0111$. At midpoint $(1.5,1.5)$, $L=-\log(2e^{-1.125})\approx 0.4319$, which exceeds the average of the endpoints. The graph lies above the chord $\Rightarrow$ not convex.
+
+\stephead{Step 2 (label switching).}
+The mixture density $\sum_c\pi_c\mathcal N(x\mid\mu_c,e^{s_c})$ is symmetric under permuting labels $(\pi_c,\mu_c,s_c,\text{heads})$. With $C$ components, there are $C!$ equivalent parameter assignments related by relabeling (generically distinct if means differ). In the example, swapping $(\mu_1,\mu_2)$ leaves $L$ unchanged.
+\why{Components are \emph{unidentified} in $\theta$ even when $p(x)$ is identified.}
+
+\begin{cornerbox}
+EM can jump between equivalent modes during training; constraints (ties, ordered means) break symmetry artificially.
+\end{cornerbox}
+
+\finalans{
+Explicit $(\mu_1,\mu_2)$ midpoint violates convexity. Mixture has label-switching symmetry: any permutation of the $C$ components leaves the density (and NLL) unchanged, an equivalence class of order $C!$ on generic parameters.
+}
+
+\end{hwsolbox}

@@ -3,9 +3,227 @@
   "title": "KL divergence",
   "slides": [
     {
-      "title": "KL as expected surprise",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Expectations; Jensen for log; densities.</p></aside>\\[\\mathrm{KL}(p\\|q)=\\mathbb{E}_{x\\sim p}\\Big[\\log\\frac{p(x)}{q(x)}\\Big].\\]<aside class=\"box intuition\"><p class=\"box-title\">Read the order carefully</p><p>Average under \\(p\\): \"if truth is \\(p\\), how costly is using \\(q\\)?\" In a VAE you see \\(\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\)\u2014encoder first, prior second.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>In generative models we constantly compare two distributions: a model density we can sample or evaluate, and a target we care about (data, a prior, a posterior). I want a single number that says \u201chow different is using <em>this</em> density when reality is <em>that</em> one?\u201d \u2014 not a vague distance, but a directed cost with a clear probabilistic reading.</p><p>That number is the <strong>Kullback\u2013Leibler divergence</strong> (KL). This module builds it slowly: first the hop-1/2 language (expectation, log-mass, support, entropy), then the definition, a full numeric example, why it is nonnegative, why it is not symmetric, and how the diagonal-Gaussian formula used in VAEs falls out.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map (why these first)</p><p><strong>Hop 0:</strong> KL itself. <strong>Hop 1:</strong> expectation under a distribution; log-density / probability mass; support / absolute continuity; cross-entropy and Shannon entropy. <strong>Hop 2:</strong> sum/integral as expectation; bits vs nats; a local derivation of Jensen for concave log; the 0 log 0 convention. You need hop 1\u20132 because the KL formula is literally \u201caverage a log-ratio under one measure,\u201d and every failure mode (\u221e, units, asymmetry) lives in those ingredients.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>We will define each term on first use in the next slides. Preview: a <em>probability mass function</em> (pmf) assigns probabilities to discrete outcomes; a <em>density</em> does the continuous analogue; an <em>expectation</em> is a weighted average under a chosen distribution.</p></aside>",
       "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "History: Kullback &amp; Leibler (1951)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did this idea show up?</p><p>Before jumping into formulas, it helps to know that KL was not invented for neural nets. Solomon Kullback and Richard Leibler (1951), in \u201cOn information and sufficiency,\u201d introduced what they called <em>discrimination information</em>: a way to measure how much one probability law distinguishes itself from another for the purpose of statistical inference and sufficiency.</p><p>The same quantity is also called <em>relative entropy</em> (MacKay\u2019s preferred name in <cite>Information Theory, Inference, and Learning Algorithms</cite>). In modern ML it reappears as a training penalty: push an approximate posterior toward a prior (VAEs), or measure how a fitted density wastes bits relative to the true one (compression / density estimation).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: ELBO (before we need it)</p><p>The <strong>ELBO</strong> (evidence lower bound) is a lower bound on \\(\\log p_\\theta(x)\\) used to train latent-variable models such as VAEs. One common writing is \\(\\mathrm{ELBO}=\\mathbb{E}_{q_\\phi(z\\mid x)}[\\log p_\\theta(x\\mid z)]-\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\): a reconstruction-style term minus a KL that keeps the encoder close to the prior. We only need the name now so that \u201cELBO uses directed KL\u201d is not a mysterious acronym later; the derivation lives in Lecture 4 / HW2.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the history matters for reading formulas</p><p><em>Why</em> keep the directed notation KL(P\u2016Q) instead of a symmetric \u201cdistance\u201d? Because the 1951 motivation was asymmetric by design: one distribution is the \u201ctrue\u201d sampling law, the other is a hypothesis or code. That same asymmetry is exactly what the KL term inside the VAE ELBO inherits: we average under \\(q_\\phi\\), with the prior in the denominator.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>KL = relative entropy = discrimination information. Inventors: Kullback &amp; Leibler (1951). Course use: Lecture 2 foundations \u2192 Lecture 4 ELBO regularizer.</p></aside>",
+      "sources": [
+        {
+          "label": "Kullback & Leibler 1951 (JSTOR)",
+          "href": "https://www.jstor.org/stable/2236703",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: expectation under a distribution",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient \u2014 why pause on averages?</p><p>Every KL formula you will write is an average of a log-ratio. If the word \u201cexpectation\u201d is still a little fuzzy, the later algebra will feel like symbol pushing. So we slow down here: what is being averaged, under which weights, and what happens when those weights change.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: expectation</p><p>The <strong>expectation</strong> of a function \\(f\\) under a discrete distribution with pmf \\(p\\) is \\(\\mathbb{E}_{x\\sim p}[f(x)]=\\sum_x p(x)\\,f(x)\\). Continuously, replace the sum by \\(\\int p(x)f(x)\\,dx\\) when a density exists. It is just a weighted average: weights are the probabilities (or density mass). Nothing mysterious is being \u201ctaken\u201d \u2014 you multiply each outcome\u2019s value by how often that outcome occurs under the chosen law, then add.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up (toy numbers)</p><p>Let outcomes be \\(\\{0,1\\}\\) with \\(p(0)=0.2\\), \\(p(1)=0.8\\), and \\(f(x)=x^2\\). Then \\(\\mathbb{E}_p[f]=0.2\\cdot 0+0.8\\cdot 1=0.8\\). If instead I average under \\(q\\) with \\(q(0)=q(1)=1/2\\), I get \\(0.5\\cdot 0+0.5\\cdot 1=0.5\\). <em>Same function, different average</em> \u2014 because the weights changed. Write both sums out loud once: \u201ctwo-tenths of zero plus eight-tenths of one\u201d versus \u201chalf of zero plus half of one.\u201d That verbal habit is exactly how you should expand a KL sum later.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why KL needs this</p><p>KL is not \u201cadd up log ratios with equal weights.\u201d It is \\(\\mathbb{E}_{x\\sim P}[\\log(p(x)/q(x))]\\): the average is taken under <em>one</em> of the two distributions. Mixing up which measure you average under swaps KL(P\u2016Q) for something else (and is a common homework slip). You need this hop because the directed story \u2014 \u201ctruth is \\(P\\), code is \\(Q\\)\u201d \u2014 lives entirely in the choice of weights.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><p>What if \\(f\\) is infinite on a set of positive probability? Then the expectation can be \\(+\\infty\\). That is exactly how support mismatches make KL infinite later: the log-ratio plays the role of \\(f\\). What if some outcomes have \\(p(x)=0\\)? They contribute nothing to an expectation under \\(p\\), even if \\(f\\) is huge there \u2014 that is the seed of the 0 log 0 convention.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: sum / integral as expectation",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this hop exists</p><p>You need this because textbooks write KL both as \\(\\sum p\\log(p/q)\\) and as \\(\\mathbb{E}_p[\\log(p/q)]\\). Those are not two definitions \u2014 they are the same object once you remember that a sum against \\(p(x)\\) <em>is</em> an expectation. Hop 2 is the translation dictionary between \u201csummation notation\u201d and \u201cexpectation notation,\u201d so you stop wondering which one is official.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: indicator and rewriting sums</p><p>An <strong>indicator</strong> \\(\\mathbf{1}_A(x)\\) is 1 when \\(x\\in A\\) and 0 otherwise. Probabilities themselves are expectations of indicators: \\(\\Pr(X\\in A)=\\mathbb{E}[\\mathbf{1}_A(X)]\\). More generally, any \\(\\sum_x p(x)g(x)\\) is already \\(\\mathbb{E}_p[g]\\) \u2014 there is nothing extra to \u201capply.\u201d Continuously, \\(\\int p(x)g(x)\\,dx\\) is the same rewrite with an integral sign. If a proof swaps freely between \\(\\sum\\) and \\(\\mathbb{E}\\), they are using exactly this dictionary.</p></aside><p>So the discrete KL line \\(\\sum_x p(x)\\log\\frac{p(x)}{q(x)}\\) is literally the definition of \\(\\mathbb{E}_{x\\sim p}\\big[\\log\\frac{p(x)}{q(x)}\\big]\\). In the continuous case the same story holds with integrals: \\(\\int p(x)\\log\\frac{p(x)}{q(x)}\\,dx=\\mathbb{E}_{x\\sim p}\\big[\\log\\frac{p(x)}{q(x)}\\big]\\), provided the integral exists. <em>Why</em> bother saying both? Because VAE notes almost always write the expectation form, while discrete homework examples expand the sum term-by-term \u2014 same object, different clothes.</p><aside class=\"box example\"><p class=\"box-title\">Tiny rewrite worked out</p><p>Take three outcomes with weights \\((1/3,1/3,1/3)\\) and \\(g(x)=\\log(3p(x))\\). The sum \\(\\sum_{x=0}^2 \\tfrac13 g(x)\\) is already \\(\\mathbb{E}_{x\\sim U}[g(X)]\\). No new operator appeared \u2014 we just named the weighted average. If tomorrow\u2019s slide writes \\(\\mathbb{E}_U[\\log(3p(X))]\\), you should be able to expand it back into three explicit terms without hesitation.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Rewrite \\(\\sum_{x=0}^2 \\tfrac13 \\log(3p(x))\\) as an expectation under the uniform distribution on \\(\\{0,1,2\\}\\). (Answer shape: \\(\\mathbb{E}_{x\\sim U}[\\log(3p(x))]\\).) Then expand it again as three terms to check you can go both directions.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the density is only a density w.r.t. another measure?</p><p>Advanced note (optional): absolute continuity talks about when a density exists relative to a base measure. For this course, \u201cboth Gaussians on \\(\\mathbb{R}^d\\)\u201d is enough; we return to support carefully two slides down. The takeaway for now: if someone writes an integral KL, they are still just averaging a log-ratio under \\(p\\).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1\u20132: log-mass, log-density, bits vs nats",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: pmf, density, log-probability</p><p>A <strong>probability mass function</strong> \\(p(x)\\) for a discrete variable satisfies \\(p(x)\\ge 0\\) and \\(\\sum_x p(x)=1\\). A <strong>probability density function</strong> \\(p(x)\\) for a continuous variable satisfies \\(p(x)\\ge 0\\) and \\(\\int p(x)\\,dx=1\\); probabilities of intervals are integrals of \\(p\\). The <strong>log-probability</strong> (log-mass or log-density) is simply \\(\\log p(x)\\) \u2014 useful because products become sums and because information content is defined with a log.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Bernoulli(\\(\\theta\\)): \\(\\log p(1)=\\log\\theta\\), \\(\\log p(0)=\\log(1-\\theta)\\). If \\(\\theta=0.9\\), then \\(\\log p(1)\\approx -0.105\\) nats (natural log), while \\(\\log p(0)\\approx -2.30\\) nats \u2014 rare events contribute large negative log-prob, i.e. large surprise.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: nats vs bits (change of base)</p><p>If \\(\\log\\) is the natural logarithm \\(\\ln\\), information quantities are in <strong>nats</strong>. If \\(\\log_2\\) is used, they are in <strong>bits</strong>. Change of base: \\(\\log_2 u=\\ln u/\\ln 2\\), so \\(\\mathrm{KL}_{\\mathrm{bits}}=\\mathrm{KL}_{\\mathrm{nats}}/\\ln 2\\). Course homework uses nats unless told otherwise.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why logs appear inside KL</p><p><em>Why</em> \\(\\log(p/q)\\) rather than \\(p-q\\)? Because probabilities multiply along independent coordinates, and the log turns that into an additive cost \u2014 matching the coding / surprise interpretation (MacKay; 3Blue1Brown\u2019s cross-entropy story).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if someone mixes bases mid-derivation?</p><p>Then numerical constants (like the \\(\\tfrac12\\) in Gaussian KL) still match only if every log uses the same base. Mixing \\(\\log_2\\) in one term and \\(\\ln\\) in another silently breaks the algebra.</p></aside>",
+      "sources": [
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1\u20132: support, absolute continuity, 0 log 0",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: support</p><p>The <strong>support</strong> of a discrete distribution is the set of outcomes with positive probability, \\(\\{x:p(x)&gt;0\\}\\). For a continuous density, informally it is where the density is positive (more rigorously: the smallest closed set of probability 1).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: absolute continuity (course-level)</p><p>We say \\(P\\) is <strong>absolutely continuous</strong> w.r.t. \\(Q\\) (written \\(P\\ll Q\\)) when every set that \\(Q\\) calls null is also null under \\(P\\). Practically for KL: if \\(P\\) puts mass where \\(Q\\) has zero mass/density, the ratio \\(p/q\\) is undefined or infinite and KL(P\u2016Q) is taken to be \\(+\\infty\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: 0 log 0 convention</p><p>By convention (StatProofBook / MacKay), terms of the form \\(0\\cdot\\log 0\\) in the KL sum are treated as \\(0\\). Intuition: \\(\\lim_{t\\downarrow 0}t\\log t=0\\), so empty outcomes contribute nothing. But \\(p&gt;0\\) with \\(q=0\\) is <em>not</em> covered by that convention \u2014 that case yields \\(+\\infty\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Let \\(P\\) put mass \\((1/2,1/2)\\) on \\(\\{0,1\\}\\) and \\(Q\\) put mass 1 on \\(\\{0\\}\\). Then KL(P\u2016Q)=\\(+\\infty\\) because at \\(x=1\\) we have \\(p=1/2\\), \\(q=0\\). Meanwhile KL(Q\u2016P) is finite: only the \\(x=0\\) term appears under \\(Q\\).</p></aside><aside class=\"box watch\"><p class=\"box-title\">VAE corner</p><p>This is why encoder and prior families are usually chosen with matching full support on \\(\\mathbb{R}^d\\) (diagonal Gaussians vs standard normal). A discrete latent with a continuous prior can make the KL term infinite or force a different divergence.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: Shannon entropy and cross-entropy",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Shannon entropy</p><p>The <strong>Shannon entropy</strong> of a discrete distribution \\(P\\) is \\(H(P)=\\mathbb{E}_{x\\sim P}[-\\log p(x)]=-\\sum_x p(x)\\log p(x)\\). It is the average surprise of samples from \\(P\\) when you already know \\(P\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: cross-entropy</p><p>The <strong>cross-entropy</strong> of \\(Q\\) relative to samples from \\(P\\) is \\(H(P,Q)=\\mathbb{E}_{x\\sim P}[-\\log q(x)]=-\\sum_x p(x)\\log q(x)\\). It is the average surprise if the true sampler is \\(P\\) but you score events with \\(Q\\)\u2019s log-probabilities (as if you designed a code for \\(Q\\)).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Fair coin \\(P\\): \\(H(P)=-2\\cdot(\\tfrac12\\log\\tfrac12)=\\log 2\\) (1 bit if \\(\\log_2\\), or \\(\\ln 2\\) nats). If \\(Q\\) is Bern(0.9), cross-entropy \\(H(P,Q)=-\\tfrac12\\log 0.9-\\tfrac12\\log 0.1\\) is larger than \\(H(P)\\) \u2014 you waste surprise by using the wrong code.</p></aside><p>Algebraic bridge (no new assumptions): \\[\\mathrm{KL}(P\\|Q)=\\mathbb{E}_P[\\log p-\\log q]=\\mathbb{E}_P[-\\log q]-\\mathbb{E}_P[-\\log p]=H(P,Q)-H(P).\\]So KL is exactly \u201cextra average surprise from using \\(Q\\) instead of the true \\(P\\).\u201d That is the compression reading: wasted nats (or bits).</p><aside class=\"box intuition\"><p class=\"box-title\">Why this helps</p><p><em>Why</em> teach entropy before finishing KL? Because once you see KL = cross-entropy \u2212 entropy, asymmetry is obvious (swap \\(P\\) and \\(Q\\) and both terms change), and the 3Blue1Brown video\u2019s language matches the algebra.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL vs entropy",
+          "href": "https://statproofbook.github.io/P/kl-ent.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Warm-up: two Bernoullis (feel the asymmetry)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>Before the \u201cofficial\u201d definition slide, compute a tiny KL by hand so the expectation-of-log-ratio story is numeric, not abstract.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up \u2014 term-by-term arithmetic</p><p>Let \\(p=\\mathrm{Bern}(0.5)\\) and \\(q=\\mathrm{Bern}(0.9)\\). Outcomes are \\(\\{0,1\\}\\) with \\(p(1)=0.5\\), \\(q(1)=0.9\\) (and complements on 0). Using natural log (nats), expand each sum carefully \u2014 do not jump to a calculator until the algebra is written.</p><p>KL(p\u2016q), under the fair coin. At \\(x=1\\): weight \\(0.5\\), ratio \\(0.5/0.9=5/9\\), contribution \\(0.5\\ln(5/9)\\). With \\(\\ln(5/9)\\approx -0.588\\), that piece is \u2248 \\(-0.294\\). At \\(x=0\\): weight \\(0.5\\), ratio \\(0.5/0.1=5\\), contribution \\(0.5\\ln 5\\). With \\(\\ln 5\\approx 1.609\\), that piece is \u2248 \\(0.805\\). Add: \\(-0.294+0.805\\approx 0.511\\) nats.</p>\\[\\begin{aligned}\\mathrm{KL}(p\\|q)&=0.5\\ln\\frac{0.5}{0.9}+0.5\\ln\\frac{0.5}{0.1}=0.5\\ln\\frac{5}{9}+0.5\\ln 5\\approx 0.511\\ \\mathrm{nats},\\\\\\mathrm{KL}(q\\|p)&=0.9\\ln\\frac{0.9}{0.5}+0.1\\ln\\frac{0.1}{0.5}=0.9\\ln 1.8+0.1\\ln 0.2\\approx 0.368\\ \\mathrm{nats}.\\end{aligned}\\]<p>Reverse direction under \\(q\\): \\(0.9\\ln(0.9/0.5)=0.9\\ln 1.8\\approx 0.9\\times 0.588\\approx 0.529\\), and \\(0.1\\ln(0.1/0.5)=0.1\\ln 0.2\\approx 0.1\\times(-1.609)\\approx -0.161\\). Sum \u2248 \\(0.368\\) nats. Same pair, different order, different numbers \u2014 already not a metric.</p><p><em>Why</em> a blog post might quote ~0.74: that is roughly \\(0.511/\\ln 2\\), i.e. the first KL converted to <em>bits</em>, not \\(\\mathrm{KL}(q\\|p)\\) in nats. Units matter. <em>Why</em> \\(\\mathrm{KL}(p\\|q)\\) is larger here: under fair \\(p\\), half the weight sits on the rare-under-\\(q\\) outcome \\(x=0\\) where \\(q(0)=0.1\\), so \\(\\log(p/q)\\) spikes; under \\(q\\), that outcome only gets weight 0.1.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the order matters in VAEs</p><p><em>Why:</em> the ELBO (evidence lower bound, defined on the history slide) uses \\(\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\). You average under the encoder \\(q_\\phi\\) (the distribution you actually sample latents from). The prior sits in the denominator of the log-ratio. Swapping to \\(\\mathrm{KL}(p\\| q)\\) would be a different variational story \u2014 not what the usual ELBO derivation produces.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if p=q? What if \u03b8\u21920?</p><p>If \\(p=q\\), every log-ratio is \\(\\log 1=0\\), so both KL directions are 0. That sanity check must survive every closed-form specialization later (diagonal Gaussian vs \\(\\mathcal{N}(0,I)\\) included). What if we keep \\(p=\\mathrm{Bern}(1/2)\\) but send \\(q=\\mathrm{Bern}(\\theta)\\) with \\(\\theta\\to 0\\)? Then the \\(x=1\\) term of KL(p\u2016q) contains \\(\\ln(0.5/\\theta)\\to+\\infty\\), so KL blows up: a fair coin cannot be scored by a code that almost never allows heads.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Hand check</p><p>Recompute \\(\\mathrm{KL}(p\\|q)\\) with \\(\\log_2\\) instead of \\(\\ln\\). You should get about \\(0.511/\\ln 2\\approx 0.74\\) bits. Same asymmetry still holds after the unit change.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 0: KL as expected log-ratio",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Putting the hops together</p><p>We now have: an expectation under a chosen measure; a log of a probability mass/density; and a warning about support. KL is simply those pieces glued together. Nothing in the definition is a new operation \u2014 it is a named packaging of hop-1 ideas.</p></aside><aside class=\"box def\"><p class=\"box-title\">Definition (discrete and continuous)</p><p>Following the Book of Statistical Proofs / MacKay: for discrete \\(P,Q\\) with masses \\(p,q\\),</p>\\[\\mathrm{KL}(P\\|Q)=\\sum_{x}p(x)\\log\\frac{p(x)}{q(x)}=\\mathbb{E}_{x\\sim P}\\Big[\\log\\frac{p(x)}{q(x)}\\Big],\\]<p>and for continuous densities,</p>\\[\\mathrm{KL}(P\\|Q)=\\int p(x)\\log\\frac{p(x)}{q(x)}\\,dx,\\]<p>with the 0 log 0 convention, and \\(+\\infty\\) if \\(P\\not\\ll Q\\). Some authors write \\(D_{\\mathrm{KL}}(P\\|Q)\\) or call it relative entropy; same object.</p></aside><aside class=\"box example\"><p class=\"box-title\">Sanity check before properties</p><p>If \\(P=Q\\), every ratio is 1, every log is 0, so KL=0. If you accidentally average under \\(Q\\) while writing \\(\\log(p/q)\\), you are no longer computing KL(P\u2016Q) \u2014 that slip swaps the story (and often the homework points).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Reading the formula</p><p>Average under \\(P\\): \u201cif truth is \\(P\\), how costly is pretending the law is \\(Q\\)?\u201d Expanding gives cross-entropy minus entropy: \\(H(P,Q)-H(P)\\). <em>Why</em> that expansion? \\(\\log(p/q)=\\log p-\\log q\\), and expectation is linear.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>KL is an expectation of a log-density ratio, directed from the sampling distribution in the first argument toward the reference in the second.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
         {
           "label": "Lecture 2 Foundation (local)",
           "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
@@ -20,9 +238,19 @@
       "videos": []
     },
     {
-      "title": "Nonnegativity and equality",
-      "html": "<aside class=\"box result\"><p class=\"box-title\">Properties</p><ol><li>\\(\\mathrm{KL}\\ge 0\\)</li><li>Zero iff the densities agree almost everywhere</li><li>Not symmetric</li><li>Not a metric</li><li>Can be infinite when supports disagree</li></ol></aside><p>Proof sketch: \\(-\\mathrm{KL}=\\mathbb{E}_p[\\log(q/p)]\\le\\log\\mathbb{E}_p[q/p]=0\\) by Jensen.</p>",
+      "title": "Numerical example: Bin(2,\u00bd) vs Uniform{0,1,2}",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What we will compute</p><p>StatProofBook\u2019s non-symmetry page uses a concrete pair on \\(\\{0,1,2\\}\\). We work every arithmetic step \u2014 no skipping to the decimal.</p></aside>\n<figure class=\"figure media\">\n<svg viewBox=\"0 0 420 220\" width=\"100%\" role=\"img\" aria-label=\"Bar chart of Binomial(2,1/2) versus Uniform on 0,1,2\">\n  <rect x=\"0\" y=\"0\" width=\"420\" height=\"220\" fill=\"#f7f4ef\"/>\n  <text x=\"210\" y=\"22\" text-anchor=\"middle\" font-family=\"Georgia, serif\" font-size=\"14\">Two pmfs on {0,1,2}</text>\n  <!-- axes -->\n  <line x1=\"50\" y1=\"180\" x2=\"390\" y2=\"180\" stroke=\"#333\" stroke-width=\"1.5\"/>\n  <line x1=\"50\" y1=\"180\" x2=\"50\" y2=\"40\" stroke=\"#333\" stroke-width=\"1.5\"/>\n  <!-- P = Bin(2,1/2): 1/4, 1/2, 1/4  scale: 1.0 -> 120px -->\n  <rect x=\"70\" y=\"150\" width=\"28\" height=\"30\" fill=\"#2a6f97\" opacity=\"0.9\"/>\n  <rect x=\"180\" y=\"120\" width=\"28\" height=\"60\" fill=\"#2a6f97\" opacity=\"0.9\"/>\n  <rect x=\"290\" y=\"150\" width=\"28\" height=\"30\" fill=\"#2a6f97\" opacity=\"0.9\"/>\n  <!-- Q = Uniform: 1/3 each ~40px -->\n  <rect x=\"102\" y=\"140\" width=\"28\" height=\"40\" fill=\"#c45c26\" opacity=\"0.85\"/>\n  <rect x=\"212\" y=\"140\" width=\"28\" height=\"40\" fill=\"#c45c26\" opacity=\"0.85\"/>\n  <rect x=\"322\" y=\"140\" width=\"28\" height=\"40\" fill=\"#c45c26\" opacity=\"0.85\"/>\n  <text x=\"84\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" font-family=\"sans-serif\">0</text>\n  <text x=\"194\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" font-family=\"sans-serif\">1</text>\n  <text x=\"304\" y=\"198\" text-anchor=\"middle\" font-size=\"12\" font-family=\"sans-serif\">2</text>\n  <text x=\"84\" y=\"145\" text-anchor=\"middle\" font-size=\"10\" fill=\"#2a6f97\">1/4</text>\n  <text x=\"194\" y=\"115\" text-anchor=\"middle\" font-size=\"10\" fill=\"#2a6f97\">1/2</text>\n  <text x=\"304\" y=\"145\" text-anchor=\"middle\" font-size=\"10\" fill=\"#2a6f97\">1/4</text>\n  <text x=\"116\" y=\"135\" text-anchor=\"middle\" font-size=\"10\" fill=\"#c45c26\">1/3</text>\n  <text x=\"226\" y=\"135\" text-anchor=\"middle\" font-size=\"10\" fill=\"#c45c26\">1/3</text>\n  <text x=\"336\" y=\"135\" text-anchor=\"middle\" font-size=\"10\" fill=\"#c45c26\">1/3</text>\n  <rect x=\"50\" y=\"55\" width=\"12\" height=\"12\" fill=\"#2a6f97\"/>\n  <text x=\"68\" y=\"65\" font-size=\"12\" font-family=\"sans-serif\">P = Bin(2, 1/2)</text>\n  <rect x=\"200\" y=\"55\" width=\"12\" height=\"12\" fill=\"#c45c26\"/>\n  <text x=\"218\" y=\"65\" font-size=\"12\" font-family=\"sans-serif\">Q = Uniform{0,1,2}</text>\n</svg>\n<div class=\"cap\">StatProofBook non-symmetry example: same support, different heights \u2014 KL(P||Q) averages log(p/q) under P, so the tall middle bar of P is weighted more than under Q.</div>\n</figure>\n<aside class=\"box example\"><p class=\"box-title\">Masses, then each log term in words</p><p>Let \\(P=\\mathrm{Bin}(2,1/2)\\), so \\(p(0)=1/4\\), \\(p(1)=1/2\\), \\(p(2)=1/4\\). Let \\(Q\\) be uniform on \\(\\{0,1,2\\}\\), so \\(q(x)=1/3\\) for each \\(x\\). Before compacting the algebra, narrate every contribution under \\(P\\):</p><p>At \\(x=0\\): weight \\(1/4\\), ratio \\((1/4)/(1/3)=3/4\\), so the term is \\(\\tfrac14\\log(3/4)\\). Because \\(3/4&lt;1\\), this log is negative \u2014 \\(P\\) puts less mass here than \\(Q\\), so the log-ratio pulls the sum down.</p><p>At \\(x=1\\): weight \\(1/2\\), ratio \\((1/2)/(1/3)=3/2\\), so the term is \\(\\tfrac12\\log(3/2)\\). Now \\(3/2&gt;1\\), so the log is positive and \u2014 because half of \\(P\\)\u2019s mass sits here \u2014 this is the dominant push upward (look at the tall blue bar in the SVG).</p><p>At \\(x=2\\): same as \\(x=0\\) by symmetry of Bin(2,\u00bd): another \\(\\tfrac14\\log(3/4)\\). Only after writing those three sentences do we compact: the two end terms share a log, so \\(\\tfrac14+\\tfrac14=\\tfrac12\\) multiplies \\(\\log(3/4)\\).</p></aside><p>Compact form of the same sum:\\[\\begin{aligned}\\mathrm{KL}(P\\|Q)&=\\tfrac14\\log\\frac{1/4}{1/3}+\\tfrac12\\log\\frac{1/2}{1/3}+\\tfrac14\\log\\frac{1/4}{1/3}\\\\&=\\tfrac14\\log\\tfrac34+\\tfrac12\\log\\tfrac32+\\tfrac14\\log\\tfrac34=\\tfrac12\\log\\tfrac34+\\tfrac12\\log\\tfrac32\\\\&=\\tfrac12\\log\\Big(\\tfrac34\\cdot\\tfrac32\\Big)=\\tfrac12\\log\\tfrac98\\approx 0.0589\\ \\mathrm{nats}.\\end{aligned}\\]</p><aside class=\"box intuition\"><p class=\"box-title\">Why the middle term dominates the story</p><p><em>Why</em> combine the two \\(\\log(3/4)\\) ends? They are equal, so \\(\\tfrac14+\\tfrac14=\\tfrac12\\). Then \\(\\tfrac12(\\log a+\\log b)=\\tfrac12\\log(ab)\\) is just log rules \u2014 not a new theorem. The middle outcome \\(x=1\\) carries half of \\(P\\)\u2019s mass and a ratio \\((1/2)/(1/3)=3/2&gt;1\\), so it pushes KL upward; the ends have ratio \\(3/4&lt;1\\) and pull the other way, but after combining they leave the neat \\(\\tfrac12\\log(9/8)\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if Q put almost no mass on x=1?</p><p>Then \\(q(1)\\to 0\\) while \\(p(1)=1/2&gt;0\\), and \\(\\mathrm{KL}(P\\|Q)\\to+\\infty\\) \u2014 support / absolute-continuity failure from the earlier hop. Our uniform \\(Q\\) is safely full-support on \\(\\{0,1,2\\}\\), so both directions stay finite (and unequal).</p></aside><aside class=\"box practice\"><p class=\"box-title\">Before flipping the order</p><p>Without a calculator: argue that \\(\\tfrac12\\log(9/8)&gt;0\\) because \\(9/8&gt;1\\). So even this tiny mismatch costs a positive number of nats \u2014 matching the nonnegativity claim we prove after the playground.</p></aside>",
       "sources": [
+        {
+          "label": "StatProofBook \u2014 KL non-symmetry",
+          "href": "https://statproofbook.github.io/P/kl-nonsymm.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
         {
           "label": "Lecture 2 Foundation (local)",
           "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
@@ -32,8 +260,139 @@
       "videos": []
     },
     {
-      "title": "Diagonal Gaussian KL (the VAE formula)",
-      "html": "<aside class=\"box result\"><p class=\"box-title\">Closed form</p>\\[\\mathrm{KL}(q\\|\\mathcal{N}(0,I))=\\frac12\\sum_j\\big(\\mu_j^2+\\sigma_j^2-1-\\log\\sigma_j^2\\big).\\]</aside><aside class=\"box intuition\"><p class=\"box-title\">Three pieces per coordinate</p><ul><li>Mean penalty \\(\\mu^2\\)</li><li>Variance bowl \\(\\sigma^2-1-\\log\\sigma^2\\) (minimum 0 at \\(\\sigma=1\\))</li><li>Overall factor \\(1/2\\)</li></ul></aside><p>Homework 2 problem 1.3 asks for the general diagonal\u2013diagonal case, then this specialization.</p>",
+      "title": "Same pair, flipped order (non-symmetry)",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Compute KL(Q\u2016P)</p><p>Average under \\(Q\\) now (each weight \\(1/3\\)):</p>\\[\\begin{aligned}\\mathrm{KL}(Q\\|P)&=\\tfrac13\\log\\frac{1/3}{1/4}+\\tfrac13\\log\\frac{1/3}{1/2}+\\tfrac13\\log\\frac{1/3}{1/4}\\\\&=\\tfrac13\\log\\tfrac43+\\tfrac13\\log\\tfrac23+\\tfrac13\\log\\tfrac43=\\tfrac13\\log\\Big(\\tfrac43\\cdot\\tfrac23\\cdot\\tfrac43\\Big)\\\\&=\\tfrac13\\log\\tfrac{32}{27}\\approx 0.0566\\ \\mathrm{nats}.\\end{aligned}\\]</aside><aside class=\"box result\"><p class=\"box-title\">Compare</p><p>So \\(\\mathrm{KL}(P\\|Q)\\approx 0.0589\\) while \\(\\mathrm{KL}(Q\\|P)\\approx 0.0566\\). Same pair, different order, different number \u2014 therefore KL is <strong>not symmetric</strong>, and cannot be a metric (metrics need symmetry).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the two numbers differ (story)</p><p>Under \\(P\\), half the weight sits on \\(x=1\\) where \\(p/q=(1/2)/(1/3)=3/2&gt;1\\), so that term is a positive contribution. Under \\(Q\\), the same outcome only gets weight \\(1/3\\), and the ends (where \\(q/p&gt;1\\) or \\(&lt;1\\)) rebalance differently. Asymmetry is not a bug \u2014 it is \u201cwhich law am I sampling from?\u201d</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I want a symmetric divergence?</p><p>One cheap symmetrization is to add both directions: \\(\\mathrm{KL}(P\\|Q)+\\mathrm{KL}(Q\\|P)\\) (sometimes called Jeffreys divergence \u2014 just \u201cKL both ways,\u201d not a new primitive). Other families exist too: <em>f</em>-divergences replace the log-ratio by a convex function \\(f\\) of the density ratio; Wasserstein distances compare distributions by the cost of transporting mass geographically. Those solve different geometric problems; VAEs stick with directed KL because the ELBO derivation produces exactly the order \\(\\mathrm{KL}(q\\|p)\\).</p></aside><aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Without a calculator: convince yourself \\(\\tfrac12\\log(9/8)&gt;\\tfrac13\\log(32/27)\\) by comparing suitable powers, or recompute both decimals with the runnable Python cell on the next slide.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL non-symmetry",
+          "href": "https://statproofbook.github.io/P/kl-nonsymm.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: discrete KL in Python",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Verify the arithmetic yourself</p><p>The platform loads a Pyodide playground (CoursePlayground). Run the snippet to reproduce StatProofBook\u2019s Binomial-vs-Uniform decimals, then edit the masses \u2014 e.g. set \\(p=q\\) and confirm both KLs hit 0, or zero out a coordinate of \\(q\\) and watch \\(+\\infty\\). This cell is the numeric checksum for the last two slides, not a replacement for the hand algebra.</p></aside><pre class=\"playground\">import math\n\n# StatProofBook example: P = Bin(2, 1/2), Q = Uniform on {0,1,2}\np = [1 / 4, 1 / 2, 1 / 4]\nq = [1 / 3, 1 / 3, 1 / 3]\n\ndef kl(a, b):\n    # Discrete KL(a || b) in nats. Skip 0 * log(...) terms.\n    total = 0.0\n    for ai, bi in zip(a, b):\n        if ai == 0:\n            continue  # 0 log 0 convention -&gt; contribute 0\n        if bi == 0:\n            return float(\"inf\")  # support mismatch\n        total += ai * math.log(ai / bi)\n    return total\n\nprint(\"KL(P||Q) =\", round(kl(p, q), 4), \"nats\")\nprint(\"KL(Q||P) =\", round(kl(q, p), 4), \"nats\")\nprint(\"check: 0.5*log(9/8) =\", round(0.5 * math.log(9 / 8), 4))\nprint(\"check: (1/3)*log(32/27) =\", round((1 / 3) * math.log(32 / 27), 4))\n</pre><aside class=\"box whatif\"><p class=\"box-title\">What if a coordinate of q is 0 but p is not?</p><p>The function returns \\(\\infty\\) \u2014 matching the support rule. What if \\(p_i=0\\) and \\(q_i&gt;0\\)? We skip the term (0 log 0 convention), which is correct for KL(P\u2016Q): outcomes with zero P-mass do not contribute to an expectation under P. Try both failure modes in the cell so the asymmetry of \u201cwhich coordinate is zero\u201d becomes muscle memory.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Try this</p><p>Change to the Bernoulli warm-up: \\(p=[0.5,0.5]\\), \\(q=[0.1,0.9]\\) (wait \u2014 that \\(q\\) was \\(\\mathrm{Bern}(0.9)\\), so use \\(q=[0.1,0.9]\\) for outcomes \\((0,1)\\)). Print both directions and compare with your hand calculation (~0.511 vs ~0.368 nats).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL non-symmetry",
+          "href": "https://statproofbook.github.io/P/kl-nonsymm.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Nonnegativity: derive from concave log (local Jensen)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What we must show</p><p>Claim: if KL(P\u2016Q) is defined and finite, then it is \\(\\ge 0\\), with equality iff \\(p=q\\) almost everywhere. We will <em>not</em> say \u201cby Gibbs / by Jensen\u201d as a black box \u2014 we derive the needed inequality from concavity of \\(\\log\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: concave function + Jensen (local)</p><p>A twice-differentiable \\(f\\) is <strong>concave</strong> on an interval if \\(f''\\le 0\\) there. For \\(f(u)=\\log u\\) (natural log) on \\((0,\\infty)\\), \\(f'(u)=1/u\\) and \\(f''(u)=-1/u^2&lt;0\\), so log is strictly concave.</p><p><strong>Jensen\u2019s inequality for a concave \\(f\\)</strong> (discrete form we need): if \\(w_i\\ge 0\\), \\(\\sum_i w_i=1\\), and \\(u_i&gt;0\\), then \\(f(\\sum_i w_i u_i)\\ge \\sum_i w_i f(u_i)\\). <em>Why?</em> Concavity means the graph lies above chords; a weighted average of outputs is \u2264 the function of the averaged inputs for concave \\(f\\) \u2014 wait, careful with direction: for concave \\(f\\), \\(\\sum w_i f(u_i)\\le f(\\sum w_i u_i)\\). Yes: average of logs \u2264 log of average.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up for Jensen on log</p><p>Take \\(u\\in\\{1,e\\}\\) equally likely. Left: \\(\\tfrac12\\log 1+\\tfrac12\\log e=\\tfrac12\\). Right: \\(\\log(\\tfrac12(1+e))&gt;\\tfrac12\\). So \\(\\mathbb{E}[\\log U]\\le\\log\\mathbb{E}[U]\\).</p></aside><p>Apply this to KL. Write \\(-\\mathrm{KL}(P\\|Q)=\\mathbb{E}_P[\\log(q/p)]\\). Set weights \\(w\\) from \\(P\\) and points \\(u=q/p\\) (on the support of \\(P\\)). Then\\[\\mathbb{E}_P\\Big[\\log\\frac{q}{p}\\Big]\\le\\log\\mathbb{E}_P\\Big[\\frac{q}{p}\\Big]=\\log\\sum_x p(x)\\cdot\\frac{q(x)}{p(x)}=\\log\\sum_x q(x)=\\log 1=0,\\]where the sum of \\(q\\) over the support of \\(P\\) equals 1 when \\(P\\ll Q\\) and both are probabilities on the same alphabet (all mass of \\(Q\\) is accounted for). Therefore \\(-\\mathrm{KL}\\le 0\\), i.e. \\(\\mathrm{KL}\\ge 0\\).</p><aside class=\"box intuition\"><p class=\"box-title\">Why equality holds only when p=q</p><p>Strict concavity of log forces equality in Jensen only when \\(q/p\\) is constant P-almost surely. Combined with both summing to 1, that constant must be 1, hence \\(p=q\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if supports disagree?</p><p>Then either KL is already \\(+\\infty\\) (still \u201cnonnegative\u201d) or the step \\(\\sum p\\cdot(q/p)=\\sum q=1\\) fails because you cannot cancel on zeros. The finite case is the one that needs Jensen.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL non-negativity",
+          "href": "https://statproofbook.github.io/P/kl-nonneg.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Video: cross-entropy, wasted bits, and KL (3Blue1Brown)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Compression intuition</p><p>Grant Sanderson\u2019s \u201cBut what is cross-entropy?\u201d builds information content, entropy, cross-entropy, then KL as the gap \u2014 literally the wasted nats/bits when coding for the wrong distribution. Start at the KL segment (~31:35). Watch with our algebra open: every time the video says \u201cextra bits from using the wrong code,\u201d translate to \\(H(P,Q)-H(P)=\\mathrm{KL}(P\\|Q)\\).</p></aside><figure class=\"media\">\n<iframe width=\"100%\" height=\"360\" src=\"https://www.youtube.com/embed/GlYgs6v2YfU?start=1895\" title=\"3Blue1Brown: cross-entropy and KL\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>\n<div class=\"cap\">Embed starts at t=1895s (KL / relative entropy stretch). Full video: youtube.com/watch?v=GlYgs6v2YfU</div>\n</figure><aside class=\"box intuition\"><p class=\"box-title\">Bridge back to our algebra</p><p>When the video says \u201ccross-entropy minus entropy,\u201d that is exactly \\(H(P,Q)-H(P)=\\mathrm{KL}(P\\|Q)\\) from earlier. Asymmetry in the video is the same phenomenon as our Binomial-vs-Uniform decimals.</p></aside><aside class=\"box further\"><p class=\"box-title\">Further study</p><p>Optional prequel: 3Blue1Brown \u201cHow to invent entropy\u201d (<a href=\"https://www.youtube.com/watch?v=l6DKRf-fAAM\">l6DKRf-fAAM</a>) for hop-1 background on \\(-\\log p\\).</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        },
+        {
+          "label": "StatProofBook \u2014 KL vs entropy",
+          "href": "https://statproofbook.github.io/P/kl-ent.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Applications: VAEs, density estimation, compression",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where KL shows up outside the definition page</p><p>Three pictures, same object.</p></aside><aside class=\"box result\"><p class=\"box-title\">VAEs (course path)</p><p>Lecture 4 writes an ELBO containing \\(\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\). Interpreting: the encoder distribution should not wander arbitrarily far from the prior in the KL sense, or the bound / objective pays a penalty. Homework then needs the diagonal-Gaussian closed form so this term is analytic.</p></aside><aside class=\"box result\"><p class=\"box-title\">Density estimation</p><p>If \\(P\\) is data-generating and \\(Q_\\theta\\) is a model, minimizing \\(\\mathrm{KL}(P\\|Q_\\theta)\\) (when feasible) pushes the model toward the data law in the \u201ccover the data samples\u201d direction \u2014 related to maximum likelihood: minimizing cross-entropy of the model under data equals maximizing likelihood up to the constant \\(H(P)\\).</p></aside><aside class=\"box result\"><p class=\"box-title\">Compression / wasted bits</p><p>A code optimized for \\(Q\\) used on symbols from \\(P\\) has average length near \\(H(P,Q)\\). The excess over the ideal \\(H(P)\\) is KL(P\u2016Q) (in bits if you used \\(\\log_2\\)). That is MacKay\u2019s relative-entropy story and 3Blue1Brown\u2019s \u201cwasted bits.\u201d</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we minimized KL(Q\u2016P) instead?</p><p>That reverse KL behaves differently (mode-seeking vs mass-covering intuitions in approximate inference). Reverse KL(Q\u2016P) heavily penalizes putting Q-mass where P is tiny, so optimizers often concentrate on a single mode of P. Forward KL(P\u2016Q) (as in MLE when P is data) insists on covering all of P\u2019s support, sometimes smearing Q across modes. VAEs\u2019 variational derivation produces KL(q\u2016p), not the reverse \u2014 swapping them is not a free cosmetic change, and Path B\u2019s algebra would not rearrange the same way.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Name the direction</p><p>In a VAE ELBO written as reconstruction minus \\(\\mathrm{KL}(q_\\phi(z\\mid x)\\| p(z))\\), which distribution is the sampling law inside the expectation? (Answer: \\(q_\\phi\\) \u2014 first KL argument.) Saying this aloud prevents the Bernoulli warm-up\u2019s order mix-up.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 But what is cross-entropy?",
+          "href": "https://www.youtube.com/watch?v=GlYgs6v2YfU",
+          "kind": "video"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Diagonal Gaussian KL (the VAE closed form)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>VAEs typically take \\(q_\\phi(z\\mid x)=\\mathcal{N}(\\mu,\\mathrm{diag}(\\sigma^2))\\) and \\(p(z)=\\mathcal{N}(0,I)\\). We need a closed form for \\(\\mathrm{KL}(q\\|p)\\) so the penalty term is not itself a <strong>Monte Carlo</strong> guess \u2014 that phrase means approximating an expectation by averaging random samples. Fine for reconstruction expectations without a closed form; wasteful here if the KL is analytic. This is hop 0 applied to a hop-1 Gaussian family \u2014 every step expands \\(\\mathbb{E}_q[\\log q-\\log p]\\) using Gaussian moments you can derive from the definition of mean and variance.</p></aside><aside class=\"box example\"><p class=\"box-title\">1-D warm-up \u2014 expand every expectation</p><p>Let \\(q=\\mathcal{N}(\\mu,\\sigma^2)\\), \\(p=\\mathcal{N}(0,1)\\). Log-densities (nats):</p>\\[\\log q(z)=-\\tfrac12\\log(2\\pi\\sigma^2)-\\frac{(z-\\mu)^2}{2\\sigma^2},\\quad\\log p(z)=-\\tfrac12\\log(2\\pi)-\\frac{z^2}{2}.\\]<p>KL is \\(\\mathbb{E}_q[\\log q-\\log p]\\). Subtract term by term. Normalizers: \\(-\\tfrac12\\log(2\\pi\\sigma^2)+\\tfrac12\\log(2\\pi)=-\\tfrac12\\log\\sigma^2\\). <em>Why</em> the bare \\(\\log(2\\pi)\\) cancels: both densities share it; only \\(q\\)\u2019s extra \\(\\sigma^2\\) inside the log survives.</p><p>Quadratics: \\(\\mathbb{E}_q\\big[-(z-\\mu)^2/(2\\sigma^2)+z^2/2\\big]\\). Use \\(\\mathbb{E}_q[(z-\\mu)^2]=\\sigma^2\\) (definition of variance), so the first piece becomes \\(-\\tfrac12\\). Use \\(\\mathbb{E}_q[z^2]=\\mathrm{Var}_q(z)+(\\mathbb{E}_q z)^2=\\sigma^2+\\mu^2\\), so the second piece becomes \\(\\tfrac12(\\sigma^2+\\mu^2)\\). Those two moment identities are the only expectations we need \u2014 nothing was waved through.</p><p>Collect: \\(-\\tfrac12\\log\\sigma^2-\\tfrac12+\\tfrac12\\sigma^2+\\tfrac12\\mu^2=\\tfrac12(\\mu^2+\\sigma^2-1-\\log\\sigma^2)\\).</p>\\[\\mathrm{KL}(q\\|p)=\\tfrac12\\big(\\mu^2+\\sigma^2-1-\\log\\sigma^2\\big).\\]</aside><aside class=\"box intuition\"><p class=\"box-title\">Why each piece</p><p><em>Why</em> \\(\\mu^2\\)? Prior wants mass near 0; shifting the mean costs. <em>Why</em> \\(\\sigma^2-1-\\log\\sigma^2\\)? A variance bowl minimized at \\(\\sigma=1\\) (match the prior scale) \u2014 check the derivative w.r.t. \\(\\sigma^2\\) if you want: \\(\\partial_{\\sigma^2}(\\sigma^2-\\log\\sigma^2)=1-1/\\sigma^2\\), zero at \\(\\sigma^2=1\\). Factor \\(\\tfrac12\\) comes from the Gaussian normalizing constants / quadratic coefficients.</p></aside><aside class=\"box result\"><p class=\"box-title\">Diagonal \\(d\\)-D vs standard normal</p>\\[\\mathrm{KL}(q\\|\\mathcal{N}(0,I))=\\frac12\\sum_{j=1}^d\\big(\\mu_j^2+\\sigma_j^2-1-\\log\\sigma_j^2\\big).\\]<p>Independence across coordinates makes the joint KL a sum of 1-D KLs (expectations multiply for product measures \u2014 or expand the joint log as a sum). Homework often asks the more general diagonal\u2013diagonal case before specializing \\(\\mu_p=0\\), \\(\\sigma_p=1\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if \\(\\sigma\\to 0\\)?</p><p>Then \\(-\\log\\sigma^2\\to +\\infty\\): a spike cannot look like a wide prior, so KL blows up. That matches the support/geometry intuition. What if \\(\\sigma\\to\\infty\\)? Then \\(\\sigma^2-\\log\\sigma^2\\to\\infty\\) as well \u2014 a too-wide encoder is also expensive against a unit prior. Sanity check the matching case: \\(\\mu=0\\), \\(\\sigma=1\\) plugs in to \\(\\tfrac12(0+1-1-\\log 1)=0\\).</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -44,9 +403,129 @@
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
           "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Practice + sample from homework",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Before the micro-quiz, lock in the VAE-facing algebra with one numeric drill and one homework-shaped prompt. Slow down: name which closed form you are using and which coordinate contributes what.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Textbook-style practice</p><p>Let \\(q=\\mathcal{N}(0,\\mathrm{diag}(1,e))\\) and \\(p=\\mathcal{N}(0,I_2)\\). Compute \\(\\mathrm{KL}(q\\|p)\\) in nats. Warm-up thought: if both variances were 1 and means 0, the answer must be 0 \u2014 use that as a checksum on your formula.</p></aside><aside class=\"box hwsol\"><p class=\"box-title\">Worked hint</p><p>Coord 1: \\(\\mu=0,\\sigma^2=1\\) contributes \\(\\tfrac12(0+1-1-\\log 1)=0\\). Coord 2: \\(\\sigma^2=e\\), so \\(\\tfrac12(0+e-1-\\log e)=\\tfrac12(e-1-1)=\\tfrac12(e-2)\\). Total \\(\\tfrac12(e-2)\\). <em>Why</em> \\(\\log e=1\\)? Change-of-base / definition of natural log \u2014 here \\(\\log\\) is \\(\\ln\\).</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2 \u00a71.3 (paraphrase)</p><p>Derive \\(\\mathrm{KL}(q\\|p)\\) for diagonal Gaussians with means \\(\\mu_q,\\mu_p\\) and variances \\(\\sigma_q^2,\\sigma_p^2\\) (per coordinate), then specialize to \\(p=\\mathcal{N}(0,I)\\). Full walkthrough: <a href=\"../../hw2/theory-solutions.html#p1-3\">HW2 theory solutions</a>.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Corner check</p><p>What if \\(\\sigma_p\\) also varies (diagonal\u2013diagonal, not standard prior)? You pick up extra terms from \\(\\log\\sigma_p^2\\) and \\((\\mu_q-\\mu_p)^2/\\sigma_p^2\\) \u2014 that is the general HW2 formula before specializing \\(\\mu_p=0\\), \\(\\sigma_p=1\\).</p></aside><aside class=\"box result\"><p class=\"box-title\">Course bridge / further</p><p>Lecture 2 introduced divergences; Lecture 4 spends the KL coin in the ELBO; HW1/HW2 drill the Gaussian algebra. Next module typically pairs Gaussians with <strong>Monte Carlo</strong> estimates (approximate an expectation by averaging random samples) of the reconstruction term, often via <strong>reparameterization</strong>: rewrite \\(z=\\mu+\\sigma\\odot\\varepsilon\\) with \\(\\varepsilon\\sim\\mathcal{N}(0,I)\\) so gradients can flow through the sampling step. That machinery is for expectations without a closed form \u2014 unlike the analytic KL we just derived.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Pause before clicking. If Binomial-versus-Uniform decimals blur, reopen the asymmetric warm-up. If Gaussian KL feels magical, re-derive the diagonal closed form once with completion of squares \u2014 the quiz assumes you can restate identities, not re-memorize stickers.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: \\(\\mathrm{KL}(P\\|Q)=\\mathbb{E}_P[\\log(p/q)]=H(P,Q)-H(P)\\). Jensen on concave log proves nonnegativity. Swapping arguments changes the answer \u2014 compute both directions on the three-point uniform mismatch if needed. Bits conversion divides by \\(\\ln 2\\). Support mismatch can send KL to \\(+\\infty\\) even when means look close.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item targets variational support failure: positive \\(q\\) mass where \\(p=0\\) makes \\(\\log(q/p)\\) undefined under the \\(q\\)-average. Full-support Gaussians dodge this in homework, but discrete or truncated families may not.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Four items: algebra identity, numeric non-symmetry, support failure, nats-to-bits. Read each choice as an equation to check, not as vibes. Click for feedback from the CoursePlayground quiz renderer.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>KL is an expectation of a log-ratio under the first argument; equals cross-entropy minus entropy; nonnegative by concave-log Jensen; asymmetric; can be infinite on support mismatch; for diagonal Gaussian versus \\(\\mathcal{N}(0,I)\\) collapses to \\(\tfrac12\\sum(\\mu^2+\\sigma^2-1-\\log\\sigma^2)\\).</p></aside><div data-quiz=\"[{&quot;q&quot;: &quot;For discrete distributions on the same finite alphabet, KL(P||Q) equals which expression?&quot;, &quot;choices&quot;: [&quot;H(P) \\u2212 H(P,Q)&quot;, &quot;H(P,Q) \\u2212 H(P)&quot;, &quot;H(Q) \\u2212 H(P)&quot;, &quot;\\u2211_x log(p(x)/q(x))&quot;], &quot;answer&quot;: &quot;H(P,Q) \\u2212 H(P)&quot;, &quot;why&quot;: &quot;Cross-entropy H(P,Q)=E_P[-log q] and entropy H(P)=E_P[-log p], so their difference is E_P[log(p/q)] = KL(P||Q).&quot;}, {&quot;q&quot;: &quot;In the Bin(2,1/2) vs Uniform{0,1,2} example (natural log), which statement is true?&quot;, &quot;choices&quot;: [&quot;KL(P||Q) = KL(Q||P) \\u2248 0.057&quot;, &quot;KL(P||Q) \\u2248 0.0589 and KL(Q||P) \\u2248 0.0566, so they differ&quot;, &quot;Both KLs are exactly 0 because supports match&quot;, &quot;KL(P||Q) is infinite because P has a peak at 1&quot;], &quot;answer&quot;: &quot;KL(P||Q) \\u2248 0.0589 and KL(Q||P) \\u2248 0.0566, so they differ&quot;, &quot;why&quot;: &quot;Working the sums gives (1/2)log(9/8)\\u22480.0589 versus (1/3)log(32/27)\\u22480.0566. Matching supports only makes KL finite, not zero or symmetric.&quot;}, {&quot;q&quot;: &quot;Why can KL(q_\\u03c6(z|x) || p(z)) become +\\u221e in a badly chosen VAE pair?&quot;, &quot;choices&quot;: [&quot;Because KL is always infinite for continuous latents&quot;, &quot;Because the ELBO subtracts KL, so infinity is the training goal&quot;, &quot;If q puts positive mass where p is zero (support mismatch), log(q/p) blows up under the q-average&quot;, &quot;Only if the encoder mean \\u03bc is nonzero&quot;], &quot;answer&quot;: &quot;If q puts positive mass where p is zero (support mismatch), log(q/p) blows up under the q-average&quot;, &quot;why&quot;: &quot;KL averages log(q/p) under q. Wherever q&gt;0 and p=0 the ratio is undefined/infinite. Full-support Gaussians avoid this; truncated or discrete mismatches may not.&quot;}, {&quot;q&quot;: &quot;Using natural log, KL is measured in nats. How do you convert to bits?&quot;, &quot;choices&quot;: [&quot;Multiply by log(2)&quot;, &quot;Divide by ln(2) (i.e. change-of-base)&quot;, &quot;Add log(2)&quot;, &quot;You cannot convert; bits and nats are unrelated&quot;], &quot;answer&quot;: &quot;Divide by ln(2) (i.e. change-of-base)&quot;, &quot;why&quot;: &quot;log_2(u) = ln(u)/ln(2), so every log in the KL sum/integral scales by 1/ln(2). Course homework usually stays in nats.&quot;}]\"></div><aside class=\"box result\"><p class=\"box-title\">Module takeaway</p><p>KL(P\u2016Q)=E_P[log(p/q)]=H(P,Q)\u2212H(P)\u22650, asymmetric, can be infinite on support mismatch, and for diagonal Gaussian vs N(0,I) collapses to \u00bd\u2211(\u03bc\u00b2+\u03c3\u00b2\u22121\u2212log \u03c3\u00b2). That is the entire toolkit this course keeps reusing.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 KL non-symmetry",
+          "href": "https://statproofbook.github.io/P/kl-nonsymm.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL vs entropy",
+          "href": "https://statproofbook.github.io/P/kl-ent.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 KL non-negativity",
+          "href": "https://statproofbook.github.io/P/kl-nonneg.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA (PDF)",
+          "href": "https://www.inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "For discrete distributions on the same finite alphabet, KL(P||Q) equals which expression?",
+          "choices": [
+            "H(P) \u2212 H(P,Q)",
+            "H(P,Q) \u2212 H(P)",
+            "H(Q) \u2212 H(P)",
+            "\u2211_x log(p(x)/q(x))"
+          ],
+          "answer": "H(P,Q) \u2212 H(P)",
+          "why": "Cross-entropy H(P,Q)=E_P[-log q] and entropy H(P)=E_P[-log p], so their difference is E_P[log(p/q)] = KL(P||Q)."
+        },
+        {
+          "q": "In the Bin(2,1/2) vs Uniform{0,1,2} example (natural log), which statement is true?",
+          "choices": [
+            "KL(P||Q) = KL(Q||P) \u2248 0.057",
+            "KL(P||Q) \u2248 0.0589 and KL(Q||P) \u2248 0.0566, so they differ",
+            "Both KLs are exactly 0 because supports match",
+            "KL(P||Q) is infinite because P has a peak at 1"
+          ],
+          "answer": "KL(P||Q) \u2248 0.0589 and KL(Q||P) \u2248 0.0566, so they differ",
+          "why": "Working the sums gives (1/2)log(9/8)\u22480.0589 versus (1/3)log(32/27)\u22480.0566. Matching supports only makes KL finite, not zero or symmetric."
+        },
+        {
+          "q": "Why can KL(q_\u03c6(z|x) || p(z)) become +\u221e in a badly chosen VAE pair?",
+          "choices": [
+            "Because KL is always infinite for continuous latents",
+            "Because the ELBO subtracts KL, so infinity is the training goal",
+            "If q puts positive mass where p is zero (support mismatch), log(q/p) blows up under the q-average",
+            "Only if the encoder mean \u03bc is nonzero"
+          ],
+          "answer": "If q puts positive mass where p is zero (support mismatch), log(q/p) blows up under the q-average",
+          "why": "KL averages log(q/p) under q. Wherever q>0 and p=0 the ratio is undefined/infinite. Full-support Gaussians avoid this; truncated or discrete mismatches may not."
+        },
+        {
+          "q": "Using natural log, KL is measured in nats. How do you convert to bits?",
+          "choices": [
+            "Multiply by log(2)",
+            "Divide by ln(2) (i.e. change-of-base)",
+            "Add log(2)",
+            "You cannot convert; bits and nats are unrelated"
+          ],
+          "answer": "Divide by ln(2) (i.e. change-of-base)",
+          "why": "log_2(u) = ln(u)/ln(2), so every log in the KL sum/integral scales by 1/ln(2). Course homework usually stays in nats."
+        }
+      ]
     }
   ]
 }

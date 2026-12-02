@@ -1,5 +1,7 @@
 # Deep Generative Models — Homework 1
 
+> **Canonical walkthrough:** prefer [`theory-solutions.html`](theory-solutions.html) and [`theory/hw1-theory-qa.pdf`](theory/hw1-theory-qa.pdf) (student walkthrough style). This file is the **terse archive**; a copy also lives at [`theory/solutions-archive.md`](theory/solutions-archive.md).
+
 Solutions for Problems 1, 2, 3, and 6, then the extra Problems 4 and 5.
 Notation follows the PDF. \(\log\) in entropy and KL is the same base throughout a given identity; where the problem asks for nats, the base is \(e\). Differential entropy is \(h(p)=-\int p\log p\). A Gaussian law is defined by its moment generating function, including singular covariances. Jointly Gaussian random vectors are independent if and only if they are uncorrelated.
 

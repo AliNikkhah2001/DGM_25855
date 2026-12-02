@@ -3,12 +3,23 @@
   "title": "Calculus refresh",
   "slides": [
     {
-      "title": "What you need from calculus",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Assumed comfort</p><ul><li>Limits and continuity at the level of a first calculus course</li><li>Derivative as local slope; integral as area / antiderivative</li><li>Familiarity with \\(\\log\\), \\(\\exp\\), polynomials</li></ul></aside><p>Deep generative models mostly need three calculus skills: the <strong>chain rule</strong>, <strong>gradients of scalars</strong>, and <strong>concavity of \\(\\log\\)</strong> (for Jensen).</p>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Deep generative models mostly need three calculus skills, not an entire analysis course. First: the <strong>derivative as local slope / local stretch</strong>, including the limit definition so chain rule is not a slogan. Second: <strong>multivariable gradients</strong> of scalar losses. Third: <strong>concavity of \\(\\log\\)</strong> so Jensen\u2019s inequality is derived enough to power ELBO Path A later.</p><p>We will warm up in 1-D, build hop-2 limit/partial language, then hit Jensen with a numeric gap you can feel, then gradients as they appear in autodiff.</p></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> derivatives, chain rule, gradients, Jensen for log. <strong>Hop 1:</strong> derivative-as-slope, chain rule, gradient vector, concave vs convex, Jensen-for-log. <strong>Hop 2:</strong> limit definition, partial derivatives, epigraph intuition, expectation as weighted average. You need hop 2 because Jensen talks about expectations, and chain rule is proved from limits.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>derivative</em> measures instantaneous rate of change. A <em>gradient</em> stacks partial derivatives of a scalar. A function is <em>concave</em> when it lies above chords (log does); <em>convex</em> when it lies below chords (\u2212log does).</p></aside>",
       "sources": [
         {
-          "label": "MIT OCW Single Variable Calculus",
-          "href": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/"
+          "label": "3Blue1Brown \u2014 Essence of calculus",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
         }
       ],
       "videos": [
@@ -19,24 +30,74 @@
       ]
     },
     {
-      "title": "Derivative and chain rule",
-      "html": "<aside class=\"box def\"><p class=\"box-title\">Definition</p><p>If \\(f\\) is differentiable at \\(x\\), \\(f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}\\). For a composition \\(y=f(g(x))\\),</p>\\[\\frac{dy}{dx}=f'(g(x))\\,g'(x).\\]</aside><aside class=\"box intuition\"><p class=\"box-title\">Why VAEs care</p><p>The reparameterization \\(z=\\mu+\\sigma\\varepsilon\\) is a composition. Backpropagation is the chain rule applied to a computation graph.</p></aside><aside class=\"box result\"><p class=\"box-title\">Useful derivatives</p><ul><li>\\((\\log x)'=1/x\\) for \\(x>0\\)</li><li>\\((e^{ax})'=a e^{ax}\\)</li><li>\\(\\nabla_x \\tfrac12\\|x\\|^2=x\\)</li></ul></aside>",
-      "sources": [],
+      "title": "History: Newton/Leibniz to autodiff",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did these ideas show up?</p><p>Derivatives and the chain rule sit at the founding of calculus (Newton, Leibniz). The \u201clocal stretch of the number line\u201d picture that foreshadows multivariable stretch factors is exactly the visual 3Blue1Brown pushes in the essence-of-calculus series and the alternate derivative visualization video.</p><p>Jensen\u2019s inequality (1906, Johan Jensen) later became the engine behind Gibbs\u2019 inequality for relative entropy in information theory (MacKay Ch.2) and Boyd &amp; Vandenberghe\u2019s convex-optimization toolkit. In this course, the same concavity of \\(\\log\\) creates the ELBO gap.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: autodiff and Jacobian (first use)</p><p><strong>Automatic differentiation (autodiff)</strong> is the engineering of the chain rule on a computation graph: the framework records elementary ops and applies \\((f\\circ g)'=f'(g)g'\\) (and its multivariable cousins) to produce exact gradients without hand-written derivatives. <strong>Jacobian</strong>: if \\(f:\\mathbb{R}^n\\to\\mathbb{R}^m\\), the Jacobian matrix \\(J_f(x)\\) stacks all first partials \\(\\partial f_i/\\partial x_j\\). In 1-D, \u201cJacobian\u201d collapses to the ordinary derivative \u2014 the local stretch factor. Flows care about \\(\\log|\\det J|\\) later; here we only need the name.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why history helps reading formulas</p><p><em>Why</em> autodiff feels like \u201cjust chain rule\u201d: because a neural net is a giant composition, and backpropagation is the chain rule on that graph. Reparameterized sampling adds one more smooth map \\(z=\\mu+\\sigma\\varepsilon\\) inside the composition.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Course arc</p><p>This refresh \u2192 convexity module (epigraphs) \u2192 probability/Jensen \u2192 KL \u2192 VAE ELBO. Flows will reuse the stretch/Jacobian reading of derivatives.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 other way to visualize derivatives",
+          "href": "https://www.youtube.com/watch?v=CfW845LNObM",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        }
+      ],
       "videos": [
         {
-          "label": "3Blue1Brown \u2014 Essence of calculus",
-          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+          "label": "3Blue1Brown \u2014 other way to visualize derivatives",
+          "href": "https://www.youtube.com/watch?v=CfW845LNObM"
         }
       ]
     },
     {
-      "title": "Concavity and Jensen's inequality",
-      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Concave log with chord\">\n      <line x1=\"40\" y1=\"170\" x2=\"390\" y2=\"170\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n      <line x1=\"40\" y1=\"170\" x2=\"40\" y2=\"20\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n      <path d=\"M50 160 Q 160 20 380 40\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"3\"/>\n      <line x1=\"90\" y1=\"120\" x2=\"300\" y2=\"55\" stroke=\"#8d3b2e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n      <circle cx=\"90\" cy=\"120\" r=\"4\" fill=\"#8d3b2e\"/>\n      <circle cx=\"300\" cy=\"55\" r=\"4\" fill=\"#8d3b2e\"/>\n      <text x=\"100\" y=\"145\" font-size=\"12\" fill=\"#5c564c\">chord below curve \u21d2 concave</text>\n    </svg><div class=\"cap\">A concave function lies above its chords. log is concave.</div></figure><aside class=\"box result\"><p class=\"box-title\">Jensen</p><p>If \\(\\psi\\) is concave, then \\(\\psi(\\mathbb{E}[X])\\ge \\mathbb{E}[\\psi(X)]\\). For \\(\\psi=\\log\\),</p>\\[\\log \\mathbb{E}[X]\\ge \\mathbb{E}[\\log X]\\quad (X>0).\\]<p>Equality when \\(X\\) is almost surely constant.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">The ELBO in one line</p><p>Write a positive quantity as an expectation, take \\(\\log\\), apply Jensen. That single move creates every evidence lower bound in this course.</p></aside>",
+      "title": "Hop 2: limit definition of derivative",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: derivative via limits</p><p>If \\(f\\) is differentiable at \\(x\\),</p>\\[f'(x)=\\lim_{h\\to 0}\\frac{f(x+h)-f(x)}{h}.\\]<p>That quotient is the slope of a secant; the limit is the tangent slope. 3Blue1Brown\u2019s \u201clocal stretch\u201d reading: \\(f(x+h)\\approx f(x)+f'(x)h\\), so nearby inputs are scaled by \\(f'(x)\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Let \\(f(x)=x^2\\) at \\(x=3\\). Then \\(\\frac{(3+h)^2-9}{h}=6+h\\to 6\\). So \\(f'(3)=6\\). Same pattern at a general \\(x\\) yields \\(f'(x)=2x\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why this hop exists</p><p>You need the limit definition because the chain-rule proof is an algebraic manipulation of two difference quotients. Memorizing \\((f\\circ g)'=f'(g)g'\\) without that story makes multivariable Jacobians feel arbitrary.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if the limit disagrees from left and right?</p><p>Then \\(f\\) is not differentiable there (\\(|x|\\) at 0). Neural nets often use ReLU anyway; subgradients exist, but this module sticks to smooth log/exp paths used in densities.</p></aside><aside class=\"box think\"><p class=\"box-title\">Reading the limit slowly</p><p>I keep forgetting that the derivative is not \u201cplug into a memorized table.\u201d The table is a shortcut after the limit exists. When someone later writes a Jacobian entry \\(\\partial f_i/\\partial x_j\\), that entry is literally this 1-D limit in the \\(j\\)-th coordinate with other coordinates frozen. If the limit fails, that Jacobian entry is not defined and change-of-variables talk has to stop.</p><p>A second habit: estimate the difference quotient with a small numeric \\(h\\) before trusting a symbolic derivative you just wrote \u2014 the playground does exactly that for \\(\\log(x^2)\\).</p></aside>",
       "sources": [
         {
-          "label": "Lecture 2 Foundation (local)",
-          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
-          "kind": "local"
+          "label": "3Blue1Brown \u2014 Essence of calculus",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+          "kind": "web"
+        },
+        {
+          "label": "MIT OCW 18.01",
+          "href": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: chain rule in 1-D",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Chain rule (from difference quotients)</p><p>Let \\(y=f(g(x))\\). Write</p>\\[\\frac{f(g(x+h))-f(g(x))}{h}=\\Big(\\frac{f(g(x+h))-f(g(x))}{g(x+h)-g(x)}\\Big)\\Big(\\frac{g(x+h)-g(x)}{h}\\Big)\\]<p>when the inner difference is nonzero. Send \\(h\\to 0\\): the first factor \u2192 \\(f'(g(x))\\), the second \u2192 \\(g'(x)\\). That is the chain rule \u2014 no black-box theorem citation, just algebra on secant slopes. (If the inner difference is occasionally zero, a short \u03b5\u2013\u03b4 cleanup handles those \\(h\\); the idea is unchanged.)</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up with log</p><p>Let \\(y=\\log(g(x))\\) with \\(g(x)=x^2\\) for \\(x&gt;0\\). Then \\(y'=\\frac{1}{g(x)}g'(x)=\\frac{2x}{x^2}=\\frac{2}{x}\\). <em>Why</em> divide by \\(g(x)\\)? Because \\((\\log u)'=1/u\\) and \\(u=g(x)\\). Finite-difference check: compare \\(\\frac{\\log((x+h)^2)-\\log(x^2)}{h}\\) to \\(2/x\\) for small \\(h\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">VAE / flow link</p><p>Every VAE log-likelihood and every flow log-det is a composition. Reparameterization \\(z=\\mu+\\sigma\\varepsilon\\) is one more composition inserted before the decoder, which is why backpropagation reaches encoder parameters.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Differentiate \\(\\log(1+e^{ax})\\) w.r.t. \\(x\\). Softplus/sigmoid calculations in classifiers use the same pattern; simplify until you see a sigmoid factor.</p></aside><aside class=\"box think\"><p class=\"box-title\">Why the product of two slopes</p><p>The difference-quotient factorization is the whole story: outer function\u2019s secant slope times inner function\u2019s secant slope. In a neural net the same product becomes a long chain of local slopes along the computation graph. That is why \u201cbackprop is the chain rule\u201d is not a metaphor \u2014 it is bookkeeping on exactly this identity.</p><p>When the inner map is \\(z=\\mu+\\sigma\\varepsilon\\), the outer decoder\u2019s derivative multiplies \\(\\partial z/\\partial\\mu=1\\) and \\(\\partial z/\\partial\\sigma=\\varepsilon\\). That is the reparameterization gradient in one line of chain rule.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 Essence of calculus",
+          "href": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr",
+          "kind": "web"
+        },
+        {
+          "label": "Matrix Cookbook",
+          "href": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: partials; Hop 1: gradients",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: partial derivative</p><p>For \\(f:\\mathbb{R}^n\\to\\mathbb{R}\\), the partial \\(\\partial f/\\partial x_i\\) freezes all coordinates except \\(x_i\\) and differentiates in that one-variable slice. The <strong>gradient</strong> \\(\\nabla f(x)\\) is the column vector of all partials.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Let \\(f(x,y)=\\tfrac12(x^2+y^2)\\). Then \\(\\partial f/\\partial x=x\\), \\(\\partial f/\\partial y=y\\), so \\(\\nabla f=(x,y)\\). At \\((3,4)\\) the gradient is \\((3,4)\\), pointing uphill with slope magnitude 5.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why gradients matter here</p><p>Training minimizes a scalar loss \\(L(\\theta)\\). SGD steps \\(\\theta\\leftarrow\\theta-\\eta\\nabla_\\theta L\\). Autodiff computes that gradient by the chain rule on the computation graph \u2014 same 1-D idea, many coordinates.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if f outputs a vector?</p><p>Then you get a <strong>Jacobian matrix</strong> of all partials (as defined on the history slide: rows = output coords, columns = input coords). Flows care about \\(\\log|\\det J|\\). Matrix Cookbook collects useful identities (log-det derivatives, etc.) for later modules.</p></aside><aside class=\"box think\"><p class=\"box-title\">Partials are not optional decoration</p><p>Every scalar training loss is a function of many parameters. Writing \\(\\nabla L\\) without remembering that each coordinate is a partial with the others held fixed makes \u201cSGD direction\u201d feel mystical. In coordinates, the update is just \u201cstep opposite the partial in each parameter.\u201d</p><p>For a bivariate quadratic bowl, the gradient points straight at the minimum. For a banana-shaped loss, the same definition still holds, but the geometry is less friendly \u2014 convexity is what restores the nice global story, which is why the next modules exist.</p></aside>",
+      "sources": [
+        {
+          "label": "Matrix Cookbook",
+          "href": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf",
+          "kind": "web"
         },
         {
           "label": "Theory guide (HTML)",
@@ -44,6 +105,134 @@
           "kind": "local"
         }
       ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: expectation as weighted average",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why Jensen needs this hop</p><p>Jensen compares \\(\\psi(\\mathbb{E}[X])\\) to \\(\\mathbb{E}[\\psi(X)]\\). If \u201cexpectation\u201d is foggy, the inequality feels like a slogan. So we pin it down before talking about concavity of \\(\\log\\).</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: expectation (discrete warm-up)</p><p>For a finite set of points \\(x_i\\) with weights \\(w_i\\ge 0\\), \\(\\sum w_i=1\\),</p>\\[\\mathbb{E}_w[X]=\\sum_i w_i x_i.\\]<p>It is literally a weighted average \u2014 not a mysterious operator. Continuous densities replace the sum by an integral \\(\\int x p(x)\\,dx\\) when a pdf exists.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Toy numbers</p><p>Outcomes \\(\\{1,e\\}\\) with weights \\(1/2,1/2\\): \\(\\mathbb{E}[X]=(1+e)/2\\). Same weights on \\(\\log\\): \\(\\mathbb{E}[\\log X]=\\tfrac12(0+1)=1/2\\). These two numbers will disagree under Jensen next \u2014 that disagreement <em>is</em> the gap ELBO Path A later exploits.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Italic why</p><p><em>Why</em> weights must sum to 1: otherwise you have an unnormalized measure and \u201caverage\u201d is the wrong word. Probability distributions are the normalized case; unnormalized densities appear in Bayesian posteriors before dividing by evidence.</p></aside><aside class=\"box think\"><p class=\"box-title\">Expectations before inequalities</p><p>Jensen is not a spell you cast on symbols; it compares a function of an average to the average of a function. If I cannot compute a two-point weighted average by hand, I am not ready to pull \\(\\log\\) inside an ELBO expectation.</p><p>Also notice normalization: weights that do not sum to one are a measure, not a probability. Bayesian posteriors often hand you unnormalized weights until you divide by the evidence \u2014 same arithmetic, different name.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: concavity of log &amp; Jensen",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 200\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Concave log with chord\">\n      <line x1=\"40\" y1=\"170\" x2=\"390\" y2=\"170\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n      <line x1=\"40\" y1=\"170\" x2=\"40\" y2=\"20\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n      <path d=\"M50 160 Q 160 20 380 40\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"3\"/>\n      <line x1=\"90\" y1=\"120\" x2=\"300\" y2=\"55\" stroke=\"#8d3b2e\" stroke-width=\"2\" stroke-dasharray=\"6 4\"/>\n      <circle cx=\"90\" cy=\"120\" r=\"4\" fill=\"#8d3b2e\"/>\n      <circle cx=\"300\" cy=\"55\" r=\"4\" fill=\"#8d3b2e\"/>\n      <text x=\"100\" y=\"145\" font-size=\"12\" fill=\"#5c564c\">chord below curve \u21d2 concave</text>\n    </svg><div class=\"cap\">A concave function lies above its chords. log is concave.</div></figure>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: concave vs convex</p><p>A function \\(\\psi\\) is <strong>concave</strong> if for weights \\(w_i\\) summing to 1, \\(\\psi(\\sum w_i x_i)\\ge \\sum w_i\\psi(x_i)\\). Equivalently, the graph lies above chords. \\(\\psi\\) is <strong>convex</strong> if the inequality flips (graph below chords). \\(\\log\\) is concave on \\((0,\\infty)\\); \\(-\\log\\) is convex.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Jensen (sourced proof path)</p><p>StatProofBook proves Jensen from finite convex combinations, then extends to densities via <strong>LOTUS</strong> (Law of the Unconscious Statistician): \\(\\mathbb{E}[g(X)]\\) means \u201caverage \\(g\\) under the law of \\(X\\)\u201d \u2014 you do <em>not</em> need the density of \\(g(X)\\) itself, only how \\(X\\) is distributed. For concave \\(\\psi=\\log\\) and positive \\(X\\),</p>\\[\\log\\mathbb{E}[X]\\ge\\mathbb{E}[\\log X],\\]<p>equality iff \\(X\\) is a.s. constant. Boyd Ch.3 states the same for convex \\(f\\): \\(f(\\mathbb{E}z)\\le\\mathbb{E}f(z)\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric gap</p><p>With \\(X\\in\\{1,e\\}\\) each probability \\(1/2\\): \\(\\log\\mathbb{E}[X]=\\log((1+e)/2)\\approx 0.620\\) while \\(\\mathbb{E}[\\log X]=0.5\\). Gap \\(\\approx 0.12\\) already.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "How Jensen showed up in the course",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">ELBO Path A in one paragraph</p><p>Start from \\(\\log p(x)=\\log\\mathbb{E}_{z\\sim q}[p(x,z)/q(z)]\\). Apply concave \\(\\log\\) via Jensen to pull the log inside, getting \\(\\log p(x)\\ge\\mathbb{E}_{q}[\\log p(x,z)-\\log q(z)]\\). The right-hand side is an <strong>ELBO</strong> (evidence lower bound: a tractable lower bound on \\(\\log p(x)\\)). The gap is exactly the KL between \\(q(z\\mid x)\\) and the true posterior \u2014 but that punchline waits for the KL module; here we only need \u201cconcave log creates a one-sided bound.\u201d</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Dequantization cousin</p><p><strong>Dequantization</strong> (HW2): lift discrete pixel/token masses to a continuous density by adding continuous noise (or a similar smoothing), then train with continuous likelihoods. The discrete\u2194continuous comparison often uses Jensen-style gaps \u2014 same inequality engine, different random variable inside.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Useful derivatives cheat-sheet (derived once)</p><ul><li>\\((\\log x)'=1/x\\) for \\(x&gt;0\\)</li><li>\\((e^{ax})'=a e^{ax}\\)</li><li>\\(\\nabla_x \\tfrac12\\|x\\|^2=x\\)</li></ul><p>Each follows from the limit definition or chain rule above \u2014 keep them nearby for Gaussian log-densities.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>Reproduce the numeric Jensen gap with three-point masses on \\(\\{1,2,4\\}\\) and uniform weights. Does the gap shrink if the points move closer?</p></aside><aside class=\"box think\"><p class=\"box-title\">Keep the inequality direction sacred</p><p>Path A only works because \\(\\log\\) is concave, so \\(\\log\\mathbb{E}[\\cdot]\\ge\\mathbb{E}[\\log\\cdot]\\). If I accidentally use the convex direction, I manufacture an upper bound on evidence and then \u201coptimize\u201d the wrong object. Before writing any ELBO line on homework, I re-check: concave log, lower bound, gap equals a KL later.</p><p>Dequantization in HW2 uses the same caution with a different positive random variable \u2014 same engine, new chassis.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Boyd EE364a functions slides",
+          "href": "https://web.stanford.edu/class/ee364a/lectures/functions.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: chain rule &amp; Jensen gap",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Verify numerically</p><p>Run the snippet. First block checks the chain-rule derivative of \\(\\log(x^2)\\) against a finite difference. Second block prints the Jensen gap for a two-point distribution you can edit.</p></aside>\n<pre class=\"playground\">import math\n\n# Chain rule check: y = log(x^2), y' = 2/x for x>0\nx = 3.0\nanalytic = 2.0 / x\nh = 1e-6\nfd = (math.log((x+h)**2) - math.log(x**2)) / h\nprint(\"analytic 2/x =\", round(analytic, 8))\nprint(\"finite diff  =\", round(fd, 8))\n\n# Jensen gap for log on {a,b}\na, b = 1.0, math.e\nw = 0.5\nex = w*a + (1-w)*b\nlog_ex = math.log(ex)\ne_log = w*math.log(a) + (1-w)*math.log(b)\nprint(\"log E[X] =\", round(log_ex, 4))\nprint(\"E[log X] =\", round(e_log, 4))\nprint(\"gap =\", round(log_ex - e_log, 4))\n</pre>\n<aside class=\"box watch\"><p class=\"box-title\">What to try</p><p>Set \\(a=b\\) and watch the gap hit 0. Move \\(b\\) far from \\(a\\) and watch the gap grow. Shrink \\(h\\) in the finite difference until floating-point noise appears.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if X can be zero or negative inside log?</p><p>Then \\(\\log X\\) is undefined on the reals. Jensen for \\(\\log\\) needs \\(X&gt;0\\) a.s. Densities and likelihoods are parameterized to stay positive; clamping and softplus exist for a reason.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if we apply Jensen with the wrong convexity?</p><p>Using the convex inequality direction on a concave function reverses the bound and produces an upper bound where a lower bound was needed (or vice versa). ELBO Path A dies if you flip the inequality.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Nondifferentiable activations</p><p><strong>ReLU</strong> (rectified linear unit) is \\(\\mathrm{ReLU}(t)=\\max(0,t)\\). It is not differentiable at 0; practice still uses a <strong>subgradient</strong> \u2014 any slope in the interval of supporting slopes at a kink (for ReLU at 0, any value in \\([0,1]\\) is a legitimate subgradient; frameworks often pick 0 or 1 by convention). This course\u2019s theory homeworks mostly differentiate through smooth Gaussian log-densities and neural nets treated as autodiff black boxes.</p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">Units of log</p><p>Natural log \u2192 nats; log base 2 \u2192 bits. Chain rule does not care, but KL units do. Stay consistent with the homework\u2019s convention (usually nats).</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: epigraph intuition",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this hop exists</p><p>Boyd\u2019s convexity chapter (and our next module) constantly talk about epigraphs. The hop map promised this picture; if we only name-drop \u201cprefer the epigraph definition,\u201d a behind-the-curve reader has nowhere to look. So we teach it here as a hop-2 tool that later modules reuse.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: epigraph</p><p>The <strong>epigraph</strong> of \\(f:\\mathbb{R}^n\\to\\mathbb{R}\\) is the set of points sitting on or above the graph:</p>\\[\\mathrm{epi}\\,f=\\{(x,t): t\\ge f(x)\\}.\\]<p>Picture a 1-D function drawn in the plane; shade everything above the curve. That shaded region is the epigraph. A function is <strong>convex</strong> iff its epigraph is a convex set (you can connect any two points in the shade and stay in the shade).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up sketch</p><p>Take \\(f(x)=x^2\\). Points \\((0,0)\\) and \\((2,4)\\) lie on the graph; \\((0,1)\\) and \\((2,5)\\) lie strictly above it, so both are in \\(\\mathrm{epi}\\,f\\). The chord between \\((0,0)\\) and \\((2,4)\\) stays above the parabola? No \u2014 for a convex \\(f\\), chords lie <em>above</em> the graph, which is exactly \u201cthe region above the graph is convex.\u201d Contrast: concave \\(\\log\\) has a <em>hypograph</em> story (region below the graph); Jensen for log uses concavity, while Boyd\u2019s default language is epigraphs of convex functions like \\(-\\log\\).</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Italic why for later homework</p><p><em>Why</em> care now? Convexity-preserving operations are often easiest to check on epigraphs (\u201cintersection of epigraphs,\u201d \u201cperspective of an epigraph\u201d). When Boyd Ch.3 says \u201cuse the epigraph definition,\u201d this is the picture they mean \u2014 not a black-box lemma name.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if I confuse epi with the graph?</p><p>The graph is only the boundary curve \\(t=f(x)\\). The epigraph includes the entire half-space above it. Dropping the inequality to equality loses the convex-set characterization.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe \u2014 Convex Optimization (free)",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hard practice (Boyd Ch.3) &amp; HW sample",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Real textbook exercises (Boyd &amp; Vandenberghe Ch.3)</p><p>From the free convex optimization book: verify convexity of standard examples; check operations that preserve convexity; work Jensen-style arguments; log-sum-exp convexity. These are published exercises \u2014 not invented olympiad problems.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">How to attack them</p><p>Prefer definitions (epigraph as taught on the previous hop \u2014 \\(\\mathrm{epi}\\,f=\\{(x,t):t\\ge f(x)\\)\\) \u2014 or the first-order inequality) over name-dropping. For compositions, check the precise Boyd rules (nondecreasing convex outer functions, etc.). For Jensen, reduce to a finite convex combination first, then argue the integral limit.</p></aside>\n<aside class=\"box hwq\"><p class=\"box-title\">Course-flavored sample</p><p>Show from the limit definition that \\((\\log x)'=1/x\\), then use chain rule to differentiate \\(\\log p_\\theta(x)\\) when \\(p_\\theta\\) is an exp of a quadratic (Gaussian). This is the seed of Gaussian score calculations in HW1.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further</p><p>Next: linear algebra for volume scales / Glow; then convexity module deepens epigraphs. Reading: 3Blue1Brown calculus playlist; Boyd Ch.3; StatProofBook Jensen page.</p></aside>",
+      "sources": [
+        {
+          "label": "Boyd & Vandenberghe Convex Opt.",
+          "href": "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        }
+      ],
       "videos": [
         {
           "label": "3Blue1Brown \u2014 Essence of calculus",
@@ -52,15 +241,56 @@
       ]
     },
     {
-      "title": "Multivariable gradients",
-      "html": "<aside class=\"box def\"><p class=\"box-title\">Gradient</p><p>For \\(L:\\mathbb{R}^d\\to\\mathbb{R}\\), \\(\\nabla L\\) is the vector of partial derivatives. The first-order change is \\(dL=\\langle \\nabla L,\\, d\\theta\\rangle\\).</p></aside><aside class=\"box result\"><p class=\"box-title\">Linear and quadratic forms</p>\\[\\nabla_x(a^\\top x)=a,\\qquad \\nabla_x(x^\\top A x)=(A+A^\\top)x.\\]<p>If \\(A\\) is symmetric, the second gradient is \\(2Ax\\).</p></aside><p>These identities unlock Gaussian log-likelihood gradients and many KL calculations.</p>",
-      "sources": [
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Answer without scrolling if you can. If an item feels unfair, a hop-2 piece is still fuzzy: the limit definition of a derivative, chain-rule sign along compositions, Jensen direction for concave log, or why ELBO Path A dies if log is misclassified as convex.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: for \\(f(x)=x^2\\), the difference quotient at \\(x=3\\) is \\(((3+h)^2-9)/h=6+h\rightarrow 6\\). For \\(y=\\log(x^2)\\) with \\(x>0\\), chain rule gives \\(y'=2/x\\), not \\(1/x^2\\). Concave log means \\(\\mathbb{E}[\\log X]\\le \\log\\mathbb{E}[X]\\) \u2014 inequality direction is the usual trap. Keep those three anchors; the quiz is the same ideas with one ELBO convexity trap.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item asks what fails if you treat \\(\\log\\) as convex when deriving ELBO Path A. The bound direction flips and Jensen becomes a useless upper bound \u2014 the variational story stops being a lower bound on \\(\\log p(x)\\).</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Compute the tiny numeric warm-up on paper before you read choices. Autodiff and Jacobians are conceptual checks here, not coding tricks. Four items below: limit derivative, log chain rule, Jensen direction, ELBO wrong-convexity what-if. Click a choice for feedback from the quiz renderer.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>Derivative = local stretch via a limit; chain rule = multiply stretches along a composition; autodiff = chain rule on a graph; gradients stack partials; Jacobians stack partials for vector maps; concave \\(\\log\\) plus LOTUS feeds Jensen; epigraphs hand convexity to Boyd-style geometry.</p></aside>",
+      "sources": [],
+      "videos": [],
+      "quiz": [
         {
-          "label": "Matrix Cookbook (Petersen & Pedersen)",
-          "href": "https://www.math.uwaterloo.ca/~hwolkowi/matrixcookbook.pdf"
+          "q": "From the limit definition, f(x)=x\u00b2 has f'(3) equal to:",
+          "choices": [
+            "3",
+            "6",
+            "9",
+            "0"
+          ],
+          "answer": "6",
+          "why": "((3+h)\u00b2-9)/h = 6+h \u2192 6 as h\u21920."
+        },
+        {
+          "q": "For y=log(g(x)) with g(x)=x\u00b2 (x>0), y' equals:",
+          "choices": [
+            "2x",
+            "1/x\u00b2",
+            "2/x",
+            "log(2x)"
+          ],
+          "answer": "2/x",
+          "why": "Chain rule: (1/g(x))\u00b7g'(x)=(1/x\u00b2)\u00b72x=2/x."
+        },
+        {
+          "q": "Because log is concave, for positive X which inequality holds?",
+          "choices": [
+            "log E[X] \u2264 E[log X]",
+            "log E[X] \u2265 E[log X]",
+            "log E[X] = E[log X] always",
+            "E[log X] \u2265 log E[X\u00b2]"
+          ],
+          "answer": "log E[X] \u2265 E[log X]",
+          "why": "Jensen for concave \u03c8: \u03c8(E[X]) \u2265 E[\u03c8(X)]. Equality iff X a.s. constant."
+        },
+        {
+          "q": "What breaks in ELBO Path A if you treat log as convex by mistake?",
+          "choices": [
+            "Nothing; the bound direction does not matter",
+            "You get an upper bound where a lower bound on log p(x) was required",
+            "Gradients become undefined",
+            "Gaussians stop being closed under affine maps"
+          ],
+          "answer": "You get an upper bound where a lower bound on log p(x) was required",
+          "why": "Concave log lets you pull log inside and lower-bound log evidence. The convex direction reverses the inequality."
         }
-      ],
-      "videos": []
+      ]
     }
   ]
 }

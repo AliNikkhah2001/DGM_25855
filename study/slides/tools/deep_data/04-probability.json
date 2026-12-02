@@ -1,0 +1,350 @@
+{
+  "id": "04-probability",
+  "title": "Probability foundations",
+  "slides": [
+    {
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Before KL, VAEs, or flows, I need three probability moves that every later proof reuses. First: a continuous <strong>density</strong> is a height, not a probability \u2014 the probability of a set is the integral (area) of that height. Second: joints, conditionals, and Bayes let me flip between \u201cgenerate x from z\u201d and \u201cinfer z from x.\u201d Third: an <strong>expectation</strong> is a weighted average under a chosen distribution, including the LOTUS form \\(\\mathbb{E}[g(X)]\\) without building the law of \\(g(X)\\) first.</p><p>This module walks those slowly with toy numbers, then ties them to Lecture 2 and the HW1/HW2 language.</p></aside>\n<aside class=\"box prereq\"><p class=\"box-title\">Two-hop map (why these first)</p><p><strong>Hop 0:</strong> densities vs probabilities; Bayes; expectations. <strong>Hop 1:</strong> pdf vs pmf, support, joint/marginal/conditional, Bayes theorem, expectation via LOTUS. <strong>Hop 2:</strong> integral-as-mass, product rule, law of total probability, indicators, linearity. You need hop 1\u20132 because every later \u201caverage a log-ratio\u201d or \u201cnormalize a posterior\u201d is literally these ingredients glued together.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>probability mass function</em> (pmf) assigns numbers in \\([0,1]\\) that <em>sum</em> to 1. A <em>probability density function</em> (pdf) is nonnegative and <em>integrates</em> to 1; its values can exceed 1. The <em>support</em> is where the mass/density is positive.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF",
+          "href": "https://statproofbook.github.io/D/pdf.html",
+          "kind": "web"
+        },
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "History: from betting odds to generative models",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did these ideas show up?</p><p>Bayes\u2019 rule is named for Thomas Bayes (essay published 1763 by Price), but the modern \u201cupdate beliefs after data\u201d reading is Laplace\u2019s. Densities as heights whose integrals give probabilities crystallized with continuous probability in the 19th\u201320th centuries (Kolmogorov\u2019s foundations make it rigorous; we stay calculus-level).</p><p>In this course the same objects reappear as decoder factorizations \\(p(z)p(x\\mid z)\\) and encoder approximations \\(q(z\\mid x)\\). MacKay\u2019s free book <cite>Information Theory, Inference, and Learning Algorithms</cite> bridges elementary probability into entropy and KL for many DGM courses.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why the history matters</p><p><em>Why</em> keep Bayes written as a ratio of joint to marginal rather than a black-box \u201cupdate button\u201d? Because VAEs literally optimize pieces of that fraction: the decoder likelihood and a prior, while the true posterior marginal \\(p(x)\\) stays intractable \u2014 which is exactly why we need ELBO later.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Course arc: Lecture 2 foundations \u2192 probability chapter in the guide \u2192 HW1 Gaussians / Monte Carlo \u2192 HW2 CVAE Bayes collapse. Outside: any Bayesian update or density-estimation pipeline.</p></aside>",
+      "sources": [
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 Bayes theorem",
+          "href": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Bayes theorem",
+          "href": "https://www.youtube.com/watch?v=HZGCoVF3YvM"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: integral as probability mass",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this hop exists</p><p>You need this because students often treat \\(p(x)=2.4\\) as \u201cprobability 2.4,\u201d which is nonsense. The hop-2 idea is: for a nonnegative integrable function \\(f\\), the number \\(\\int_A f(x)\\,dx\\) is the <em>mass</em> sitting on set \\(A\\). When that total mass on \\(\\mathbb{R}\\) is 1, \\(f\\) is a density and the mass on \\(A\\) is a probability.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: integral as mass</p><p>Think of \\(f(x)\\,dx\\) as an infinitesimal rectangle of height \\(f(x)\\) and width \\(dx\\). Summing (integrating) those rectangles over \\(A\\) yields the area above \\(A\\). StatProofBook\u2019s PDF page states the axioms: \\(f\\ge 0\\), \\(\\int f=1\\), and \\(\\Pr(X\\in A)=\\int_A f\\).</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (toy area)</p><p>Let \\(f(x)=2x\\) on \\([0,1]\\) and 0 elsewhere. Check \\(\\int_0^1 2x\\,dx=[x^2]_0^1=1\\), so it is a density. Then \\(\\Pr(X\\le 1/2)=\\int_0^{1/2}2x\\,dx=1/4\\), not \\(f(1/2)=1\\). <em>Why</em> the gap? Height at a point is not area of an interval.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">Corner / what if</p><p>What if \\(\\int f=2\\) instead of 1? Then \\(f\\) is an unnormalized density; \\(f/2\\) is the actual pdf. Unnormalized densities appear constantly in Bayesian posteriors before dividing by \\(p(x)\\).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 PDF",
+          "href": "https://statproofbook.github.io/D/pdf.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: pdf vs pmf and support",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: pdf, pmf, support</p><p>A <strong>pmf</strong> \\(p\\) on a countable set satisfies \\(p(x)\\ge 0\\) and \\(\\sum_x p(x)=1\\); each \\(p(x)\\) <em>is</em> a probability. A <strong>pdf</strong> \\(f\\) satisfies \\(f(x)\\ge 0\\) and \\(\\int f=1\\); values of \\(f\\) are heights. The <strong>support</strong> \\(\\mathrm{supp}(p)=\\{x:p(x)>0\\}\\) (or \\(\\{x:f(x)>0\\}\\)) is where the distribution lives.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up: tall density, valid probability</p><p>Let \\(p(x)=10\\) on \\([0,0.1]\\) and 0 elsewhere. Area \\(10\\cdot 0.1=1\\), so it is a pdf even though height 10 exceeds 1. \\(\\mathbb{P}(X\\in[0,0.05])=0.5\\), <em>not</em> 10. This is exactly the flows/pixels trap: a flow density at an integer pixel is a height at a corner of a unit cube; pixel probability needs the integral over that cube (HW2 dequantization).</p></aside>\n<figure class=\"figure\"><svg viewBox=\"0 0 440 180\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Tall density rectangle\">\n  <line x1=\"40\" y1=\"150\" x2=\"400\" y2=\"150\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n  <line x1=\"40\" y1=\"150\" x2=\"40\" y2=\"20\" stroke=\"#3e4a59\" stroke-width=\"2\"/>\n  <rect x=\"80\" y=\"30\" width=\"60\" height=\"120\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"88\" y=\"95\" font-size=\"12\" fill=\"#1f4e79\">h=10</text>\n  <text x=\"85\" y=\"168\" font-size=\"11\" fill=\"#5c564c\">width 0.1</text>\n  <text x=\"180\" y=\"70\" font-size=\"13\" fill=\"#5c564c\">area = 10 \u00d7 0.1 = 1</text>\n  <text x=\"180\" y=\"95\" font-size=\"13\" fill=\"#5c564c\">so this is a valid density</text>\n</svg><div class=\"cap\">Height can exceed 1; probability is the shaded area.</div></figure>\n<aside class=\"box intuition\"><p class=\"box-title\">Why support matters later</p><p>If \\(q\\) puts mass where \\(p=0\\), then \\(\\log(q/p)\\) explodes and KL\\((q\\|p)=+\\infty\\). Matching supports is not pedantry \u2014 it is the difference between a finite regularizer and a broken training run.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 PDF",
+          "href": "https://statproofbook.github.io/D/pdf.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: product rule and total probability",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this hop exists</p><p>Bayes is not a new axiom. It is the product rule written twice and rearranged. So we teach the product rule and the law of total probability as hop-2 glue before the famous formula.</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: product rule</p><p>For events with \\(\\Pr(B)>0\\), the <strong>conditional probability</strong> is \\(\\Pr(A\\mid B)=\\Pr(A\\cap B)/\\Pr(B)\\). Rearranging gives the product rule \\(\\Pr(A\\cap B)=\\Pr(A\\mid B)\\Pr(B)\\). Densities inherit the same algebra: \\(p(x,z)=p(x\\mid z)p(z)=p(z\\mid x)p(x)\\).</p></aside>\n<aside class=\"box def\"><p class=\"box-title\">Glossary: law of total probability</p><p>If \\(\\{B_i\\}\\) partition the space, \\(\\Pr(A)=\\sum_i \\Pr(A\\mid B_i)\\Pr(B_i)\\). Continuously, \\(p(x)=\\int p(x\\mid z)p(z)\\,dz\\). That integral is the dreaded marginal likelihood in VAEs.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up (two coins)</p><p>Pick coin A or B with probability \\(1/2\\) each. A is fair; B has \\(\\Pr(H\\mid B)=3/4\\). Then \\(\\Pr(H)=\\tfrac12\\cdot\\tfrac12+\\tfrac12\\cdot\\tfrac34=\\tfrac58\\). <em>Why</em> add? Because A and B partition the \u201cwhich coin\u201d space \u2014 total probability.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Practice</p><p>With the same coins, compute \\(\\Pr(T)\\). Check it equals \\(1-\\Pr(H)=3/8\\).</p></aside><aside class=\"box think\"><p class=\"box-title\">Bayes is rearranging furniture</p><p>I used to treat Bayes as a new axiom. It is not. Write the joint two ways, divide by the marginal, done. The hard part in generative models is that the marginal integral is intractable \u2014 which is why we never compute the exact posterior in a VAE and instead train an encoder.</p><p>Total probability is the same furniture: partition, condition, add. The coin example is small enough to force the arithmetic by hand before symbols get fancy.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 conditional probability",
+          "href": "https://statproofbook.github.io/D/prob-cond.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Bayes",
+          "href": "https://statproofbook.github.io/P/bayes-th.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: joints, conditionals, Bayes",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 460 160\" xmlns=\"http://www.w3.org/2000/svg\">\n      <rect x=\"20\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#e7f0f7\" stroke=\"#1f4e79\"/>\n      <text x=\"40\" y=\"60\" font-size=\"13\">Coin A fair</text>\n      <text x=\"40\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(H|A)=1/2</text>\n      <rect x=\"170\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\"/>\n      <text x=\"190\" y=\"60\" font-size=\"13\">Coin B biased</text>\n      <text x=\"190\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(H|B)=3/4</text>\n      <rect x=\"320\" y=\"30\" width=\"120\" height=\"90\" rx=\"8\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\"/>\n      <text x=\"340\" y=\"60\" font-size=\"13\">Observe H</text>\n      <text x=\"335\" y=\"82\" font-size=\"12\" fill=\"#5c564c\">P(B|H)=3/5</text>\n    </svg><div class=\"cap\">Pick a coin at random, flip once, observe heads \u2014 update the belief.</div></figure>\n<aside class=\"box result\"><p class=\"box-title\">Bayes from the product rule</p><p>Write the joint two ways: \\(p(z)p(x\\mid z)=p(x)p(z\\mid x)\\). Divide by \\(p(x)>0\\):</p>\\[p(z\\mid x)=\\frac{p(x\\mid z)p(z)}{p(x)},\\qquad p(x)=\\int p(x\\mid z)p(z)\\,dz.\\]<p>StatProofBook\u2019s short proof is exactly this rearrangement \u2014 no extra magic.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Numeric Bayes</p><p>From the coin warm-up, \\(\\Pr(B,H)=\\tfrac12\\cdot\\tfrac34=\\tfrac38\\), \\(\\Pr(H)=\\tfrac58\\), so \\(\\Pr(B\\mid H)=(\\tfrac38)/(\\tfrac58)=\\tfrac35\\). Prior was \\(1/2\\); data pulled it to \\(3/5\\). <em>Why</em> not overwrite with the likelihood alone? Because Bayes multiplies prior \u00d7 likelihood, then renormalizes.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Generative vs inferential factorization</p><p>\\(p(z)p(x\\mid z)\\) is the story a decoder tells. \\(p(x)p(z\\mid x)\\) is the story an encoder approximates. Same joint, two readings \u2014 <em>why</em> VAEs need both.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Bayes\u2019 theorem",
+          "href": "https://statproofbook.github.io/P/bayes-th.html",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 Bayes theorem",
+          "href": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Bayes theorem",
+          "href": "https://www.youtube.com/watch?v=HZGCoVF3YvM"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: indicators and linearity",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: indicator</p><p>The <strong>indicator</strong> \\(\\mathbf{1}_A(x)\\) equals 1 if \\(x\\in A\\) and 0 otherwise. Probabilities are expectations of indicators: \\(\\Pr(X\\in A)=\\mathbb{E}[\\mathbf{1}_A(X)]\\). This is hop-2 glue between \u201cevents\u201d language and \u201cexpectations\u201d language \u2014 once you see it, many textbook lines stop looking like two different subjects.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Linearity (local derivation)</p><p>For discrete \\(p\\) and functions \\(f,g\\),</p>\\[\\mathbb{E}[af+bg]=\\sum_x p(x)\\big(af(x)+bg(x)\\big)=a\\sum_x p(x)f(x)+b\\sum_x p(x)g(x)=a\\mathbb{E}[f]+b\\mathbb{E}[g].\\]<p>No independence was used \u2014 <em>why</em> linearity always holds. Variances need independence (or zero covariance) to add; expectations do not. The continuous case is the same with integrals replacing sums.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Die fair on \\(\\{1,2,3,4,5,6\\}\\). \\(\\mathbb{E}[\\mathbf{1}_{\\{even\\}}]=\\Pr(\\mathrm{even})=1/2\\). Also \\(\\mathbb{E}[X]=3.5\\), so \\(\\mathbb{E}[2X+1]=8\\) by linearity without listing the distribution of \\(2X+1\\). That is LOTUS-adjacent bookkeeping: transform inside the average.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if outcomes are dependent?</p><p>Linearity still holds. \\(\\mathbb{E}[X+Y]=\\mathbb{E}[X]+\\mathbb{E}[Y]\\) even if \\(X=Y\\). The trap is pretending \\(\\mathrm{Var}(X+Y)=\\mathrm{Var}(X)+\\mathrm{Var}(Y)\\) without checking dependence. In generative models, latents are often dependent by design after conditioning on \\(x\\).</p></aside>",
+      "sources": [
+        {
+          "label": "MacKay ITILA",
+          "href": "https://inference.org.uk/itprnn/book.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 LOTUS",
+          "href": "https://statproofbook.github.io/P/mean-lotus.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: expectation and LOTUS",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: expectation and LOTUS</p><p>For a density \\(p\\), \\(\\mathbb{E}_{x\\sim p}[f(x)]=\\int f(x)p(x)\\,dx\\) when the integral exists. The <strong>law of the unconscious statistician</strong> (LOTUS) says you can compute \\(\\mathbb{E}[g(X)]\\) with that integral/sum against the law of \\(X\\) \u2014 you do <em>not</em> need to derive the density of \\(g(X)\\) first. StatProofBook proves the discrete and continuous cases.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">End-to-end numeric example</p><p>Let \\(X\\) be uniform on \\(\\{0,1,2\\}\\) so \\(p(x)=1/3\\), and \\(g(x)=x^2\\). LOTUS: \\(\\mathbb{E}[g(X)]=\\tfrac13(0+1+4)=5/3\\). If I wrongly averaged the distinct values \\(\\{0,1,4\\}\\) with equal weights after \u201cforgetting duplicates,\u201d I would still get \\(5/3\\) here \u2014 but with a nonuniform \\(p\\) that shortcut fails. Stick to LOTUS.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">Why ELBO / MC need this</p><p>Monte Carlo estimates \\(\\mathbb{E}_{z\\sim q}[\\log p(x\\mid z)]\\) by averaging \\(\\log p(x\\mid z^{(s)})\\) on samples from \\(q\\). That is LOTUS + sample average \u2014 no closed form for the pushforward of \\(\\log p(x\\mid\\cdot)\\) required.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Tower property (preview)</p><p>Law of total expectation: \\(\\mathbb{E}[X]=\\mathbb{E}[\\mathbb{E}[X\\mid Y]]\\). Hierarchical VAEs stack this idea: outer expectations over high-level latents, inner ones over lower levels.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 LOTUS",
+          "href": "https://statproofbook.github.io/P/mean-lotus.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 total expectation",
+          "href": "https://statproofbook.github.io/P/mean-tot.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: Bayes update & expectation",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Verify the arithmetic yourself</p><p>The platform loads a Pyodide playground. Run the snippet, then edit the prior or the likelihood of heads on coin B. Watch the posterior and the LOTUS expectation move. This is the same algebra as the coin diagram \u2014 just editable.</p></aside>\n<pre class=\"playground\">import math\n\n# Two-coin Bayes: prior P(B), likelihoods of Heads\nprior_B = 0.5\nlik_H_given_A = 0.5\nlik_H_given_B = 0.75\n\n# Law of total probability for H\np_H = (1 - prior_B) * lik_H_given_A + prior_B * lik_H_given_B\npost_B_given_H = (prior_B * lik_H_given_B) / p_H\nprint(\"P(H) =\", round(p_H, 4))\nprint(\"P(B|H) =\", round(post_B_given_H, 4))\n\n# LOTUS: E[X^2] for uniform on {0,1,2}\nxs = [0, 1, 2]\np = [1/3, 1/3, 1/3]\nex2 = sum(pi * (x**2) for x, pi in zip(xs, p))\nprint(\"E[X^2] =\", round(ex2, 4), \"(should be 5/3)\")\n</pre>\n<aside class=\"box watch\"><p class=\"box-title\">What to try</p><p>Set <code>lik_H_given_B = 0.5</code> (both coins fair). Posterior should stay at the prior. Set <code>prior_B = 0</code> and watch the update refuse to invent mass on B.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Bayes",
+          "href": "https://statproofbook.github.io/P/bayes-th.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 LOTUS",
+          "href": "https://statproofbook.github.io/P/mean-lotus.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Jensen preview (bridge to KL / ELBO)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Concave log \u21d2 Jensen gap</p><p>From the calculus/convexity modules: \\(\\log\\) is concave, so for positive \\(X\\),</p>\\[\\log\\mathbb{E}[X]\\ge\\mathbb{E}[\\log X],\\]<p>with equality iff \\(X\\) is a.s. constant. <em>Why</em> this belongs in a probability module: the ELBO and dequantization bounds are literally this inequality applied to carefully chosen positive random variables.</p></aside>\n<aside class=\"box example\"><p class=\"box-title\">Tiny numbers</p><p>Take \\(X\\in\\{1,e\\}\\) each with probability \\(1/2\\). Then \\(\\mathbb{E}[X]=(1+e)/2\\) and \\(\\log\\mathbb{E}[X]=\\log((1+e)/2)\\approx 0.620\\), while \\(\\mathbb{E}[\\log X]=\\tfrac12(0+1)=0.5\\). Gap \\(\\approx 0.12\\) already \u2014 the \u201cprice of randomness\u201d under a concave function.</p></aside>\n<aside class=\"box intuition\"><p class=\"box-title\">How this showed up</p><p>Lecture 2 builds expectation then points at Jensen; the probability guide chapter walks the ELBO move; HW1 Gaussians / Monte Carlo reuse expectations; HW2 conditions every law on a label \\(u\\) without changing the algebra. Keep the inequality direction straight \u2014 flipping it breaks Path A.</p></aside><aside class=\"box think\"><p class=\"box-title\">Why park Jensen inside probability</p><p>Because the inequality is about expectations, and expectations are probability\u2019s weighted averages. Calculus told us \\(\\log\\) is concave; probability hands us the average; together they make ELBO and dequantization gaps. Keep this slide as a bridge, not a full convexity lecture \u2014 that lives next door.</p><p>Numeric gap with \\(\\{1,e\\}\\) is deliberately tiny so you can reproduce it without a calculator beyond \\(\\log\\) and a half.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 2 Foundation (local)",
+          "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Corner cases & what-ifs",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if \\(p(x)=0\\) but we write \\(p(z\\mid x)\\)?</p><p>Bayes needs \\(p(x)>0\\). On continuous spaces we talk densities carefully; conditioning on measure-zero events needs more measure theory than this course. Practically: if your model assigns zero likelihood to the observed \\(x\\), the posterior is undefined and training will scream.</p></aside>\n<aside class=\"box watch\"><p class=\"box-title\">Discrete vs continuous</p><p>Mass functions sum to 1; densities integrate to 1. Autoregressive models on binary pixels use masses; flows on \u201ccontinuous images\u201d need dequantization to connect the two. Confusing height with pixel probability is the whole point of HW2 problem 4.2.</p></aside>\n<aside class=\"box whatif\"><p class=\"box-title\">What if \u03b5\u21920 in a thin spike density?</p><p>A density \\(1/\\varepsilon\\) on an interval of width \\(\\varepsilon\\) still integrates to 1, but probabilities of mid-sized sets become extreme (near 0 or 1). Flows that create very peaky densities make Monte Carlo and optimization brittle even when the math is valid.</p></aside>\n<aside class=\"box corner\"><p class=\"box-title\">Independence myths</p><p>Independence \\(\\Rightarrow\\) \\(\\mathbb{E}[XY]=\\mathbb{E}[X]\\mathbb{E}[Y]\\) and variances add. The converse is false in general. Do not \u201cassume independence to unlock a formula\u201d without saying so \u2014 HW conditionals often destroy independence on purpose.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hard practice (MIT 6.041 PS4 sketch)",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Real problem (MIT 6.041 Fall 2010 PS4 Q1 sketch)</p><p>From OCW: joint pmf of \\((X,Y)\\) proportional to \\(c(x^2+y^2)\\) on a stated discrete grid. Tasks: find \\(c\\), compute \\(\\Pr(Y&lt;X)\\), marginals, \\(\\mathbb{E}[X]\\), \\(\\mathbb{E}[XY]\\), and a conditional expectation. Full PDF: MIT6_041F10_assn04.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Walkthrough strategy (not a full substitute for the PDF)</p><p>(1) Sum \\(x^2+y^2\\) over the grid to get \\(1/c\\). (2) \\(\\Pr(Y&lt;X)\\) sums the joint on that region only. (3) Marginals sum out the other variable. (4) \\(\\mathbb{E}[X]=\\sum x\\,p_X(x)\\) (LOTUS). (5) \\(\\mathbb{E}[XY]=\\sum_{x,y} xy\\,p(x,y)\\) \u2014 do <em>not</em> replace by \\(\\mathbb{E}[X]\\mathbb{E}[Y]\\) unless you have proved independence. (6) Conditional expectations renormalize the joint on the conditioning set.</p></aside>\n<aside class=\"box practice\"><p class=\"box-title\">Course-flavored practice</p><p>Bag has coins A (fair) and B (\\(P(H)=3/4\\)), picked uniformly. You see Tails. Compute \\(P(B\\mid T)\\). Hint path: \\(P(T)=3/8\\), \\(P(B,T)=1/8\\), so \\(P(B\\mid T)=1/3\\).</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further hard sets (sourced)</p><p>MIT 6.041 PS5 (continuous Bayes on a coin bias); Edinburgh ATML DGM Week 2 expectations for Uniform/Gaussian; Weizmann Ex-1 for KL bridges. Links live in the research pack \u2014 do not invent extras.</p></aside>",
+      "sources": [
+        {
+          "label": "MIT 6.041 Fall 2010 PS4",
+          "href": "https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/23d3729be6470f352ec532ad7e3f9981_MIT6_041F10_assn04.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Edinburgh ATML DGM PS Week 2",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Sample from homework / further",
+      "html": "<aside class=\"box hwq\"><p class=\"box-title\">Sample energy from HW1 / HW2</p><p>HW1 Gaussian conditionals and HW2 CVAE both use the same Bayes rewrite. Paraphrase of a collapse question: if the decoder ignores \\(z\\), show the posterior equals the prior. Before peeking, write the joint two ways and see what cancels.</p></aside>\n<aside class=\"box hwsol\"><p class=\"box-title\">Short walkthrough</p><p>Write \\(p(z\\mid x)=p(x\\mid z)p(z)/p(x)\\). If \\(p(x\\mid z)=p(x)\\) for all \\(z\\) (decoder ignores \\(z\\)), the likelihood equals the marginal, so those cancel and \\(p(z\\mid x)=p(z)\\). <em>Why</em> this matters: an encoder that still depends on \\(x\\) would be fighting a true posterior that does not \u2014 a useful sanity check when debugging CVAEs. Details: HW2 \u00a71.2 collapse; guide ch. Probability.</p></aside>\n<aside class=\"box result\"><p class=\"box-title\">Further study</p><p>Next module: KL divergence \u2014 expected log-ratio under a chosen measure. Reading: MacKay Ch.2; StatProofBook PDF/Bayes/LOTUS pages; 3Blue1Brown Bayes geometry video. Murphy PML Book 2 for the long-form background the course lists. Edinburgh ATML Week 2 and MIT 6.041 PS4 if you want graded-style drills with real PDFs.</p></aside>",
+      "sources": [
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Murphy PML Book 2",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "MIT RES.6-012 Probability",
+          "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Answer without scrolling if you can. If an item feels unfair, a hop-2 habit is still fuzzy: normalization of densities, Bayes as reweighting, LOTUS for expectations of \\(g(X)\\), or why support mismatch makes KL infinite under variational inference.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: a density can be tall on a short interval \u2014 area one, not height one. For a uniform on \\([0,0.1]\\) with height 10, the probability of that interval is \\(10\times 0.1=1\\). Bayes multiplies likelihood by prior and renormalizes. Before clicking, say out loud what LOTUS does to \\(\\mathbb{E}[g(X)]\\) when you do not need the law of \\(g(X)\\) first.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item asks what fails when \\(q\\) puts mass where the prior \\(p\\) is exactly zero. The KL integrand sees \\(\\log(q/p)\rightarrow -\\infty\\) under the \\(q\\)-average \u2014 the penalty is infinite, not merely large.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Three conceptual checks and one numeric density trap. Use the playground slide if you want a calculator; the quiz prose itself is closed-book. Explanations unlock after you commit to an answer in the UI \u2014 treat guesses as drafts, not final grades.</p></aside><aside class=\"box think\"><p class=\"box-title\">Module spine (restated)</p><p>Continuous laws need \\(\\int p=1\\); expectations linearize; LOTUS computes \\(\\mathbb{E}[g(X)]\\) via \\(\\int g(x)p(x)\\,dx\\); Bayes updates beliefs; independence factorizes joint densities; marginalization integrates nuisances away. Every ELBO term is one of these moves dressed in neural nets.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 PDF",
+          "href": "https://statproofbook.github.io/D/pdf.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Bayes",
+          "href": "https://statproofbook.github.io/P/bayes-th.html",
+          "kind": "web"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "A continuous density satisfies p(x)=10 on a set of width 0.1 (and 0 elsewhere). Which statement is true?",
+          "choices": [
+            "This cannot be a density because heights cannot exceed 1",
+            "It is a density, and P(X in that set)=10",
+            "It is a density because the area is 1; probabilities are integrals of p, not values of p",
+            "Densities and pmfs are the same object written differently"
+          ],
+          "answer": "It is a density because the area is 1; probabilities are integrals of p, not values of p",
+          "why": "PDF axioms: nonnegative and integrates to 1. Point heights may exceed 1. Probabilities come from integrating over sets (StatProofBook PDF page)."
+        },
+        {
+          "q": "Coins A (fair) and B (P(H)=3/4) are equally likely. You observe Heads. What is P(B|H)?",
+          "choices": [
+            "1/2",
+            "3/4",
+            "3/5",
+            "3/8"
+          ],
+          "answer": "3/5",
+          "why": "P(H)=5/8 and P(B,H)=3/8, so P(B|H)=(3/8)/(5/8)=3/5 by Bayes / definition of conditional probability."
+        },
+        {
+          "q": "LOTUS lets you compute E[g(X)] by averaging g(x) against the law of X. What does it spare you from doing?",
+          "choices": [
+            "Checking that g is linear",
+            "First deriving the distribution of the random variable g(X)",
+            "Using independence of samples",
+            "Normalizing an unnormalized density"
+          ],
+          "answer": "First deriving the distribution of the random variable g(X)",
+          "why": "That is the content of the law of the unconscious statistician (StatProofBook mean-lotus): integrate/sum g(x)p(x) directly."
+        },
+        {
+          "q": "What breaks if a variational density q puts positive mass where the prior p is zero?",
+          "choices": [
+            "Nothing; KL stays finite on discrete spaces only",
+            "Bayes theorem stops applying to any joint",
+            "KL(q||p) becomes infinite because of a support mismatch",
+            "Expectations stop being linear"
+          ],
+          "answer": "KL(q||p) becomes infinite because of a support mismatch",
+          "why": "log(q/p) blows up wherever q>0 and p=0, and KL averages that log-ratio under q."
+        }
+      ]
+    }
+  ]
+}

@@ -3,8 +3,8 @@
   "title": "Homework bridge",
   "slides": [
     {
-      "title": "Homework 2 theory \u2192 modules",
-      "html": "<ol><li><strong>1.1\u20131.2</strong> CVAE ELBO, collapse \u2192 modules Probability, KL, VAE</li><li><strong>1.3\u20131.4</strong> Gaussian KL, reparameterization \u2192 Gaussians & Monte Carlo, VAE</li><li><strong>2.x</strong> Hierarchical ELBO \u2192 Hierarchical VAEs</li><li><strong>3.x</strong> Flow prior \u2192 Flows + VAE</li><li><strong>4.x</strong> Coupling & dequantization \u2192 Flows</li><li><strong>5.x</strong> Glow \u2192 Linear algebra + Flows</li></ol><aside class=\"box sources\"><p class=\"box-title\">Worked proofs</p><p>Open the theory guide for boxed questions with numbered solutions and why-chips that jump to tutorials.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>This module does <strong>not</strong> introduce new math. It maps each Homework 1 / Homework 2 theory part onto the slide clusters you already walked (or should walk), and it spells out a study loop that avoids \u201copen solutions first.\u201d If a homework step feels sudden, the matching walkthrough cluster is missing \u2014 not a new invention.</p><p>Research for this deck asked for an explicit table: HW2 P1\u219207-vae, P2\u219208-hierarchical, P3\u2013P5\u219209-flows (+02-linear-algebra for Glow). That table is the hop-0 core idea.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map</p><p><strong>Hop 0:</strong> HW2 problem map; HW1 reminders; study loop. <strong>Hop 1:</strong> module dependencies; where walkthrough HTML/PDF live; lecture slide ranges from the study map. <strong>Hop 2:</strong> short refresher hooks into ELBO, hierarchical ELBO, Gaussian KL, change of variables / coupling \u2014 taught in depth in modules 05\u201309; here we only name <em>why</em> you reopen them.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (platform + routing acronyms)</p><p>A <dfn>homework bridge</dfn> is an index from problem numbers to teaching modules. A <dfn>study loop</dfn> is the ordered checklist: name modules \u2192 warm-up \u2192 attempt \u2192 slides \u2192 walkthrough \u2192 code. <dfn>Walkthrough HTML</dfn> means the detailed student-theory pages under <code>hw1/</code> and <code>hw2/</code>, not these slides\u2019 short HW samples.</p><p><dfn>CVAE</dfn> (Conditional VAE) is a VAE whose prior / encoder / decoder all condition on a label or side information \\(u\\). <dfn>Posterior collapse</dfn> is the failure mode where the approximate posterior matches the prior so tightly that the latent is ignored by the decoder. <dfn>Dequantization</dfn> turns discrete pixel masses into a continuous density model (often by adding noise) so a flow\u2019s \\(\\log p\\) is well-defined. <dfn>Flow++</dfn> is a flow paper / model family that popularized variational dequantization. <dfn>MAF</dfn> (Masked Autoregressive Flow) stacks MADE-style conditioners into an invertible autoregressive flow. <dfn>RealNVP</dfn> builds flows from affine coupling layers with triangular Jacobians. <dfn>Glow</dfn> adds invertible \\(1\\times 1\\) convolutions as learned channel permutations. <dfn>LU</dfn> (lower\u2013upper) factorization writes an invertible matrix as \\(W=PLU\\) so \\(\\log|\\det W|\\) is a cheap sum of log diagonal entries \u2014 the parameterization Glow uses for those convolutions.</p></aside>",
       "sources": [
         {
           "label": "Theory guide (HTML)",
@@ -17,7 +17,17 @@
           "kind": "local"
         },
         {
-          "label": "HW2 PDF",
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory PDF",
           "href": "../../hw2/theory/DGM-HW2.pdf",
           "kind": "local"
         }
@@ -25,9 +35,181 @@
       "videos": []
     },
     {
-      "title": "Homework 1 reminders still in play",
-      "html": "<ul><li>Gaussian KL algebra (problem 1) \u2192 reused in VAE regularization</li><li>Monte Carlo / importance sampling (problem 2) \u2192 reconstruction estimates, dequantization</li><li>MADE masks / autoregression (problems 3\u20134) \u2192 MAF in the flow notebook</li></ul>",
+      "title": "Warm-up: pick one problem, name three modules",
+      "html": "<aside class=\"box example\"><p class=\"box-title\">Warm-up</p><p>Take HW2 \u00a71.3 (diagonal Gaussian KL). Before opening anything: which modules? Probability (expectations / integrals), KL (definition + nonnegativity), Gaussians &amp; Monte Carlo (moments / closed form). The VAE module only <em>consumes</em> the closed form inside the regularization term \u2014 it should not be your first reread if the integral itself is the stuck point. Write the three module ids on paper before you open any PDF.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this exercise</p><p><em>Why:</em> homework feels hard when it looks like one giant theorem. Naming modules turns it into three short walkthroughs. Do the same for \u00a74.1 (coupling): 09-flows + 02-linear-algebra (triangular Jacobian), not \u201cthe whole Lecture 5 PDF at once.\u201d The skill this bridge grades is routing, not memorizing final boxes.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Your turn (30 seconds)</p><p>Name three modules for HW2 \u00a72.1 (hierarchical ELBO) and one module for HW2 \u00a75.1 (Glow invertibility / Jacobian). Check yourself against the diagram on the next slides. If you named only \u201cLecture 4\u201d for problem 2, you skipped the dedicated hierarchical cluster.</p></aside>",
       "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 1: dependency diagram",
+      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 540 220\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"20\" y=\"20\" width=\"70\" height=\"36\" rx=\"5\" fill=\"#e7f0f7\" stroke=\"#1f4e79\"/>\n  <text x=\"55\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">01\u201303</text>\n  <rect x=\"110\" y=\"20\" width=\"70\" height=\"36\" rx=\"5\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\"/>\n  <text x=\"145\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">04\u201306</text>\n  <rect x=\"200\" y=\"20\" width=\"70\" height=\"36\" rx=\"5\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\"/>\n  <text x=\"235\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">07 VAE</text>\n  <rect x=\"290\" y=\"20\" width=\"70\" height=\"36\" rx=\"5\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\"/>\n  <text x=\"325\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">08 hier</text>\n  <rect x=\"380\" y=\"20\" width=\"70\" height=\"36\" rx=\"5\" fill=\"#efe8f4\" stroke=\"#5a3d6e\"/>\n  <text x=\"415\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">09 flows</text>\n  <rect x=\"470\" y=\"20\" width=\"50\" height=\"36\" rx=\"5\" fill=\"#efe8f4\" stroke=\"#5a3d6e\"/>\n  <text x=\"495\" y=\"42\" text-anchor=\"middle\" font-size=\"11\">+02</text>\n  <line x1=\"90\" y1=\"38\" x2=\"110\" y2=\"38\" stroke=\"#334\" stroke-width=\"1.5\"/>\n  <line x1=\"180\" y1=\"38\" x2=\"200\" y2=\"38\" stroke=\"#334\" stroke-width=\"1.5\"/>\n  <line x1=\"270\" y1=\"38\" x2=\"290\" y2=\"38\" stroke=\"#334\" stroke-width=\"1.5\"/>\n  <line x1=\"360\" y1=\"38\" x2=\"380\" y2=\"38\" stroke=\"#334\" stroke-width=\"1.5\"/>\n  <rect x=\"40\" y=\"100\" width=\"100\" height=\"40\" rx=\"5\" fill=\"#fff8e8\" stroke=\"#a67c00\"/>\n  <text x=\"90\" y=\"124\" text-anchor=\"middle\" font-size=\"12\">HW2 P1 CVAE</text>\n  <rect x=\"160\" y=\"100\" width=\"100\" height=\"40\" rx=\"5\" fill=\"#fff8e8\" stroke=\"#a67c00\"/>\n  <text x=\"210\" y=\"124\" text-anchor=\"middle\" font-size=\"12\">HW2 P2 hier</text>\n  <rect x=\"280\" y=\"100\" width=\"110\" height=\"40\" rx=\"5\" fill=\"#fff8e8\" stroke=\"#a67c00\"/>\n  <text x=\"335\" y=\"124\" text-anchor=\"middle\" font-size=\"12\">HW2 P3\u2013P5 flows</text>\n  <rect x=\"410\" y=\"100\" width=\"100\" height=\"40\" rx=\"5\" fill=\"#fff8e8\" stroke=\"#a67c00\"/>\n  <text x=\"460\" y=\"124\" text-anchor=\"middle\" font-size=\"12\">HW1 refresh</text>\n  <line x1=\"235\" y1=\"56\" x2=\"90\" y2=\"100\" stroke=\"#a67c00\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"325\" y1=\"56\" x2=\"210\" y2=\"100\" stroke=\"#a67c00\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"415\" y1=\"56\" x2=\"335\" y2=\"100\" stroke=\"#a67c00\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <line x1=\"145\" y1=\"56\" x2=\"460\" y2=\"100\" stroke=\"#a67c00\" stroke-width=\"1.2\" stroke-dasharray=\"3 2\"/>\n  <text x=\"270\" y=\"180\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">Dashed: which homework block consumes which module band</text>\n  <text x=\"270\" y=\"200\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">P5 also needs 02-linear-algebra (triangular / LU det facts)</text>\n</svg><div class=\"cap\">Explicit dependency sketch demanded by the research pack: P1\u219207, P2\u219208, P3\u2013P5\u219209 (+02 for Glow).</div></figure><aside class=\"box result\"><p class=\"box-title\">Read the dashed arrows</p><p>P1 (CVAE) sits on 07-vae, which itself sits on 04\u201306. P2 sits on 08-hierarchical (plus the single-layer identity from 07). P3\u2013P5 sit on 09-flows; P5 also pulls 02 for determinant algebra. HW1 refresh arrows mostly into 04\u201306 (and MADE \u2192 flow notebook AR pieces).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Course bridge</p><p>The study map\u2019s \u201corder of work\u201d table says the same thing in prose: probability \u2192 unconditional VAE \u2192 conditional ELBO \u2192 two latents \u2192 change of variables \u2192 coupling / dequantization / Glow. These slides are that table made clickable.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "HW2 theory \u2192 modules (explicit table)",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Authoritative map (research pack)</p><p><strong>P1 Conditional VAEs (1.1\u20131.4)</strong> \u2192 <code>07-vae</code> (+ <code>04-probability</code>, <code>05-kl</code>, <code>06-gaussian-mc</code> for Jensen / KL / Gaussian KL / reparam). <strong>P2 Hierarchical VAEs (2.1\u20132.2)</strong> \u2192 <code>08-hierarchical</code> (+ 07 as the single-layer template). <strong>P3 Flow-based priors (3.1\u20133.2)</strong> \u2192 <code>09-flows</code> + <code>07-vae</code> (ELBO with a flow prior). <strong>P4 Normalizing flows (4.1\u20134.4)</strong> \u2192 <code>09-flows</code> (+ density vs mass from 04 for dequantization). <strong>P5 Glow 1\u00d71 (5.1\u20135.2)</strong> \u2192 <code>09-flows</code> + <code>02-linear-algebra</code>. Commit this five-row table before the per-problem hooks below.</p></aside><aside class=\"box example\"><p class=\"box-title\">Where the worked proofs live</p><p><a href=\"../../hw2/theory-solutions.html\">HW2 theory walkthrough</a> \u00b7 <a href=\"../guide/?guide=hw1-hw2\">HTML theory guide</a> \u00b7 Lecture PDFs under <code>lectures/</code> \u00b7 problem statements in <a href=\"../../hw2/theory/DGM-HW2.pdf\">DGM-HW2.pdf</a>. These bridge slides intentionally give short samples and hints \u2014 full solutions stay in the walkthrough so you can attempt first. If you catch yourself pasting a final box into a draft answer, stop and rebuild the warm-up instead.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Gaps the lectures do not fully cover</p><p>Study map callouts: conditional ELBO (write \\(u\\) into every density); two-layer hierarchical ELBO (Tomczak \u00a75.5.2); variational dequantization (Flow++ / Tomczak \u00a74.1.3.3); Glow 1\u00d71 (Kingma &amp; Dhariwal). Modules 07\u201309 exist partly to fill those gaps in walkthrough voice \u2014 use them before hunting random blog posts.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory PDF",
+          "href": "../../hw2/theory/DGM-HW2.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 hook: HW2 P1 (CVAE) \u2192 what to reopen",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Problem 1 in one paragraph</p><p>1.1 repeats Jensen and KL-identity proofs with a condition \\(u\\) in every density. 1.2 splits reconstruction vs KL against the conditional prior \\(p(z\\mid u)\\) and discusses posterior collapse. 1.3 is diagonal Gaussian KL. 1.4 is reparameterization \\(z=\\mu+\\sigma\\odot\\varepsilon\\). None of that is new once modules 05\u201307 are solid \u2014 it is the same algebra with an extra letter \\(u\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Numeric warm-up before 1.1</p><p>If you cannot yet show \\(\\log\\mathbb{E}_q[p/q]\\ge\\mathbb{E}_q[\\log(p/q)]\\) on a two-point discrete toy, reopen 03/05 Jensen slides before touching the conditional write-up. If the Gaussian KL integral is fuzzy, reopen 06 \u2014 not the CVAE paper \u2014 first.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2 \u00a71.2 (paraphrase)</p><p>Explain why matching \\(q(z\\mid x,u)\\) to the prior \\(p(z\\mid u)\\) can still leave a Jensen gap, and when that gap vanishes only if the decoder ignores \\(z\\). Attempt, then <a href=\"../../hw2/theory-solutions.html\">HW2 walkthrough</a>.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Lecture ranges (study map)</p><p>Lecture 4 slides ~30\u201340 (Jensen/ELBO), ~56\u201364 (reparam), ~77\u201384 (reconstruction\u2212KL). Optional paper: Sohn et al., CVAE, NeurIPS 2015.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 hook: HW2 P2 (hierarchical) \u2192 08",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Problem 2 in one paragraph</p><p>2.1: apply ELBO\u2013KL to the pair \\((z_1,z_2)\\), substitute factorizations, get the three-term hierarchical ELBO, explain the outer expectation on the fine KL. 2.2: prove \\(\\mathcal L_H=\\mathcal L_M-\\mathbb{E}[\\mathrm{KL}(q(z_2\\mid z_1,x)\\| p(z_2\\mid z_1))]\\), hence \\(\\mathcal L_H\\le\\mathcal L_M\\), plus the variational representation of an intractable \\(\\log p(z_1)\\). Both parts reuse the single-layer identity from module 07; the new work is the factorization bookkeeping.</p></aside><aside class=\"box example\"><p class=\"box-title\">Tiny check before writing</p><p>On paper: if fine KL is a function of random \\(z_2\\), why is evaluating it at \\(\\mathbb{E}[z_2]\\) illegal? (KL nonlinearity / tower property \u2014 module 08 hop-2 slides.) If that sentence is hard, you are not ready to write 2.1 yet. A second check: can you state whether adding a latent automatically raises the ELBO? (No \u2014 \\(\\mathcal L_H\\le\\mathcal L_M\\) for fixed marginal \\(q(z_1\\mid x)\\).)</p></aside><aside class=\"box result\"><p class=\"box-title\">Primary module</p><p>Open <strong>08-hierarchical</strong> end-to-end, including the discrete playground and the comparison slide. Outside reading named on the study map: Tomczak \u00a75.5.2.1; Murphy chapter on VAEs / hierarchical latents. Do not start diffusion lectures for this problem \u2014 different hierarchical story.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2 hook: HW2 P3\u2013P5 (flows) \u2192 09 (+02)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Problems 3\u20135 in one paragraph</p><p>P3 puts a normalizing flow in the VAE prior and asks how the ELBO changes, plus equivalence pitfalls. P4 is affine coupling (inverse + log-det), then dequantization from continuous densities to discrete pixels (uniform vs variational / Flow++). P5 is Glow\u2019s invertible \\(1\\times 1\\) convolution: invertibility, Jacobian, LU parameterization, and the spatial factor \\(HW\\) in the log-det.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up map for \u00a74.1</p><p>Write a 2-D coupling by hand: \\(y_1=x_1\\), \\(y_2=x_2\\odot\\exp(s(x_1))+t(x_1)\\). Jacobian is triangular; log-det is \\(\\sum s(x_1)\\); inverse undoes scale-and-shift. If that paragraph is not automatic, stay in 09-flows before the Glow LU algebra.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Dequantization is not \u201cadd noise and forget\u201d</p><p>Discrete pixels do not have densities on \\(\\mathbb{R}^d\\). Dequantization builds a continuous surrogate and bounds or estimates a discrete likelihood \u2014 module 09 + probability mass-vs-density reminders. Flow++ is the paper trail for variational dequantization.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Lecture ranges</p><p>Lecture 5 slides ~3\u201334 change of variables; ~52\u201364 RealNVP; Glow is outside L5\u2019s main path \u2014 use the local Glow PDF under <code>sources/papers/</code> plus 02-linear-algebra.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Slides sources index.json",
+          "href": "./sources/index.json",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "HW1 reminders still in play",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What HW2 silently assumes from HW1</p><p>Gaussian KL algebra (HW1 problem 1) \u2192 reused in VAE regularization and HW2 \u00a71.3. Monte Carlo / importance sampling (HW1 problem 2) \u2192 reconstruction estimates, dequantization expectations. MADE masks / autoregression (HW1 problems 3\u20134) \u2192 MAF in the flow notebook. Information measures / Bernoulli KL \u2192 intuition for asymmetric divergences when reading KL slides. If HW2 feels like brand-new math, you are probably re-deriving HW1 under time pressure.</p></aside><aside class=\"box example\"><p class=\"box-title\">Numeric bridge: affine Gaussian</p><p>If \\(\\varepsilon\\sim\\mathcal N(0,1)\\) and \\(z=2+3\\varepsilon\\), then \\(z\\sim\\mathcal N(2,9)\\). That one-line fact is reparameterization in 1-D and the reason encoders can output \\((\\mu,\\sigma)\\). Re-derive it once from change of variables (module 06) if it feels like a sticker \u2014 then HW2 \u00a71.4 is mostly notation.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW1 (paraphrase)</p><p>Affine image of a Gaussian stays Gaussian \u2014 same fact as reparameterization. Open <a href=\"../../hw1/theory-solutions.html\">HW1 walkthrough</a> problem 1 after trying a 1-D case. Then return to HW2 \u00a71.3 and check that the diagonal integral is the same template.</p></aside>",
+      "sources": [
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
         {
           "label": "Theory guide (HTML)",
           "href": "../guide/?guide=hw1-hw2",
@@ -37,13 +219,40 @@
           "label": "Lecture 2 Foundation (local)",
           "href": "../../lectures/DGM_Presentation-2_Foundation.pdf",
           "kind": "local"
+        },
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Suggested study loop",
-      "html": "<ol><li>Watch the linked intuition video for a module (optional but high leverage)</li><li>Work the slides until you can explain each box aloud without looking</li><li>Skim the linked paper section (ELBO / RealNVP / Flow++ / Glow)</li><li>Attempt the matching HW proof; use why-chips in the theory guide when stuck</li><li>Only then open the coding notebooks</li></ol>",
+      "title": "Corner cases: studying traps",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">What if I only memorize the final ELBO split?</p><p>HW2 asks for two proofs and the equality case. Memorizing \\(\\mathcal L=\\mathbb{E}[\\log p(x\\mid z)]-\\mathrm{KL}\\) without Jensen/KL paths fails the write-up. Same trap for hierarchical: memorizing three terms without the outer-expectation reason fails 2.1.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Pasting vs linking</p><p>These slides intentionally give short HW samples and hints. Full solutions stay in the walkthrough HTML/PDF so you can attempt first. Copying a final box into your submission without the derivation is the opposite of the course\u2019s student-walkthrough standard.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if I start the flow notebook before change-of-variables?</p><p>Study map warning: do not start the flow notebook before the change-of-variables lecture/cluster, and do not start problem 2 before the ELBO identity in problem 1 is comfortable. Part I of the flow notebook is long experimentally; the idea is still coupling.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: study-loop checklist",
+      "html": "<aside class=\"box practice\"><p class=\"box-title\">Executable honesty check</p><p>Pick one HW2 subsection (e.g. \u00a74.1). Flip each boolean to <code>True</code> only when that step is honestly done. The snippet prints remaining gaps. This is deliberately meta \u2014 the failure mode this module fights is skipping the checklist.</p></aside><pre class=\"playground\"># Study-loop checklist as executable booleans.\n# Set each to True only when you honestly finished that step for ONE HW2 part.\n\nchecklist = {\n    \"named_modules_before_opening_solutions\": False,\n    \"rebuilt_tiny_numeric_warm_up\": False,\n    \"wrote_proof_sketch_on_paper\": False,\n    \"checked_matching_slide_cluster\": False,\n    \"only_then_opened_walkthrough_HTML\": False,\n    \"coding_notebook_after_theory\": False,\n}\n\nready = all(checklist.values())\nprint(\"Ready to claim this HW part is done?\", ready)\nprint(\"Unchecked steps:\")\nfor k, v in checklist.items():\n    if not v:\n        print(\" -\", k)\n\n# Example: force a passing checklist for the demo, then flip back.\ndemo = {k: True for k in checklist}\nprint(\"Demo all-True \u2192\", all(demo.values()))\n</pre><aside class=\"box hwsol\"><p class=\"box-title\">Hint for \u00a74.1 specifically</p><p>Triangular Jacobian; \\(s,t\\) nets absent from det; inverse undoes scale-and-shift; what-if \\(s\\to-\\infty\\) collapses volume.</p></aside>",
       "sources": [
         {
           "label": "HW2 study map",
@@ -53,6 +262,48 @@
         {
           "label": "Theory guide (HTML)",
           "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Suggested study loop + further",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Ordered loop</p><p>1. Optional intuition video for the module. 2. Work the slides until you can explain each box aloud without looking. 3. Skim the linked paper section (ELBO / RealNVP / Flow++ / Glow / Ladder). 4. Attempt the matching HW proof on paper; use the theory walkthrough only when stuck. 5. Only then open the coding notebooks. Skipping to step 5 first is the most common way to lose both theory and simulation points.</p></aside><aside class=\"box sources\"><p class=\"box-title\">Keep going</p><p>Theory guide chapters with hwq/hwsol boxes; Lecture PDFs 2, 4, 5 for the course\u2019s original slide language; CS236 for a second voice; Tomczak book repo (not redistributed here); sources/index.json for the curated paper/video list. After HW2: Lectures 6\u20138 (GANs, EBMs, diffusion) use different tools \u2014 new modules later; do not pull those into problem 2.</p></aside><aside class=\"box result\"><p class=\"box-title\">Module takeaway</p><p>Homework is rearrangement of modules 01\u201309. Explicit map: P1\u219207, P2\u219208, P3\u2013P5\u219209 (+02 for Glow). If a step feels sudden, rebuild the tiny example in the matching cluster before rereading the solution HTML. This bridge is done when you can route any HW2 subsection to a cluster without opening solutions first.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW1 theory walkthrough",
+          "href": "../../hw1/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Tomczak intro_dgm (book repo)",
+          "href": "https://github.com/jmtomczak/intro_dgm",
+          "kind": "web"
+        },
+        {
+          "label": "Stanford CS236",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "web"
+        },
+        {
+          "label": "Slides sources index.json",
+          "href": "./sources/index.json",
           "kind": "local"
         }
       ],
@@ -68,6 +319,74 @@
         {
           "label": "MIT RES.6-012 Probability",
           "href": "https://www.youtube.com/playlist?list=PLUl4u3cNGP60hI9OQeCQ5N3TIhngZKv7s"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Pre-quiz routing recitation (paper first)</p><p>Before any click, write four lines: (1) the authoritative map P1\u219207-vae (CVAE / conditional ELBO), P2\u219208-hierarchical, P3\u2013P5\u219209-flows with P5 also pulling 02-linear-algebra for Glow\u2019s invertible \\(1\\times 1\\) and LU log-det; (2) the extra foundation beyond 09 for problem 5 \u2014 triangular / LU determinant facts and the spatial \\(HW\\) factor; (3) the study-loop order \u2014 name modules \u2192 tiny warm-up \u2192 attempt proof \u2192 matching slides \u2192 walkthrough if stuck \u2192 coding last; (4) which HW1 skill HW2 \u00a71.3 reuses most directly (Gaussian KL / affine Gaussian images). If a line stalls, reread the glossary box on the orient slide and the explicit table slide before you open the quiz widget.</p></aside><aside class=\"box example\"><p class=\"box-title\">Self-score before the widget</p><p>One point per line above. 4/4 \u2192 treat the quiz as confirmation. 2\u20133 \u2192 peek at the dependency SVG caption for thirty seconds, then answer. 0\u20131 \u2192 do not click yet; rerun the warm-up \u201cname three modules\u201d exercise for \u00a71.3 and \u00a75.1. The quiz JSON alone is feedback on routing, not a substitute for that paper recitation.</p></aside><div data-quiz=\"[{\"q\": \"HW2 problem 2 (hierarchical ELBO) maps primarily to which module?\", \"choices\": [\"09-flows\", \"08-hierarchical (with 07-vae as the single-layer template)\", \"02-linear-algebra only\", \"00-session only\"], \"answer\": \"08-hierarchical (with 07-vae as the single-layer template)\", \"why\": \"Problem 2 is the hierarchical ELBO and comparison. Module 07 supplies the single-latent identity you expand; 08 is the dedicated cluster.\"}, {\"q\": \"HW2 problem 5 (Glow 1\\u00d71 convolution) needs which extra foundation beyond 09-flows?\", \"choices\": [\"03-convexity only\", \"02-linear-algebra (det(AB), triangular/LU log-det, HW factor)\", \"08-hierarchical only\", \"No foundations \\u2014 Glow is pure engineering\"], \"answer\": \"02-linear-algebra (det(AB), triangular/LU log-det, HW factor)\", \"why\": \"Lecture 5 stops at fixed permutations inside RealNVP; Glow\\u2019s invertible 1\\u00d71 conv is a learned channel mix whose log-det uses linear-algebra facts times spatial size HW.\"}, {\"q\": \"Recommended study loop order for a theory part is\\u2026\", \"choices\": [\"Open solutions \\u2192 skim takeaways \\u2192 code\", \"Name modules \\u2192 tiny warm-up \\u2192 attempt proof \\u2192 matching slides \\u2192 walkthrough if stuck \\u2192 code last\", \"Code first \\u2192 reverse-engineer formulas from Tensor shapes\", \"Only watch CS236 videos\"], \"answer\": \"Name modules \\u2192 tiny warm-up \\u2192 attempt proof \\u2192 matching slides \\u2192 walkthrough if stuck \\u2192 code last\", \"why\": \"The bridge module exists to stop \\u201copen solutions first.\\u201d Coding after theory keeps library calls from hiding algebra.\"}, {\"q\": \"HW2 \\u00a71.3 (diagonal Gaussian KL) reuses which HW1 skill most directly?\", \"choices\": [\"MADE mask construction\", \"Gaussian KL algebra / affine Gaussian images from HW1 problem 1\", \"Glow LU parameterization\", \"Dequantization bounds\"], \"answer\": \"Gaussian KL algebra / affine Gaussian images from HW1 problem 1\", \"why\": \"HW2 asks you to redo the integral for diagonal covariances; HW1\\u2019s Gaussian KL is the template. Modules 05\\u201306 rebuild it; 07 consumes the closed form.\"}]\"></div><aside class=\"box result\"><p class=\"box-title\">After the quiz \u2014 remediation routes</p><p>Missed P2\u219208 \u2192 reopen the hierarchical hook slide and the comparison \\(\\mathcal L_H\\le\\mathcal L_M\\) one-liner; do not jump to flows. Missed Glow+02 \u2192 reread the LU / \\(1\\times 1\\) gloss and the P3\u2013P5 hook\u2019s lecture-range note. Missed study-loop order \u2192 flip the playground checklist booleans honestly for one subsection. Missed HW1 Gaussian-KL reuse \u2192 reopen HW1 problem 1\u2019s 1-D affine-Gaussian fact, then return to \u00a71.3. If the map is solid, finish the thin modules you named in the warm-up (their micro-quizzes). The bridge itself is done when you can route any HW2 subsection to a cluster without opening solutions first.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 study map",
+          "href": "../",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "HW2 problem 2 (hierarchical ELBO) maps primarily to which module?",
+          "choices": [
+            "09-flows",
+            "08-hierarchical (with 07-vae as the single-layer template)",
+            "02-linear-algebra only",
+            "00-session only"
+          ],
+          "answer": "08-hierarchical (with 07-vae as the single-layer template)",
+          "why": "Problem 2 is the hierarchical ELBO and comparison. Module 07 supplies the single-latent identity you expand; 08 is the dedicated cluster."
+        },
+        {
+          "q": "HW2 problem 5 (Glow 1\u00d71 convolution) needs which extra foundation beyond 09-flows?",
+          "choices": [
+            "03-convexity only",
+            "02-linear-algebra (det(AB), triangular/LU log-det, HW factor)",
+            "08-hierarchical only",
+            "No foundations \u2014 Glow is pure engineering"
+          ],
+          "answer": "02-linear-algebra (det(AB), triangular/LU log-det, HW factor)",
+          "why": "Lecture 5 stops at fixed permutations inside RealNVP; Glow\u2019s invertible 1\u00d71 conv is a learned channel mix whose log-det uses linear-algebra facts times spatial size HW."
+        },
+        {
+          "q": "Recommended study loop order for a theory part is\u2026",
+          "choices": [
+            "Open solutions \u2192 skim takeaways \u2192 code",
+            "Name modules \u2192 tiny warm-up \u2192 attempt proof \u2192 matching slides \u2192 walkthrough if stuck \u2192 code last",
+            "Code first \u2192 reverse-engineer formulas from Tensor shapes",
+            "Only watch CS236 videos"
+          ],
+          "answer": "Name modules \u2192 tiny warm-up \u2192 attempt proof \u2192 matching slides \u2192 walkthrough if stuck \u2192 code last",
+          "why": "The bridge module exists to stop \u201copen solutions first.\u201d Coding after theory keeps library calls from hiding algebra."
+        },
+        {
+          "q": "HW2 \u00a71.3 (diagonal Gaussian KL) reuses which HW1 skill most directly?",
+          "choices": [
+            "MADE mask construction",
+            "Gaussian KL algebra / affine Gaussian images from HW1 problem 1",
+            "Glow LU parameterization",
+            "Dequantization bounds"
+          ],
+          "answer": "Gaussian KL algebra / affine Gaussian images from HW1 problem 1",
+          "why": "HW2 asks you to redo the integral for diagonal covariances; HW1\u2019s Gaussian KL is the template. Modules 05\u201306 rebuild it; 07 consumes the closed form."
         }
       ]
     }

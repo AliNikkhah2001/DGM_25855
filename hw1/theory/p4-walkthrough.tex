@@ -1,0 +1,546 @@
+\section{Problem 4 --- Autoregressive nets (FVSBN, NADE, MADE)}
+
+%======================================================================
+\subsection{4.1 Parameter counts}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 4.1}]
+Count parameters of FVSBN and NADE on $\{0,1\}^D$. For $D=784$, find the largest hidden width $D_h$ for which NADE has fewer parameters than FVSBN.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.1}]
+
+\begin{thinkbox}
+We are comparing two autoregressive models on binary vectors of length $D$. I need a honest count of every trainable number in each architecture, then a simple inequality for when NADE is smaller. The homework then plugs in $D=784$ and asks for the largest \emph{integer} hidden width that still wins.
+\end{thinkbox}
+
+\begin{exbox}
+Take $D=3$. FVSBN uses $b_1$; $(b_2,w_{2,1})$; $(b_3,w_{3,1},w_{3,2})$---total $1+2+3=6=D(D+1)/2$.
+
+For NADE with $D_h=2$: matrix $W$ is $2\times 2$ (only columns $1,2$ feed later hidden states), bias $c$ has length $2$, and each of the two output heads $(v_2,b_2)$ and $(v_3,b_3)$ has $2+1$ numbers, plus $b_1$. Total $4+2+3+3+1=13$, which is already more than $6$---so for tiny $D$, FVSBN is smaller unless $D_h$ is very small.
+\end{exbox}
+
+\stephead{Step 1 (FVSBN).}
+In a fully visible sigmoid belief network the factor $p(x_d=1\given x_{<d})$ is $\sigma(b_d+w_d^\top x_{<d})$. Coordinate $1$ only needs $b_1$. For $d\ge 2$ we need $b_d$ and $w_d\in\R^{d-1}$, because the past has $d-1$ bits.
+\why{Each conditional is a logistic regression on a \emph{different} subset of coordinates; there is no weight sharing across $d$.}
+
+\stephead{Step 2 (FVSBN total).}
+Summing: one bias per coordinate gives $D$, and $\sum_{d=2}^D (d-1)=D(D-1)/2$ past weights. Hence
+\[
+D+\frac{D(D-1)}{2}=\frac{D(D+1)}{2}.
+\]
+
+\stephead{Step 3 (NADE).}
+NADE shares one hidden layer across conditionals. The hidden pre-activation is $a_d=c+\sum_{k<d}W_{:,k}x_k$, so $W\in\R^{D_h\times(D-1)}$ has $D_h(D-1)$ entries, and $c\in\R^{D_h}$ adds $D_h$. Each conditional $d\ge 2$ has its own $v_d\in\R^{D_h}$ and $b_d$, contributing $(D-1)(D_h+1)$. The first bit only needs $b_1$. Altogether
+\[
+D_h(D-1)+D_h+(D-1)D_h+D=D_h(2D-1)+D.
+\]
+\why{The $(D-1)D_h$ term is $(D-1)$ copies of the vector $v_d$, not one shared $v$.}
+
+\stephead{Step 4 (crossover).}
+NADE has fewer parameters when $D_h(2D-1)+D<D(D+1)/2$, i.e.\ when
+\[
+D_h<\frac{D(D-1)}{2(2D-1)}.
+\]
+For $D=784$: $D(D-1)=306\,936$, $2(2D-1)=1567$, ratio $\approx 195.875$. The largest integer strictly below that is $D_h=195$. At $D_h=196$ NADE is already larger; at $195$ it has $1371$ fewer parameters than FVSBN.
+
+\begin{cornerbox}
+Parameter counts ignore masks (MADE) and ignore whether some weights are tied by hand. They also do not count learnable activation parameters---there are none for $\sigma$ or $\tanh$.
+\end{cornerbox}
+
+\finalans{
+FVSBN: $\displaystyle\frac{D(D+1)}{2}$ parameters. NADE: $\displaystyle D_h(2D-1)+D$. NADE is smaller iff $D_h<D(D-1)/(2(2D-1))$; for $D=784$ the largest such $D_h$ is $\mathbf{195}$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.1(a) Scalar multiplications in $\log p(x)$}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.1(a)}]
+Count scalar multiplications inside the affine maps of $\log p(x)$ for FVSBN, for NADE recomputing each $a_d$, and for NADE with the recursion $a_{d+1}=a_d+W_{:,d}x_d$. Evaluate at $D=784$, $D_h=500$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.1(a)}]
+
+\begin{thinkbox}
+This is an \emph{operation count}, not a parameter count. I only multiply inside linear layers that build logits or hidden states. Evaluating $\sigma$, $\log$, or $\tanh/\mathrm{ReLU}$ does not count, nor do additions.
+\end{thinkbox}
+
+\begin{exbox}
+For $D=4$, FVSBN builds $w_2^\top x_1$ (one product), $w_3^\top(x_1,x_2)$ (two), $w_4^\top(x_1,x_2,x_3)$ (three): $1+2+3=6=D(D-1)/2$.
+\end{exbox}
+
+\stephead{Step 1 (FVSBN).}
+Conditional $d$ needs $w_d^\top x_{<d}$, which is $d-1$ products. Total $\sum_{d=2}^D(d-1)=D(D-1)/2$. At $D=784$ this is $306\,936$.
+
+\stephead{Step 2 (NADE, naive recompute).}
+For each $d\ge 2$, building $a_d=\sum_{k<d}W_{:,k}x_k$ costs $(d-1)D_h$ products (each column is a length-$D_h$ dot), and $v_d^\top h_d$ costs another $D_h$. Summing:
+\[
+\sum_{d=2}^D\bigl((d-1)D_h+D_h\bigr)=D_h\frac{D(D-1)}{2}+D_h(D-1)=D_h(D-1)\frac{D+2}{2}.
+\]
+At $D=784$, $D_h=500$: $153\,468\,000+391\,500=153\,859\,500$.
+
+\stephead{Step 3 (NADE, recursion).}
+If $a_{d+1}=a_d+W_{:,d}x_d$, each step is one scaling of a $D_h$-vector by a bit ($D_h$ products), and we still need $D_h$ products per output dot across $D-1$ conditionals. Total $2(D-1)D_h=783\,000$ at the same size---about $200\times$ fewer than naive recompute.
+\why{Recursion reuses the partial sum $a_d$; it does not change the \emph{mathematical} density, only the arithmetic schedule.}
+
+\begin{cornerbox}
+If you also counted exponentials in $\log\sigma$ or $\log(1-\sigma)$, FVSBN and NADE would look more expensive than this problem intends. Stick to affine maps only.
+\end{cornerbox}
+
+\finalans{
+FVSBN: $D(D-1)/2$ products ($306\,936$ at $D=784$). NADE naive: $D_h(D-1)(D+2)/2$ ($153\,859\,500$ at $D=784$, $D_h=500$). NADE recursive: $2(D-1)D_h$ ($783\,000$).
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.1(b) Sampling vs.\ density evaluation}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.1(b)}]
+Explain why sampling from NADE stays sequential, while evaluating $\log p(x)$ for a fixed $x$ can be parallelized across coordinates.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.1(b)}]
+
+\begin{thinkbox}
+The question is about \emph{information flow}, not FLOPs. NADE can evaluate a density faster with a recursion, but drawing a sample still has to respect the generative story.
+\end{thinkbox}
+
+\begin{exbox}
+Imagine $D=2$. To \emph{sample} $x_2$ I need $p(x_2\given x_1)$, so I must draw $x_1$ first. To \emph{score} a pair $(0,1)$ I already know both bits; I can compute $z_1$ and $z_2$ from the same known input without waiting.
+\end{exbox}
+
+\stephead{Step 1 (sampling is a chain).}
+Autoregressive sampling draws $x_1$, then $x_2\sim p(\cdot\given x_1)$, then $x_3\sim p(\cdot\given x_1,x_2)$, and so on. The hidden input $a_d$ depends on $x_{<d}$, which are random outcomes not known ahead of time.
+\why{Parallel RNG would need future bits before their distribution is defined---that violates the factorization.}
+
+\stephead{Step 2 (recursion saves work, not order).}
+The update $a_{d+1}=a_d+W_{:,d}x_d$ avoids recomputing earlier columns, but it still runs \emph{after} $x_d$ has been sampled. Asymptotically cheaper $\neq$ parallelizable across $d$.
+
+\stephead{Step 3 (scoring a fixed $x$).}
+When $x$ is observed, every $x_k$ is a known constant. All vectors $a_d$ are deterministic functions of $x$, and each logit $z_d$ (hence each summand $\log p(x_d\given x_{<d})$) can be computed by independent forward slices. MADE masks only restrict which weights exist; they do not force serial evaluation at test time.
+\why{Likelihood is \emph{inference in all variables at once}; sampling is \emph{ancestral simulation} along one order.}
+
+\begin{cornerbox}
+Parallel density evaluation assumes a fixed complete vector. If coordinates are missing, we are in a different (conditional) problem not asked here.
+\end{cornerbox}
+
+\finalans{
+Sampling stays sequential because each draw $x_d$ needs the realized past $x_{<d}$; the recursive $a_d$ update only reduces redundant multiplications, not that dependence. For a fixed $x$, all $x_k$ are known, so all conditionals (and $\log p(x)$ terms) can be evaluated in parallel across coordinates.
+}
+
+\end{hwsolbox}
+
+%======================================================================
+\subsection{4.2 NADE gradients}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 4.2}]
+Derive the NADE gradients of the Bernoulli NLL with respect to $z_d$, $b_d$, $v_d$, $h_d$, $a_d$, $c$, and the columns of $W$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.2}]
+
+\begin{thinkbox}
+Start from one Bernoulli term $-(x_d\log\sigma(z_d)+(1-x_d)\log(1-\sigma(z_d)))$ and backprop through the NADE wiring $z_d=v_d^\top h_d+b_d$, $h_d=\phi(a_d)$, $a_d=c+\sum_{k<d}W_{:,k}x_k$.
+\end{thinkbox}
+
+\begin{exbox}
+For a single logit with $z\in\R$, $\partial/\partial z$ of the Bernoulli NLL is $\sigma(z)-x$. If $z=b$ only, the gradient is $\delta=\sigma(b)-x$.
+\end{exbox}
+
+\stephead{Step 1 (logit layer).}
+Let $\delta_d=\sigma(z_d)-x_d$. Because $\sigma'(z)=\sigma(z)(1-\sigma(z))$, the derivative of the NLL w.r.t.\ $z_d$ is exactly $\delta_d$.
+\why{This is the same ``prediction minus target'' shape as logistic regression.}
+
+\stephead{Step 2 (output biases and $v_d$).}
+$z_1=b_1$. For $d\ge 2$, $z_d=v_d^\top h_d+b_d$ gives $\partial L/\partial b_d=\delta_d$ and $\partial L/\partial v_d=\delta_d h_d$.
+
+\stephead{Step 3 (hidden state).}
+Still $d\ge 2$: $\partial L/\partial h_d=\delta_d v_d$, then $\partial L/\partial a_d=\phi'(a_d)\odot(\delta_d v_d)$ elementwise.
+
+\stephead{Step 4 (shared $c$ and $W$).}
+Because $a_d$ depends on \emph{all} columns $W_{:,k}$ with $k<d$,
+\[
+\frac{\partial L}{\partial c}=\sum_{d=2}^D\frac{\partial L}{\partial a_d},\qquad
+\frac{\partial L}{\partial W_{:,k}}=x_k\sum_{d=k+1}^D\frac{\partial L}{\partial a_d}.
+\]
+\why{Column $k$ is used only in conditionals strictly after index $k$, and it is scaled by the observed bit $x_k$.}
+
+\begin{cornerbox}
+For $d=1$ there is no hidden layer in the standard picture: $z_1=b_1$ and only $\partial L/\partial b_1=\delta_1$ enters. MASKed MADE zeros some connections but does not change these chain-rule shapes on active edges.
+\end{cornerbox}
+
+\finalans{
+With $\delta_d=\sigma(z_d)-x_d$: $\partial L/\partial z_d=\delta_d$; $\partial L/\partial b_d=\delta_d$; for $d\ge 2$, $\partial L/\partial v_d=\delta_d h_d$, $\partial L/\partial h_d=\delta_d v_d$, $\partial L/\partial a_d=\phi'(a_d)\odot(\delta_d v_d)$; $\partial L/\partial c=\sum_{d\ge 2}\partial L/\partial a_d$; $\partial L/\partial W_{:,k}=x_k\sum_{d>k}\partial L/\partial a_d$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.2(a) Fast backward pass, MAP, symmetries}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.2(a)}]
+Describe the $O(DD_h)$ backward accumulation for $\partial L/\partial W$, the MAP objective under a Gaussian prior (weight decay), and the $\tanh$ sign-and-permutation symmetries with their order $D_h!\,2^{D_h}$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.2(a)}]
+
+\begin{thinkbox}
+Part (a) is engineering on top of 4.2: avoid a double loop over $(k,d)$ for $W$, write the Bayesian objective, then count discrete symmetries that leave $p_\theta$ unchanged.
+\end{thinkbox}
+
+\begin{exbox}
+If $D=4$ and $g_d=\partial L/\partial a_d$, then column $W_{:,2}$ appears in $a_3$ and $a_4$, so $\partial L/\partial W_{:,2}=x_2(g_3+g_4)$. The pattern is ``sum all $g_d$ with $d>2$''.
+\end{exbox}
+
+\stephead{Step 1 ($O(DD_h)$ accumulation).}
+After one forward pass (recursive, $O(DD_h)$), we have all $g_d$. Define $S_{D-1}=g_D$ and for $k=D-2,\ldots,1$ set $S_k=g_{k+1}+S_{k+1}$. Then $\partial L/\partial W_{:,k}=x_k S_k$.
+\why{Each $S_k$ is exactly $\sum_{d>k}g_d$, but computed in one backward sweep instead of $O(D^2D_h)$ separate sums.}
+
+\stephead{Step 2 (MAP = NLL + weight decay).}
+With a Gaussian prior $\theta\sim\N(0,\tau^2 I)$ on all weights, the negative log posterior (up to a constant) is
+\[
+J(\theta)=\sum_{n=1}^N L(x^{(n)};\theta)+\frac{1}{2\tau^2}\lVert\theta\rVert^2.
+\]
+Its gradient adds $\theta/\tau^2$ to the data gradient---L2 weight decay with coefficient $1/\tau^2$.
+
+\stephead{Step 3 (sign flips for odd $\tanh$).}
+$\tanh$ is odd: $\tanh(-u)=-\tanh(u)$. Flip $c_j\leftarrow\varepsilon_j c_j$, row $W_{j,:}\leftarrow\varepsilon_j W_{j,:}$, and every $(v_d)_j\leftarrow\varepsilon_j(v_d)_j$ with $\varepsilon_j=\pm 1$. Then $a_{d,j}$ and $h_{d,j}$ flip sign together, so each product $(v_d)_j h_{d,j}$ is unchanged, hence every logit and $p_\theta$ is unchanged.
+
+\stephead{Step 4 (permutations and count).}
+Permuting hidden units jointly permutes coordinates of $c$, rows of $W$, and coordinates of every $v_d$; again every $v_d^\top h_d$ is unchanged. With independent sign choices per unit, the group has order $2^{D_h}$; with permutations, order $D_h!\,2^{D_h}$. For generic $\theta$ (no zero rows, no duplicate rows up to sign) these are distinct parameter vectors in the same likelihood fiber. $\tanh$ has no continuous scale symmetry: scaling $a$ does \emph{not} pass through $\tanh$ like it does through ReLU.
+
+\begin{cornerbox}
+Dead hidden units ($W_{j,:}=0$) make some sign flips invisible---the ``fiber size'' bound is really about generic parameters, not every checkpoint you might train.
+\end{cornerbox}
+
+\finalans{
+Define $S_k=\sum_{d>k}g_d$ via the backward recurrence; then $\partial L/\partial W_{:,k}=x_k S_k$ in $O(DD_h)$. MAP adds $\theta/\tau^2$ to the gradient. Independent per-unit sign flips and permutations of hidden units leave $p_\theta$ fixed, giving (at least) $D_h!\,2^{D_h}$ equivalent parameters generically.
+}
+
+\end{hwsolbox}
+
+%======================================================================
+\subsection{4.3 What an FVSBN can represent}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 4.3}]
+Characterize the FVSBN family $\mathcal F_D$, prove injectivity of the parameter map, compute $\dim\mathcal F_D$, and determine for which $D$ one has $\mathcal F_D=\mathcal P_D$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.3}]
+
+\begin{thinkbox}
+An FVSBN is not ``any'' distribution on $\{0,1\}^D$. It is the set of laws whose autoregressive logits are \emph{affine} in the past, in a fixed order. I need the image, injectivity, dimension, and when that image is the full simplex $\mathcal P_D$.
+\end{thinkbox}
+
+\begin{exbox}
+On $\{0,1\}^2$ with order $(x_1,x_2)$, a general pmf has $2^2-1=3$ free probabilities. An FVSBN has $b_1$, $b_2$, and one weight $w_{21}$---also three numbers. So $D=2$ is the last dimension where the model might be universal.
+\end{exbox}
+
+\stephead{Step 1 (define $\mathcal F_D$).}
+For a positive pmf, $\ell_d(x_{<d})=\log\frac{p(x_d=1\given x_{<d})}{p(x_d=0\given x_{<d})}$ is an arbitrary real function of the past. FVSBN forces
+\[
+\ell_1=b_1,\qquad \ell_d(x_{<d})=b_d+w_d^\top x_{<d}\quad(d\ge 2).
+\]
+So $\mathcal F_D$ is exactly distributions with affine autoregressive logits in that order.
+
+\stephead{Step 2 (injectivity).}
+On the cube, an affine function is determined by its values at $0$ and at standard basis vectors: $b=\ell(0)$ and $(w)_i=\ell(e_i)-\ell(0)$. Different parameters $\Rightarrow$ different logits $\Rightarrow$ different conditionals $\Rightarrow$ different joint pmf.
+\why{Sigmoid is strictly monotone, so logits and Bernoulli parameters are in one-to-one correspondence coordinatewise.}
+
+\stephead{Step 3 (dimension).}
+There are $\sum_{d=1}^D d=D(D+1)/2$ free coefficients. The map $(b,w)\mapsto p$ is smooth and injective, so $\dim\mathcal F_D=D(D+1)/2$.
+
+\stephead{Step 4 (when $\mathcal F_D=\mathcal P_D$).}
+$\dim\mathcal P_D=2^D-1$. Compare: $D=1$ gives $1=1$; $D=2$ gives $3=3$; $D=3$ gives $6<7$; for larger $D$, $2^D-1$ outgrows $D(D+1)/2$. Equality only for $D=1,2$.
+
+\begin{cornerbox}
+Changing the autoregressive \emph{order} changes which affine logits are allowed. Universality in one order does not imply universality in another (see hub-and-leaves in Problem 1.5(b) for a Gaussian analog).
+\end{cornerbox}
+
+\finalans{
+$\mathcal F_D$ = positive pmfs with affine logits $\ell_d$. The parameter map is injective; $\dim\mathcal F_D=D(D+1)/2$. Full simplex dimension is $2^D-1$, so $\mathcal F_D=\mathcal P_D$ only for $D=1,2$.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.3(a) Parity is not an FVSBN}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.3(a)}]
+Show that the parity distribution with mass $\theta/4$ on odd strings and $(1-\theta)/4$ on even strings ($\theta=1/10$) is not an FVSBN, in any order.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.3(a)}]
+
+\begin{thinkbox}
+Parity puts equal mass on four ``even'' and four ``odd'' bit strings over three coordinates. I must show that no affine logit can match the last conditional that XORs the first two bits.
+\end{thinkbox}
+
+\begin{exbox}
+If $p(x_3=1\given x_1,x_2)=\theta$ whenever $x_1=x_2$ and $1-\theta$ when $x_1\ne x_2$, then for $\theta=1/10$ the log-odds are $L=\log(\theta/(1-\theta))=\log(1/9)\approx -2.197$. The table of logits on $(x_1,x_2)$ is checkerboard, not a plane.
+\end{exbox}
+
+\stephead{Step 1 (valid pmf).}
+Four odd and four even strings each get mass $\theta/4$ or $(1-\theta)/4$; total mass is $1$. By permuting coordinates, any order has the same XOR interaction in whichever coordinate is generated last (symmetry of the construction).
+
+\stephead{Step 2 (reduce to one order).}
+WLOG order $(x_1,x_2,x_3)$. Summing over $x_3$ shows $(x_1,x_2)$ is uniform: each of the four pairs has marginal $1/4$.
+
+\stephead{Step 3 (last logit).}
+Here $p(x_3=1\given x_1,x_2)=\theta$ when $x_1\oplus x_2=0$ and $1-\theta$ when $x_1\oplus x_2=1$. Writing $\ell(x_1,x_2)=\log\frac{p(1\given\cdot)}{p(0\given\cdot)}$,
+\[
+\ell(0,0)=\ell(1,1)=L,\qquad \ell(1,0)=\ell(0,1)=-L.
+\]
+
+\stephead{Step 4 (affine obstruction).}
+Any affine function $\ell(x_1,x_2)=b+w_1 x_1+w_2 x_2$ satisfies
+\[
+\ell(1,1)-\ell(1,0)-\ell(0,1)+\ell(0,0)=0.
+\]
+The parity table gives $4L=-4\log 9\ne 0$. Contradiction---no FVSBN in this order, hence none in any order.
+\why{The displayed combination is the discrete second difference; XOR is exactly a nonzero second-order term on the cube.}
+
+\begin{cornerbox}
+At $\theta=1/2$ the checkerboard becomes flat ($L=0$) and an FVSBN \emph{could} represent uniform parity---the homework uses $\theta=1/10$ specifically to make $L\ne 0$.
+\end{cornerbox}
+
+\finalans{
+The last conditional logit is $L$ on $\{00,11\}$ and $-L$ on $\{01,10\}$ with $L=\log(1/9)\ne 0$, but any affine logit has zero second difference. Parity is not in $\mathcal F_D$ for any order.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.3(b) Parity with ReLU NADE}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.3(b)}]
+Construct a ReLU NADE of width $D-1$ that represents the parity distribution for general $D$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.3(b)}]
+
+\begin{thinkbox}
+NADE can be wider and nonlinear. Strategy: make the first $D-1$ bits fair and independent, then use ReLU threshold features of the popcount $s=\sum_{k<D}x_k$ to synthesize the XOR-like last logit $L(-1)^s$.
+\end{thinkbox}
+
+\begin{exbox}
+For $D=3$, take $D_h=2$, $b_1=0$, $v_2=0$, $b_2=0$ so $x_1,x_2$ are fair. Let $s=x_1+x_2$. With $c_1=0$, $c_2=-1$, $W=\mathbf{1}_{2\times 2}$, we get $h_1=\ReLU(s)$, $h_2=\ReLU(s-1)$, and $\mathbf{1}_{s\ge 1}=h_1-h_2$. A suitable $v_3$ then picks $\pm L$.
+\end{exbox}
+
+\stephead{Step 1 (uniform prefix).}
+Set $D_h=D-1$, $b_1=0$, and for $2\le d\le D-1$ choose $v_d=0$, $b_d=0$. Then $z_d=0$ and $p(x_d=1\given x_{<d})=\sigma(0)=1/2$---the first $D-1$ bits are i.i.d.\ uniform, independent of $(W,c)$.
+
+\stephead{Step 2 (threshold hidden units).}
+Let $s=\sum_{k=1}^{D-1}x_k$, $c_j=1-j$, $W=\mathbf{1}_{(D-1)\times(D-1)}$. Then $a_{D,j}=s-(j-1)$ and $h_j=\ReLU(s-(j-1))$.
+
+\stephead{Step 3 (indicators from ReLUs).}
+For integer $s\in\{0,\ldots,D-1\}$,
+\[
+\mathbf{1}_{s\ge k}=h_k-h_{k+1}\ (k<D-1),\qquad \mathbf{1}_{s\ge D-1}=h_{D-1}.
+\]
+\why{On integers, ReLU differences telescope to threshold indicators---a finite ``hat basis'' for functions of $s$.}
+
+\stephead{Step 4 (coefficients for $L(-1)^s$).}
+Any $g(s)$ is affine in these indicators. Take $g(s)=L(-1)^s$: $g(0)=L$, $g(k)-g(k-1)=2L(-1)^k$. Matching coefficients yields
+\[
+b_D=L,\quad v_{D,1}=-2L,\quad v_{D,j}=4L(-1)^j\ (j=2,\ldots,D-1).
+\]
+Then $z_D=+L$ on even popcount and $z_D=-L$ on odd, so $p(x_D=1\given x_{<D})=\theta$ iff total parity of the prefix is even. The full law matches the parity pmf.
+
+\begin{cornerbox}
+Width $D-1$ is tight for this construction (one threshold per $k$). Wider nets could also work but are not required.
+\end{cornerbox}
+
+\finalans{
+With $L=\log(\theta/(1-\theta))$, $D_h=D-1$, uniform fair prefix, and ReLU threshold features of $s=\sum_{k<D}x_k$, the last head can realize $z_D=L(-1)^s$, hence the parity conditional and the full distribution.
+}
+
+\end{hwsolbox}
+
+%======================================================================
+\subsection{4.4 MADE masks (Figure 2)}
+%======================================================================
+
+\begin{hwqbox}[title={Homework 1, problem 4.4}]
+For Figure~2 with degrees $m^0(x)=(2,4,1,3)$ on $(x_1,x_2,x_3,x_4)$ and hidden degrees $m^1(h_1)=\cdots=m^1(h_6)=(1,3,3,1,3,1)$, write the masks $M^W$ and $M^V$, count the ones, list the variables each $\lambda_d$ can depend on in the order $x_3,x_1,x_4,x_2$, and find the smallest width that drops no dependence the order allows.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.4}]
+
+\begin{thinkbox}
+MADE assigns each unit an integer ``degree'' (autoregressive rank). Input $x_i$ with degree $m^0(i)$ may feed hidden $h_k$ only if $m^1(k)\ge m^0(i)$. Output $\lambda_d$ may read $h_k$ only if $m^0(d)>m^1(k)$ (strict inequality at the output layer).
+\end{thinkbox}
+
+\begin{exbox}
+A hidden unit of degree $1$ may only see $x_3$ (the unique input with $m^0\le 1$). A hidden unit of degree $3$ may see $x_3$ and $x_1$ ($m^0\le 3$) but not $x_2$ or $x_4$ yet.
+\end{exbox}
+
+\stephead{Step 1 (mask formulas).}
+$[M^W]_{ki}=\mathbf{1}\{m^1(k)\ge m^0(i)\}$, $[M^V]_{dk}=\mathbf{1}\{m^0(d)>m^1(k)\}$.
+
+\stephead{Step 2 ($M^W$, six hiddens).}
+Columns are $(x_1,x_2,x_3,x_4)$ with degrees $(2,4,1,3)$; rows $h_1,\ldots,h_6$ with degrees $(1,3,3,1,3,1)$:
+\[
+M^W=\begin{pmatrix}
+0&0&1&0\\
+1&0&1&1\\
+1&0&1&1\\
+0&0&1&0\\
+1&0&1&1\\
+0&0&1&0
+\end{pmatrix},\qquad \#\{1\}=12.
+\]
+\why{Degree-$1$ hiddens see only $x_3$; degree-$3$ hiddens see $x_3,x_1,x_4$ but not $x_2$ (degree $4$).}
+
+\stephead{Step 3 ($M^V$, four outputs).}
+Rows $\lambda_1,\ldots,\lambda_4$ with output degrees $(2,4,1,3)$:
+\[
+M^V=\begin{pmatrix}
+1&0&0&1&0&1\\
+1&1&1&1&1&1\\
+0&0&0&0&0&0\\
+1&0&0&1&0&1
+\end{pmatrix},\qquad \#\{1\}=12.
+\]
+$\lambda_3$ has $m^0=1$: no hidden has $m^1<1$, so row three is all zeros.
+
+\stephead{Step 4 (paths vs.\ allowed order).}
+Increasing-degree order is $x_3,x_1,x_4,x_2$.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+conditional & order allows & network realizes \\
+\midrule
+$\lambda_3$ ($x_3$) & none & none \\
+$\lambda_1$ & $x_3$ & $x_3$ \\
+$\lambda_4$ & $x_3,x_1$ & $x_3$ only \\
+$\lambda_2$ & $x_3,x_1,x_4$ & $x_3,x_1,x_4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Missing link: $x_1\to\lambda_4$. Any hidden seeing $x_1$ needs degree $\ge 2$, but $\lambda_4$ only accepts hiddens with $m^1<3$. Figure~2 has no hidden of degree exactly $2$; degree-$3$ units see $x_1$ but are forbidden to $\lambda_4$; degree-$1$ units reach $\lambda_4$ but cannot see $x_1$.
+
+\stephead{Step 5 (minimal width for connectivity).}
+For general $D$, dependence $r\to j$ ($r<j$) needs some hidden degree in $\{r,\ldots,j-1\}$; consecutive pairs force one unit per degree $1,\ldots,D-1$, so $H\ge D-1$, and $H=D-1$ suffices with one unit per degree.
+
+\begin{cornerbox}
+Full connectivity of \emph{allowed} edges $\neq$ universal conditional tables. Even a perfect hidden-degree ladder still leaves $\lambda_4$ blind to $x_1$ here because of the missing degree-$2$ unit, not because $H$ is too small in the abstract sense.
+\end{cornerbox}
+
+\finalans{
+$M^W$ and $M^V$ as above, each with $12$ ones. In order $x_3,x_1,x_4,x_2$, $\lambda_4$ cannot depend on $x_1$ (mask obstruction). Smallest width preserving every dependence the order allows: $H=D-1$ (one hidden per degree $1,\ldots,D-1$).
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.4(a) Depth and strict output mask}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.4(a)}]
+Show that the same degree rule at every hidden layer preserves autoregressive normalization at any depth, and that a non-strict output mask can break normalization.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.4(a)}]
+
+\begin{thinkbox}
+I need two stories: (i) with strict $m^0(d)>m^1(k)$ at outputs, the product of Bernoulli factors is a genuine pmf; (ii) relaxing to $m^0(d)\ge m^1(k)$ lets a factor depend on its own coordinate, breaking the telescoping sum.
+\end{thinkbox}
+
+\begin{exbox}
+Think of one bit $x_d$ with factor $p(x_d\given \text{past})$. If the ``conditional'' also reads $x_d$, you are not conditioning on the past only---summing $\sum_{x_d\in\{0,1\}}p(\cdots)$ need not yield $1$.
+\end{exbox}
+
+\stephead{Step 1 (hidden layers, induction).}
+Between hidden layers use the same rule: unit $A$ may read $B$ only if $\deg(A)\ge\deg(B)$. By induction on depth, any unit of degree $m$ depends only on \emph{inputs} of degree $\le m$ (not on later variables).
+
+\stephead{Step 2 (output layer, strict).}
+$\lambda_d$ connects only to hiddens with $m^1(k)<m^0(d)$, so it depends only on inputs of degree strictly less than $m^0(d)$---hence not on $x_d$ or any variable after $x_d$ in the degree order. Each factor is $\mathrm{Bernoulli}(x_d\given \text{true past})$.
+
+\stephead{Step 3 (telescoping normalization).}
+Multiply $\prod_d p(x_d\given x_{<d}^{\mathrm{deg}})$. Summing $x_D$ first leaves a marginal over the rest; repeat backward. Every step uses a legitimate conditional that integrates to $1$. Total mass is $1$.
+\why{This is the same telescoping as the chain rule---only valid if each factor is conditional on the \emph{earlier} variables, not including itself.}
+
+\stephead{Step 4 (non-strict output).}
+If $\lambda_d$ may read hidden with $m^1=m^0(d)$, that hidden can depend on input $x_d$ (same degree). Then $\lambda_d$ is a function of $x_d$ itself. The displayed ``factor'' is not $p(x_d\given\text{past})$; summing over $x_d$ can leave mass $\neq 1$.
+
+\stephead{Step 5 (Figure~2 instance).}
+Weaken to $m^0(d)\ge m^1(k)$. Then $\lambda_3$ (degree $1$) can use $h_1,h_4,h_6$ (degree $1$), which see $x_3$; $\lambda_4$ can use degree-$3$ hiddens $h_2,h_3,h_5$, which see $x_4$. Self-dependence appears at outputs.
+
+\begin{cornerbox}
+Deeper networks do not fix a wrong output mask---the breakage is at the interface between last hidden degree and output degree, not at depth alone.
+\end{cornerbox}
+
+\finalans{
+Induction on hidden degrees plus strict output mask $\Rightarrow$ each factor depends only on earlier inputs $\Rightarrow$ product is a pmf. Non-strict output mask allows $\lambda_d$ to depend on $x_d$ (e.g.\ $\lambda_3$, $\lambda_4$ in Figure~2), breaking normalization.
+}
+
+\end{hwsolbox}
+
+%----------------------------------------------------------------------
+\subsection{4.4(b) Random hidden degrees}
+%----------------------------------------------------------------------
+
+\begin{hwqbox}[title={Homework 1, problem 4.4(b)}]
+With hidden degrees i.i.d.\ uniform on $\{1,\ldots,D-1\}$, compute $\E[\#\{M^W=1\}]$ and $\E[\#\{M^V=1\}]$, the connection probability of an allowed dependence $r\to j$, the probability that all allowed dependences are connected, and $\E[T]$ for the coupon-collector waiting time until every dependence is connected. Evaluate $\E[T]$ at $D=784$.
+\end{hwqbox}
+
+\begin{hwsolbox}[title={Homework 1, problem 4.4(b)}]
+
+\begin{thinkbox}
+Random degrees randomize the masks. I need expected number of allowed edges in $M^W$ and $M^V$, per-edge connection probability for an order-respecting dependency, the event ``every interval contains a hidden degree'', and the harmonic-number coupon collector.
+\end{thinkbox}
+
+\begin{exbox}
+For $D=4$, each input column has expected $(1/4)\sum_{r=1}^4(4-r)/3=2/4=1/2$ ones per hidden row. With $H$ hiddens and $D$ inputs, $\E[\#\{1\}]=H\cdot D\cdot\frac12=2H$, matching the formula $HD/2$.
+\end{exbox}
+
+\stephead{Step 1 (expected ones in $M^W$).}
+For input degree $r$, $\Pr(m^1\ge r)=\frac{D-r}{D-1}$. Input degrees are $1,\ldots,D$, so average $\frac1D\sum_{r=1}^D\frac{D-r}{D-1}=\frac{D/2}{D}=\frac12$ per column. With $H$ independent hidden rows,
+\[
+\E[\#\{M^W=1\}]=\frac{HD}{2}.
+\]
+
+\stephead{Step 2 (expected ones in $M^V$).}
+Output degree $r$: need $m^1<r$, probability $\frac{r-1}{D-1}$. Same average $1/2$ per output coordinate, so $\E[\#\{M^V=1\}]=HD/2$.
+
+\stephead{Step 3 (one allowed edge $r\to j$).}
+An allowed dependence needs some hidden degree in $\{r,r+1,\ldots,j-1\}$, an interval of length $j-r$. With i.i.d.\ uniform degrees,
+\[
+\Pr(\text{connected})=1-\Bigl(1-\frac{j-r}{D-1}\Bigr)^H.
+\]
+
+\stephead{Step 4 (all dependences connected).}
+Consecutive pairs $r\to r+1$ require every degree $1,\ldots,D-1$ to appear among hiddens at least once. For $H<D-1$ this is impossible. For $H\ge D-1$, inclusion--exclusion gives
+\[
+\Pr(\text{all connected})
+=\sum_{i=0}^{D-1}(-1)^{D-1-i}\binom{D-1}{i}\Bigl(\frac{i}{D-1}\Bigr)^H.
+\]
+
+\stephead{Step 5 (coupon collector).}
+Covering all $D-1$ degrees with i.i.d.\ draws has expected waiting time
+\[
+\E[T]=(D-1)\sum_{k=1}^{D-1}\frac1k=(D-1)H_{D-1}.
+\]
+For $D=784$: $(D-1)H_{783}=783\,H_{783}\approx 5669.69$.
+
+\begin{cornerbox}
+$\E[\#\{1\}]$ counts mask entries, not unique information paths. Many ones can be redundant once degrees repeat.
+\end{cornerbox}
+
+\finalans{
+$\E[\#\{M^W=1\}]=\E[\#\{M^V=1\}]=HD/2$. Edge $(r\to j)$ connected with probability $1-(1-(j-r)/(D-1))^H$. All allowed edges connected iff every degree $1,\ldots,D-1$ appears (coupon collector); $\E[T]=(D-1)H_{D-1}\approx 5669.69$ at $D=784$.
+}
+
+\end{hwsolbox}

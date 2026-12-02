@@ -66,4 +66,7 @@ The map preserves volume. If \(u\sim\mathcal{N}(0,I_2)\), the density of \(y=f(u
 The map is a shear. It preserves volume, so \(\log p(y)=\log p_0(f^{-1}(y))\). The inverse is \((y_1,  y_2-y_1^2)\), and
 \[p(y)=(2\pi)^{-1}\exp\left(-\frac12 y_1^2-\frac12(y_2-y_1^2)^2\right).\]
 This is the map in Homework 2, problem 3.2. It will return there as a counterexample to a diagonal-Gaussian restriction.</p></aside>
+<aside class="box watch"><p class="box-title">What if we forget the absolute value?</p><p>A reflection \(f(u)=-u\) has Jacobian \(-1\). Densities stay nonnegative, so the volume factor is \(|\det|\). Forgetting the absolute value is a classic slip on flow exam questions. <em>Why:</em> probability is orientation-insensitive; signed volume is not.</p></aside>
+<aside class="box intuition"><p class="box-title">How this showed up in the course</p><p>Lecture 5 builds change of variables from 1-D stretches to \(D\)-D maps; HW2 problems 3–5 reuse triangular Jacobians, LU log-dets, and the shear counterexample above. Interactive decks <code>02-linear-algebra</code> and <code>09-flows</code> walk the same sequence with practice checks.</p></aside>
+<aside class="box result"><p class="box-title">Result: Bridge</p><p>Gradients of scalars unlock Gaussian / KL algebra; Jacobians unlock exact flow likelihoods. Attempt HW2 §3.2 and §5 after this chapter—full walkthrough at <a href="../../hw2/theory-solutions.html">HW2 theory</a>.</p></aside>
 </section>

@@ -3,8 +3,8 @@
   "title": "Normalizing flows",
   "slides": [
     {
-      "title": "Change of variables as a model",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Determinant as volume; chain rule; density vs mass.</p></aside>\\[\\log p(y)=\\log p_0(f^{-1}(y))-\\log|\\det J_f(f^{-1}(y))|.\\]<aside class=\"box intuition\"><p class=\"box-title\">No ELBO</p><p>Exact likelihood if every layer is invertible with a tractable Jacobian determinant.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>VAEs gave us a lower bound on likelihood. Flows ask a sharper question: can we build a flexible density where \\(\\log p(y)\\) is <em>exact</em> and trainable? The answer is yes \u2014 if every layer is an invertible map with a tractable Jacobian determinant.</p><p>Plan: change of variables \u2192 why determinants measure volume \u2192 affine coupling (RealNVP) \u2192 flow as a VAE prior \u2192 dequantization for discrete pixels \u2192 Glow\u2019s invertible \\(1\\times 1\\) convolution.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map (why these first)</p><p><strong>Hop 0:</strong> normalizing flow via change of variables; coupling; dequantization; Glow. <strong>Hop 1:</strong> invertible map; triangular Jacobian; flow prior inside a VAE. <strong>Hop 2:</strong> determinant as volume scale; chain rule for compositions; absolute continuity / density vs mass; VAE ELBO\u2019s prior role. Skip hop 2 and the Jacobian term looks like a random penalty instead of probability conservation.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>normalizing flow</em> pushes a simple base density through invertible maps; a <em>coupling layer</em> updates one coordinate block while leaving another fixed; <em>dequantization</em> turns integer data into a continuous density learning problem.</p></aside>",
       "sources": [
         {
           "label": "Lecture 5 Flows (local)",
@@ -15,13 +15,127 @@
           "label": "RealNVP (local)",
           "href": "./sources/papers/realnvp.pdf",
           "kind": "paper"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "History: NICE \u2192 RealNVP \u2192 Glow \u2192 Flow++",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did this idea show up?</p><p>Dinh et al.\u2019s <cite>NICE</cite> (2015) introduced additive coupling \u2014 volume-preserving maps with identity Jacobian determinant. <cite>RealNVP</cite> (ICLR 2017; local PDF) upgraded to affine coupling with scale and shift, multi-scale architectures, and exact likelihood training on images.</p><p>Kingma &amp; Dhariwal\u2019s <cite>Glow</cite> (NeurIPS 2018) added <strong>ActNorm</strong> (<dfn>activation normalization</dfn>: a learned per-channel scale and bias, usually data-dependently initialized so the first minibatch has channelwise mean 0 and variance 1) and invertible \\(1\\times 1\\) convolutions (LU parameterization). Ho et al.\u2019s <cite>Flow++</cite> (ICML 2019) pushed <em>variational dequantization</em> for discrete data. Papamakarios et al.\u2019s JMLR survey unifies the design space (coupling, autoregressive, residual).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">How this showed up in our course</p><p>Lecture 5 covers change of variables, RealNVP, and MAF. HW2 problems 3\u20135 drill flow priors, coupling inverses, dequantization, and Glow log-dets. CS236 Lectures 7\u20138 are a parallel public spine.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>Flows buy exact likelihood by restricting architectures to invertible, cheap-determinant maps. Course citations live in \\(study/slides/sources/papers/\\).</p></aside>",
+      "sources": [
+        {
+          "label": "NICE (local)",
+          "href": "./sources/papers/nice.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Glow (local)",
+          "href": "./sources/papers/glow.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Flow++ (local)",
+          "href": "./sources/papers/flowpp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Affine coupling (RealNVP)",
-      "html": "\\[y_A=h_A,\\qquad y_B=h_B\\odot\\exp(s(h_A))+t(h_A).\\]<aside class=\"box result\"><p class=\"box-title\">Tractable log-det</p><p>Jacobian is triangular; \\(\\log|\\det J|=\\sum_j s_j(h_A)\\). Nets \\(s,t\\) never enter the determinant.</p></aside>",
+      "title": "Hop 2: determinant as volume scale",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Jacobian determinant</p><p>For a differentiable map \\(f:\\mathbb{R}^D\\to\\mathbb{R}^D\\), the <strong>Jacobian</strong> \\(J_f(u)\\) is the matrix of partial derivatives. Its determinant\u2019s absolute value \\(|\\det J_f(u)|\\) is the local volume scaling factor: how much a tiny parallelepiped at \\(u\\) is stretched.</p></aside><aside class=\"box example\"><p class=\"box-title\">2-D warm-up (axis scale + shear)</p><p>Axis-aligned: \\(f(u_1,u_2)=(2u_1,3u_2)\\) has \\(J=\\mathrm{diag}(2,3)\\), \\(|\\det J|=6\\). A unit square of area 1 becomes a rectangle of area 6. Densities must compensate: height drops by \\(1/6\\) so probability mass is unchanged.</p><p>Shear: \\(g(u_1,u_2)=(u_1+2u_2,u_2)\\) has \\(J=\\begin{pmatrix}1&amp;2\\\\0&amp;1\\end{pmatrix}\\), so \\(\\det J=1\\). Area is preserved even though the square becomes a parallelogram \u2014 volume scale is 1, not \u201cshape unchanged.\u201d A rotation by any angle likewise has \\(|\\det J|=1\\): orientation can flip or turn, but absolute volume factor stays one.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Bridge to \u2212log|det J| in change of variables</p><p>If a tiny region\u2019s volume multiplies by \\(|\\det J|\\), density height must divide by the same factor to keep mass fixed. In log space that compensation is exactly the \\(-\\log|\\det J_f(u)|\\) term in \\(\\log p_Y(y)=\\log p_U(u)-\\log|\\det J_f(u)|\\) with \\(u=f^{-1}(y)\\). Without volume intuition, students treat that term as an arbitrary regularizer rather than mass conservation.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if det J = 0 at a point?</p><p>The map is not locally invertible there; volume collapses to a lower-dimensional set and a density on \\(\\mathbb{R}^D\\) cannot be defined via the usual formula. Flow layers are designed to keep \\(|\\det J|&gt;0\\) everywhere (e.g. \\(\\exp(s)\\) scales).</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "3Blue1Brown \u2014 Determinant (volume scale)",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "video"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Determinant (volume scale)",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Video: determinants as volume (3Blue1Brown)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Visual hop-2</p><p>Grant Sanderson\u2019s determinant video is the geometric warm-up for \\(|\\det J|\\) in flows: linear maps scale area/volume by the absolute determinant. Watch with the flow formula in mind \u2014 the log-det term is log of that scale factor.</p></aside><figure class=\"media\">\n<iframe width=\"100%\" height=\"360\" src=\"https://www.youtube.com/embed/Ip3X9LOh2dk\" title=\"3Blue1Brown: Determinant\" frameborder=\"0\" allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" allowfullscreen></iframe>\n<div class=\"cap\">3Blue1Brown \u2014 Determinant as scaling factor (youtube.com/watch?v=Ip3X9LOh2dk). Research pack media_found.</div>\n</figure><aside class=\"box intuition\"><p class=\"box-title\">Bridge back to densities</p><p>If a region\u2019s volume multiplies by \\(|\\det J|\\), density height divides by the same factor. In log space that is \\(-\\log|\\det J|\\). Nonlinear flows use the <em>local</em> linearization \\(J_f(u)\\) at each point.</p></aside><aside class=\"box further\"><p class=\"box-title\">Further</p><p>StatProofBook \u201cPDF under invertible transform\u201d derives the same fact via the CDF route \u2014 useful if you prefer analysis to geometry.</p></aside>",
+      "sources": [
+        {
+          "label": "3Blue1Brown \u2014 Determinant (volume scale)",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "video"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        }
+      ],
+      "videos": [
+        {
+          "label": "3Blue1Brown \u2014 Determinant (volume scale)",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Hop 2: density vs mass and absolute continuity",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: density vs probability mass</p><p>A continuous <strong>density</strong> \\(p(y)\\) is not a probability; probabilities are integrals of \\(p\\) over sets. A <strong>pmf</strong> assigns probabilities to discrete atoms. Flows output densities on \\(\\mathbb{R}^D\\). Digital images are integer vectors \u2014 discrete \u2014 so connecting them needs dequantization (later).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: absolute continuity (flow reading)</p><p>A <strong>diffeomorphism</strong> is a smooth map with a smooth inverse (continuously differentiable both ways). The pushforward of a base measure through \\(f\\) has a density w.r.t. Lebesgue measure when \\(f\\) is such a diffeomorphism on the support we care about. Informally: no collapsing dimensions, so probability stays spread on full-dimensional volume. That is why invertibility + nonzero Jacobian matter.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up contrast</p><p>Uniform on \\(\\{0,1,2\\}\\) is a pmf. Uniform density on \\([0,1]\\) has height 1 but \\(P(\\{0.3\\})=0\\). Evaluating a flow density at an integer pixel corner is not the pixel\u2019s probability.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Dequantization and \u201cexact likelihood on images\u201d only make sense once density\u2260mass is clear. Students who treat \\(p(x)\\) at an integer as \\(P(X=x)\\) get confused by Flow++.</p></aside>",
       "sources": [
         {
           "label": "Lecture 5 Flows (local)",
@@ -29,21 +143,172 @@
           "kind": "local"
         },
         {
-          "label": "RealNVP arXiv",
-          "href": "https://arxiv.org/abs/1605.08803"
+          "label": "Flow++ (local)",
+          "href": "./sources/papers/flowpp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up: stretch on the line",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>Before \\(D\\)-dimensional Jacobians, watch probability conserve in 1-D. This is the course guide\u2019s stretch example and the calculus module\u2019s change-of-variables seed.</p></aside><aside class=\"box example\"><p class=\"box-title\">Uniform stretch</p><p>Let \\(U\\sim\\mathrm{Uniform}[0,1]\\), \\(Y=2U\\) on \\([0,2]\\). Then \\(\\mathbb{P}(Y\\in[0,1])=\\mathbb{P}(U\\in[0,1/2])=1/2\\). So the density of \\(Y\\) cannot stay at height 1:\\[p_Y(y)=p_U(u)\\,\\bigl|du/dy\\bigr|=1\\cdot\\tfrac12=\\tfrac12,\\quad y\\in[0,2].\\]</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why absolute value</p><p><em>Why</em> \\(|du/dy|\\)? Orientation reversal (e.g. \\(Y=-2U\\)) still stretches lengths by 2; probability cares about volume, not signed orientation. In \\(D\\) dimensions the factor becomes \\(|\\det J|^{-1}\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the map is not monotone?</p><p>In 1-D you sum contributions from all preimages. Flows stick to globally invertible layers so there is a single preimage and a clean formula.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quick check</p><p>If \\(Y=3U+1\\) with \\(U\\sim\\mathrm{Unif}[0,1]\\), what is \\(p_Y\\) on the support? (Height \\(1/3\\) on \\([1,4]\\).) Also write the log-density: \\(\\log p_Y(y)=\\log 1-\\log 3=-\\log 3\\) on that interval \u2014 same pattern as \\(\\log p_0(f^{-1})-\\log|det J|\\) with constant Jacobian.</p></aside><aside class=\"box result\"><p class=\"box-title\">Bridge to D dimensions</p><p>Replace the scalar \\(|du/dy|\\) by \\(|\\det J_f|^{-1}\\). Every later slide (coupling, Glow, dequantization) is this conservation law plus an architecture that makes \\(\\det J\\) cheap.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Change of variables as a generative model",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Turn the 1-D stretch into a training objective. Pick a base \\(p_0\\) (usually \\(\\mathcal{N}(0,I)\\)) and a bijection \\(y=f(u)\\). The density of \\(y\\) is fully determined.</p></aside><p>With \\(u=f^{-1}(y)\\),\\[\\log p(y)=\\log p_0\\big(f^{-1}(y)\\big)-\\log\\big|\\det J_f\\big(f^{-1}(y)\\big)\\big|.\\]Stack maps \\(f=f_K\\circ\\cdots\\circ f_1\\). Log-dets add by the chain rule for Jacobians of compositions (hop 2): \\(\\log|\\det J_f|=\\sum_k\\log|\\det J_{f_k}|\\) at the appropriate intermediate points.</p><aside class=\"box example\"><p class=\"box-title\">Warm-up numbers plugged into CoV</p><p>Take 1-D again: base \\(p_0=\\mathcal{N}(0,1)\\), map \\(y=2u\\) so \\(u=y/2\\) and \\(|\\mathrm{d}y/\\mathrm{d}u|=2\\). Then \\(\\log p(y)=\\log p_0(y/2)-\\log 2\\). <em>Why subtract \\(\\log 2\\)?</em> Stretching doubles lengths, so probability mass spreads thinner \u2014 density must drop by the same factor. If a layer <em>reversed orientation</em> (e.g. \\(y=-2u\\)), the absolute value still contributes \\(+\\log 2\\); the sign of the Jacobian never appears once we take \\(|\\det|\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">No ELBO</p><p>If every layer is invertible with a tractable determinant, this \\(\\log p(y)\\) is exact. Training maximizes the average log density on data \u2014 volume correction included. That is the survey formula \\(p_x(x)=p_u(T^{-1}(x))\\,|\\det J_{T^{-1}}|\\).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: tractable Jacobian</p><p>\u201cTractable\u201d means computing \\(\\log|\\det J|\\) is cheap (ideally \\(O(D)\\)), not a generic \\(O(D^3)\\) determinant. Coupling and autoregressive designs force triangular structure.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we used a generic neural net?</p><p>It is typically not invertible, and even if you force invertibility, \\(\\det J\\) is expensive. Flows spend capacity on architectures where the determinant is closed form.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        },
+        {
+          "label": "CS236 Lecture 7 Flows (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture7.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: chain rule for composed flows",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Jacobian of a composition</p><p>If \\(f=f_2\\circ f_1\\), then \\(J_f(u)=J_{f_2}(f_1(u))\\,J_{f_1}(u)\\). Taking determinants, \\(\\det J_f=(\\det J_{f_2})(\\det J_{f_1})\\), so logs add. This is ordinary multivariable calculus \u2014 the reason deep flows can sum per-layer log-dets.</p></aside><aside class=\"box example\"><p class=\"box-title\">Two stretches</p><p>\\(f_1(u)=2u\\), \\(f_2(v)=3v\\) on \\(\\mathbb{R}\\). Composition multiplies by 6; \\(\\log|det|=\\log 2+\\log 3\\). Same bookkeeping in \\(D\\) dimensions with matrices.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Implementations accumulate \\(\\texttt{logdet} += \\texttt{layer.logdet}\\). That line is the chain rule, not a new generative-model axiom.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if a middle layer is not invertible?</p><p>The composition loses a global inverse; you cannot evaluate \\(f^{-1}(y)\\) or train with the exact formula. Each layer must earn its place in the sum. Numerically, people also store intermediate activations for the reverse pass \u2014 same chain-rule bookkeeping as backprop, but for densities.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Add three log-dets</p><p>Suppose three layers contribute \\(\\log|det|\\) values \\(0.2\\), \\(-0.5\\), \\(1.1\\). Total correction is \\(0.8\\). The base log-density is evaluated only at the deepest preimage \\(f^{-1}(y)\\), not once per layer.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "CS236 Lecture 7 Flows (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture7.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Affine coupling (RealNVP)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Design idea</p><p>Split coordinates \\(h=(h_A,h_B)\\). Leave \\(h_A\\) untouched. Predict scale and shift for \\(h_B\\) with nets that see only \\(h_A\\). RealNVP:</p></aside><p>\\[y_A=h_A,\\qquady_B=h_B\\odot\\exp\\big(s(h_A)\\big)+t(h_A).\\]</p><figure class=\"figure\"><svg viewBox=\"0 0 460 170\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"20\" y=\"40\" width=\"70\" height=\"90\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"55\" y=\"85\" text-anchor=\"middle\" font-size=\"13\">h_A</text>\n  <rect x=\"20\" y=\"40\" width=\"70\" height=\"40\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n  <text x=\"55\" y=\"65\" text-anchor=\"middle\" font-size=\"12\">h_B</text>\n  <text x=\"130\" y=\"55\" font-size=\"12\" fill=\"#1d6a5a\">s(h_A), t(h_A)</text>\n  <path d=\"M95 85 C 130 85, 130 50, 160 50\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <rect x=\"200\" y=\"40\" width=\"70\" height=\"90\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"235\" y=\"110\" text-anchor=\"middle\" font-size=\"13\">y_A=h_A</text>\n  <rect x=\"200\" y=\"40\" width=\"70\" height=\"40\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <text x=\"235\" y=\"65\" text-anchor=\"middle\" font-size=\"11\">y_B=h_B\u2299e^{s}+t</text>\n  <text x=\"320\" y=\"80\" font-size=\"12\">J triangular</text>\n  <text x=\"320\" y=\"100\" font-size=\"12\">log|det|=\u03a3 s_j(h_A)</text>\n  <text x=\"30\" y=\"155\" font-size=\"11\" fill=\"#555\">Split \u2192 leave A fixed \u2192 scale/shift B \u2192 det ignores nets' internal Jacobians</text>\n</svg><div class=\"cap\">Affine coupling (RealNVP): identity on A, affine on B conditioned on A.</div></figure><aside class=\"box result\"><p class=\"box-title\">Why the Jacobian is easy</p><p>Order coordinates \\((A,B)\\). The Jacobian is block-triangular:\\[J=\\begin{pmatrix}I&0\\\\ \\ast&\\mathrm{diag}(e^{s(h_A)})\\end{pmatrix},\\quad\\log|\\det J|=\\sum_j s_j(h_A).\\]Internal Jacobians of \\(s,t\\) never appear. The nets need not be invertible as functions \u2014 only the overall map on \\((h_A,h_B)\\) must be.</p></aside><aside class=\"box example\"><p class=\"box-title\">2-D toy (guide / HW2)</p><p>\\(y_1=h_1\\), \\(y_2=h_2 e^{h_1}+h_1^2\\). Inverse: \\(h_1=y_1\\), \\(h_2=(y_2-y_1^2)e^{-y_1}\\). Forward log-det \\(=h_1\\). NICE is the special case \\(s\\equiv 0\\) (additive coupling, \\(\\det J=1\\)).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we never permute which half is updated?</p><p>Then \\(h_A\\) is never transformed. Alternating masks / permutations between couplings let every coordinate be updated across depth.</p></aside>",
+      "sources": [
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "RealNVP arXiv:1605.08803",
+          "href": "https://arxiv.org/abs/1605.08803",
+          "kind": "web"
+        },
+        {
+          "label": "NICE (local)",
+          "href": "./sources/papers/nice.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: coupling forward, inverse, log-det",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Run the 2-D toy</p><p>CoursePlayground executes the coupling from the previous slide: forward, inverse round-trip, and log-det. Then compare with the 1-D stretch density factor. Edit \\(s\\) / \\(t\\) and confirm the inverse formula still undoes the map.</p></aside><pre class=\"playground\">import math\n\n# 2-D affine coupling toy from the guide / HW2 energy\n# y1 = h1; y2 = h2 * exp(s(h1)) + t(h1)\n# Example: s(h1)=h1, t(h1)=h1**2  (matches deck 2-D toy)\n\ndef forward(h1, h2):\n    s = h1\n    t = h1 ** 2\n    y1 = h1\n    y2 = h2 * math.exp(s) + t\n    logdet = s  # log|det J| = s(h1) for 1-D B-block\n    return y1, y2, logdet\n\ndef inverse(y1, y2):\n    s = y1\n    t = y1 ** 2\n    h1 = y1\n    h2 = (y2 - t) * math.exp(-s)\n    return h1, h2\n\nh = (1.0, 3.0)\ny1, y2, ld = forward(*h)\nh_back = inverse(y1, y2)\nprint(\"forward:\", (y1, y2), \"log|det| =\", ld)\nprint(\"inverse:\", h_back, \"round-trip ok?\", all(abs(a-b)<1e-12 for a,b in zip(h, h_back)))\n\n# Change-of-variables check in 1-D stretch: U~Unif[0,1], Y=2U\n# p_Y(y) = p_U(y/2) * |dy/du|^{-1} = 1 * (1/2) on [0,2]\nprint(\"1-D stretch density on [0,2] should be 0.5:\", 1.0 / 2.0)\n</pre><aside class=\"box practice\"><p class=\"box-title\">Try this</p><p>Set \\(s=\\log 2\\) (constant) and \\(t(h_1)=h_1\\) as in the guide practice box. Forward-map \\((1,3)\\) \u2014 you should get \\((1,7)\\) and log-det \\(\\log 2\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if exp(s) underflows?</p><p>Very negative scales squash \\(h_B\\) and can hurt optimization; RealNVP initializes scales carefully. Numerically, always invert with \\(\\exp(-s)\\) rather than dividing by a computed \\(\\exp(s)\\) that might overflow.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
         }
       ],
       "videos": []
     },
     {
       "title": "Flow prior inside a VAE",
-      "html": "<p>Replace \\(p(z)\\) by a flow pushforward of \\(\\mathcal{N}(0,I)\\). ELBO stays reconstruction minus KL; only \\(\\log p(z)\\) changes.</p><aside class=\"box watch\"><p class=\"box-title\">Diagonal-Gaussian trap</p><p>Generative models in \\(z\\)-space and \\(u\\)-space can be equivalent while restricted variational families are not (Homework 2 problem 3.2 shear counterexample).</p></aside>",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient (hop 1 \u2194 VAE module)</p><p>Keep the decoder \\(p_\\theta(x\\mid z)\\), but let the prior on \\(z\\) be a flow pushforward of \\(\\mathcal{N}(0,I)\\). The ELBO is still reconstruction minus KL; only \\(\\log p(z)\\) changes via change of variables.</p></aside><p>\\[\\log p_\\psi(z)=\\log p_0(f^{-1}(z))-\\log|\\det J_f(f^{-1}(z))|.\\]</p><aside class=\"box intuition\"><p class=\"box-title\">Equivalence in base space</p><p>Define \\(\\tilde p(x\\mid u)=p(x\\mid f(u))\\). Integrating \\(u\\sim p_0\\) matches integrating \\(z\\sim p_\\psi\\). With matched variational families, KL\\((q\\| p_\\psi)\\) equals a KL in \\(u\\)-space \u2014 StatProofBook\u2019s KL-under-affine-transform page is the linear special case of \u201cJacobians cancel in KL.\u201d</p></aside><aside class=\"box watch\"><p class=\"box-title\">Diagonal-Gaussian trap (HW2 \u00a73.2)</p><p>Restrict both variational families to diagonal Gaussians. A shear \\(f(u_1,u_2)=(u_1,u_2+u_1^2)\\) has \\(\\det J=1\\), but the induced density in \\(u\\)-space is not diagonal-Gaussian. Optimizing diagonal \\(q\\) in \\(z\\)-space vs \\(u\\)-space are <em>different</em> problems even though the generative models match. That counterexample is Homework 2 \u2014 work the walkthrough.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2 problem 3 (paraphrase)</p><p>Rewrite the ELBO with a flow prior; then prove equivalence vs nonequivalence under diagonal \\(q\\).</p></aside>",
       "sources": [
-        {
-          "label": "Theory guide (HTML)",
-          "href": "../guide/?guide=hw1-hw2",
-          "kind": "local"
-        },
         {
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
@@ -53,13 +318,33 @@
           "label": "Lecture 5 Flows (local)",
           "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
           "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL under affine transform",
+          "href": "https://statproofbook.github.io/P/kl-inv.html",
+          "kind": "web"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
         }
       ],
       "videos": []
     },
     {
       "title": "Dequantization for discrete data",
-      "html": "<figure class=\"figure\"><svg viewBox=\"0 0 420 160\" xmlns=\"http://www.w3.org/2000/svg\">\n      <line x1=\"30\" y1=\"130\" x2=\"390\" y2=\"130\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n      <rect x=\"150\" y=\"40\" width=\"60\" height=\"90\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n      <path d=\"M40 120 C 100 20, 180 20, 220 70 S 320 140, 380 90\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"3\"/>\n      <text x=\"155\" y=\"30\" font-size=\"12\" fill=\"#8d3b2e\">P(x)=area</text>\n    </svg><div class=\"cap\">Integer pixels own unit bins; probability is area under the density.</div></figure>\\[\\log P_\\theta(x)\\ge\\mathbb{E}_{q(u\\mid x)}\\Big[\\log\\frac{p_\\theta(x+u)}{q(u\\mid x)}\\Big].\\]<p>Uniform dequantization is tight only for flat density on the bin; Flow++ learns \\(q\\).</p>",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">The problem in one picture</p><p>A flow outputs a continuous density. A digital image is \\(x\\in\\mathbb{Z}^D\\). The integer \\(x\\) owns the unit cube \\(B_x=x+[0,1)^D\\). The probability is the <em>area</em> of the density over that cube:</p></aside><figure class=\"figure\"><svg viewBox=\"0 0 420 160\" xmlns=\"http://www.w3.org/2000/svg\">\n  <line x1=\"30\" y1=\"130\" x2=\"390\" y2=\"130\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <rect x=\"150\" y=\"40\" width=\"60\" height=\"90\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n  <path d=\"M40 120 C 100 20, 180 20, 220 70 S 320 140, 380 90\" fill=\"none\" stroke=\"#1d6a5a\" stroke-width=\"3\"/>\n  <text x=\"155\" y=\"30\" font-size=\"12\" fill=\"#8d3b2e\">P(x)=area</text>\n  <text x=\"250\" y=\"50\" font-size=\"11\" fill=\"#1d6a5a\">continuous density p(x+u)</text>\n</svg><div class=\"cap\">Integer pixels own unit bins; probability is area under the density, not the corner height.</div></figure><p>\\[P_\\theta(x)=\\int_{[0,1)^D}p_\\theta(x+u)\\,du.\\]</p><aside class=\"box intuition\"><p class=\"box-title\">Why another Jensen / IS bound</p><p>Uniform dequantization samples \\(u\\sim\\mathrm{Unif}[0,1)^D\\) and uses \\(\\log P_\\theta(x)\\ge\\mathbb{E}[\\log p_\\theta(x+u)]\\) (up to the uniform density factor). More generally,\\[\\log P_\\theta(x)\\ge\\mathbb{E}_{q(u\\mid x)}\\Big[\\log\\frac{p_\\theta(x+u)}{q(u\\mid x)}\\Big].\\]Flow++ learns \\(q\\) (variational dequantization) because uniform \\(q\\) is tight only when the density is flat on the bin.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if dequantization noise is uniform but density is tilted?</p><p>The bound is strict \u2014 not tight. Optimal \\(q\\) tracks the density shape inside the bin (Flow++).</p></aside><aside class=\"box practice\"><p class=\"box-title\">HW2 flavor</p><p>Write the dequantization lower bound carefully with the \\(q(u\\mid x)\\) denominator \u2014 missing it is a common algebra slip.</p></aside>",
       "sources": [
         {
           "label": "Flow++ (local)",
@@ -68,14 +353,30 @@
         },
         {
           "label": "Flow++ arXiv:1902.00275",
-          "href": "https://arxiv.org/abs/1902.00275"
+          "href": "https://arxiv.org/abs/1902.00275",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Glow 1\u00d71 convolution",
-      "html": "\\[Y_{:,i,j}=W X_{:,i,j},\\qquad \\log|\\det J|=HW\\log|\\det W|.\\]<p>With LU parameterization the log-det collapses to \\(HW\\sum_i\\log|s_i|\\).</p>",
+      "title": "Glow: invertible 1\u00d71 convolution + LU",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>Between coupling layers, Glow mixes channels with an invertible \\(1\\times 1\\) convolution \u2014 a learned permutation/mixing of channel axes at every spatial location. Glow\u2019s stack also uses <strong>ActNorm</strong> (activation normalization): a learned per-channel scale and bias with data-dependent init, sitting where batch-norm would sit but remaining invertible as an affine map.</p></aside><p>\\[Y_{:,i,j}=W X_{:,i,j},\\qquad\\log|\\det J|=HW\\log|\\det W|.\\]<em>Why</em> the factor \\(HW\\)? The same \\(W\\) applies at each of \\(H\\times W\\) spatial sites; log-determinants add. Factor \\(W=PLU\\): \\(P\\) is a permutation matrix (\\(|\\det P|=1\\)), \\(L\\) is unit lower-triangular (ones on the diagonal, so \\(\\det L=1\\)), and \\(U\\) is upper-triangular whose diagonal entries \\(s_i\\) carry the whole determinant. Thus \\(\\log|\\det W|=\\sum_i\\log|s_i|\\), and \\(\\log|\\det J|=HW\\sum_i\\log|s_i|\\).</p><aside class=\"box example\"><p class=\"box-title\">Tiny C=2 channel numeric</p><p>Take \\(H=W=1\\) (one spatial site) and \\(W=\\begin{pmatrix}2&amp;1\\\\0&amp;3\\end{pmatrix}\\) (already upper-triangular, so \\(P=L=I\\), \\(s=(2,3)\\)). Then \\(\\log|\\det W|=\\log 2+\\log 3=\\log 6\\), and with \\(HW=1\\) the layer log-det is just \\(\\log 6\\). If instead the feature map were \\(2\\times 2\\) (\\(\\mathrm{HW}=4\\)), the same \\(W\\) would contribute \\(4\\log 6\\) \u2014 four identical channel mixes, four additive copies of the volume factor.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Course bridge</p><p>Same volume story as the linear-algebra module\u2019s determinant. HW2 \u00a75 asks for the spatial factor and the LU reduction. NICE\u2019s fixed permutations are the discrete ancestor of learned \\(1\\times 1\\) mixes.</p></aside><aside class=\"box example\"><p class=\"box-title\">Permutation special case</p><p>If \\(W\\) is a permutation matrix, \\(|\\det W|=1\\), so log-det is 0 even after multiplying by \\(HW\\). Channel order changes; volume does not.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if W is not invertible?</p><p>Then the layer is not a flow layer. Glow parameterizes \\(W\\) to stay invertible (LU with nonzero diagonal \\(s_i\\)).</p></aside>",
       "sources": [
         {
           "label": "Glow (local)",
@@ -83,8 +384,51 @@
           "kind": "paper"
         },
         {
-          "label": "Glow arXiv",
-          "href": "https://arxiv.org/abs/1807.03039"
+          "label": "Glow arXiv:1807.03039",
+          "href": "https://arxiv.org/abs/1807.03039",
+          "kind": "web"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "MAF sketch + applications",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: masked autoregressive flow</p><p>An autoregressive map \\(y_d=\\mu_d(y_{&lt;d})+\\sigma_d(y_{&lt;d})\\varepsilon_d\\) is triangular; \\(\\log|\\det J|=\\sum_d\\log\\sigma_d\\). MADE masks evaluate all \\(\\mu_d,\\sigma_d\\) in one pass (Papamakarios et al., MAF, NeurIPS 2017; local PDF). Likelihood is parallel; sampling is sequential. Inverse autoregressive flows (IAF) swap the costs.</p></aside><aside class=\"box result\"><p class=\"box-title\">Applications</p><p><strong>Course:</strong> exact likelihood models; flow priors in VAEs; HW2 theory 3\u20135; flow notebooks. <strong>Outside:</strong> density estimation on tabular data, lossless compression research, expressive Bayesian priors, components inside modern hybrid generative systems.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Contrast with VAEs</p><p>VAEs: flexible decoder, approximate posterior, ELBO gap. Flows: restricted invertible decoder-from-base, exact \\(\\log p\\), no encoder required for likelihood (an encoder may still help other tasks).</p></aside><aside class=\"box further\"><p class=\"box-title\">Further study</p><p>JMLR survey; Murphy PML2 Ch.23; CS236 Lectures 7\u20138; course guide chapter Normalizing flows. Research pack left hard_problems empty for olympiad items \u2014 use HW2, not invented contests.</p></aside>",
+      "sources": [
+        {
+          "label": "MAF (local)",
+          "href": "./sources/papers/maf.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Papamakarios et al. NF survey (JMLR)",
+          "href": "https://jmlr.org/papers/volume22/19-1028/19-1028.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Murphy PML2 (HTML)",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        },
+        {
+          "label": "CS236 Lecture 8 Flows continued",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture8.pdf",
+          "kind": "web"
         },
         {
           "label": "Lecture 5 Flows (local)",
@@ -93,6 +437,126 @@
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Corners, practice, homework bridge",
+      "html": "<aside class=\"box whatif\"><p class=\"box-title\">Corner checklist</p><p>Non-invertible layer; \\(\\det J=0\\); forgetting \\(HW\\) in Glow; treating density height as pixel probability; assuming diagonal-Gaussian variational equivalence after a nonlinear flow prior; never alternating coupling masks.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Textbook-style</p><p>A \\(1\\times 1\\) convolution uses a permutation \\(W\\) on a \\(3\\times 4\\) map with 2 channels. What is \\(\\log|\\det J|\\)? Hint: \\(|\\det W|=1\\Rightarrow\\) log-det 0 after multiplying by \\(HW=12\\). Guide practice E.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2, problems 3\u20135 (paraphrase)</p><p>Flow-prior ELBO; shear equivalence counterexample; coupling inverse + log-det; dequantization bound; Glow log-det with LU. Walkthrough: HW2 theory; guide ch. Normalizing flows.</p></aside><aside class=\"box result\"><p class=\"box-title\">Module takeaway</p><p>\\(\\log p(y)=\\log p_0(f^{-1}(y))-\\log|\\det J_f|\\); coupling makes \\(\\log|\\det|\\) a sum of scales; discrete data need dequantization; Glow multiplies channel log-det by \\(HW\\). If you can invert a 2-D coupling by hand and explain why \\(s,t\\) Jacobians never enter the det, you are ready for HW2 problems 4\u20135.</p></aside><aside class=\"box further\"><p class=\"box-title\">Next</p><p>Homework bridge module maps every HW1/HW2 theory part to a slide cluster. Keep RealNVP / Glow / Flow++ PDFs open while coding the flow notebook.</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Glow (local)",
+          "href": "./sources/papers/glow.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Flow++ (local)",
+          "href": "./sources/papers/flowpp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Before clicking, write the change-of-variables log-density once from memory. If coupling log-dets still feel mystical, redraw the block-triangular Jacobian \u2014 identity on \\(A\\), \\(\\mathrm{diag}(e^{s})\\) on \\(B\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: \\(\\log p(y)=\\log p_0(f^{-1}(y))-\\log|\\det J_f(f^{-1}(y))|\\). RealNVP coupling makes \\(\\log|\\det J|=\\sum s_j(h_A)\\) independent of internal net Jacobians. Discrete pixels need bin probabilities \u2014 dequantization links integers to a continuous flow density. Glow multiplies \\(\\log|\\det W|\\) by \\(HW\\) spatial sites.</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item targets pixel integers without dequantization: evaluating a continuous density at a corner point is not the same as assigning probability mass to the unit bin that owns that pixel value.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Four items on change-of-variables, coupling structure, dequantization, and Glow scaling. Keep the 1-D stretch cartoon in mind \u2014 high-D traps only add products of singular values across space.</p></aside><div data-quiz=\"[{\"q\": \"For an invertible map y=f(u) with base density p0, which is the change-of-variables log-density?\", \"choices\": [\"log p(y) = log p0(y) + log|det J_f(y)|\", \"log p(y) = log p0(f^{-1}(y)) - log|det J_f(f^{-1}(y))|\", \"log p(y) = log p0(f(y)) - KL(f||p0)\", \"log p(y) = E_q[log p0] with no Jacobian term\"], \"answer\": \"log p(y) = log p0(f^{-1}(y)) - log|det J_f(f^{-1}(y))|\", \"why\": \"Probability mass is conserved; stretching volume by |det J| thins the density. Evaluating the base at the preimage and subtracting log|det J| is the standard formula (StatProofBook / RealNVP).\"}, {\"q\": \"In RealNVP affine coupling, why is log|det J| equal to \\u03a3 s_j(h_A) and independent of the nets' internal Jacobians?\", \"choices\": [\"Because s and t are required to be invertible networks\", \"Because the overall Jacobian is triangular: identity on A and diag(e^{s}) on B\", \"Because coupling layers are volume-preserving always\", \"Because we ignore the Jacobian in training\"], \"answer\": \"Because the overall Jacobian is triangular: identity on A and diag(e^{s}) on B\", \"why\": \"Block-triangular structure makes det = product of e^{s_j}. Derivatives of s,t w.r.t. their parameters never enter that product \\u2014 only the scale values do.\"}, {\"q\": \"Why do discrete images need dequantization before a continuous flow density?\", \"choices\": [\"Flows cannot use GPUs otherwise\", \"Pixel values are integers; P(x) is the integral of a continuous density over a unit bin, not the density height at the corner\", \"Dequantization removes the need for invertibility\", \"Because Glow convolutions require binary inputs\"], \"answer\": \"Pixel values are integers; P(x) is the integral of a continuous density over a unit bin, not the density height at the corner\", \"why\": \"A density on R^D does not assign probabilities to points. Each integer x owns a unit cube; Flow++ / uniform dequantization lower-bound or estimate that bin probability.\"}, {\"q\": \"For Glow's 1\\u00d71 convolution Y_{:,i,j}=W X_{:,i,j} on an H\\u00d7W map, log|det J| equals\\u2026\", \"choices\": [\"log|det W| only once\", \"HW log|det W| (and with LU, HW \\u03a3 log|s_i|)\", \"Always 0 because convolutions preserve volume\", \"H+W + log|det W|\"], \"answer\": \"HW log|det W| (and with LU, HW \\u03a3 log|s_i|)\", \"why\": \"The same W applies at every spatial location; log-dets add across HW positions. LU replaces log|det W| by \\u03a3 log|s_i|.\"}]\"></div><aside class=\"box result\"><p class=\"box-title\">After the quiz</p><p>If volume scaling is still fuzzy, rewatch the 3Blue1Brown determinant clip and redo the 1-D stretch. Next module: homework bridge \u2014 map every HW1/HW2 theory part to a slide cluster.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 5 Flows (local)",
+          "href": "../../lectures/DGM_Presentation-5_Flow_Models.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "RealNVP (local)",
+          "href": "./sources/papers/realnvp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Flow++ (local)",
+          "href": "./sources/papers/flowpp.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Glow (local)",
+          "href": "./sources/papers/glow.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "StatProofBook \u2014 PDF under invertible transform",
+          "href": "https://statproofbook.github.io/P/pdf-invfct.html",
+          "kind": "web"
+        },
+        {
+          "label": "3Blue1Brown \u2014 Determinant (volume scale)",
+          "href": "https://www.youtube.com/watch?v=Ip3X9LOh2dk",
+          "kind": "video"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "For an invertible map y=f(u) with base density p0, which is the change-of-variables log-density?",
+          "choices": [
+            "log p(y) = log p0(y) + log|det J_f(y)|",
+            "log p(y) = log p0(f^{-1}(y)) - log|det J_f(f^{-1}(y))|",
+            "log p(y) = log p0(f(y)) - KL(f||p0)",
+            "log p(y) = E_q[log p0] with no Jacobian term"
+          ],
+          "answer": "log p(y) = log p0(f^{-1}(y)) - log|det J_f(f^{-1}(y))|",
+          "why": "Probability mass is conserved; stretching volume by |det J| thins the density. Evaluating the base at the preimage and subtracting log|det J| is the standard formula (StatProofBook / RealNVP)."
+        },
+        {
+          "q": "In RealNVP affine coupling, why is log|det J| equal to \u03a3 s_j(h_A) and independent of the nets' internal Jacobians?",
+          "choices": [
+            "Because s and t are required to be invertible networks",
+            "Because the overall Jacobian is triangular: identity on A and diag(e^{s}) on B",
+            "Because coupling layers are volume-preserving always",
+            "Because we ignore the Jacobian in training"
+          ],
+          "answer": "Because the overall Jacobian is triangular: identity on A and diag(e^{s}) on B",
+          "why": "Block-triangular structure makes det = product of e^{s_j}. Derivatives of s,t w.r.t. their parameters never enter that product \u2014 only the scale values do."
+        },
+        {
+          "q": "Why do discrete images need dequantization before a continuous flow density?",
+          "choices": [
+            "Flows cannot use GPUs otherwise",
+            "Pixel values are integers; P(x) is the integral of a continuous density over a unit bin, not the density height at the corner",
+            "Dequantization removes the need for invertibility",
+            "Because Glow convolutions require binary inputs"
+          ],
+          "answer": "Pixel values are integers; P(x) is the integral of a continuous density over a unit bin, not the density height at the corner",
+          "why": "A density on R^D does not assign probabilities to points. Each integer x owns a unit cube; Flow++ / uniform dequantization lower-bound or estimate that bin probability."
+        },
+        {
+          "q": "For Glow's 1\u00d71 convolution Y_{:,i,j}=W X_{:,i,j} on an H\u00d7W map, log|det J| equals\u2026",
+          "choices": [
+            "log|det W| only once",
+            "HW log|det W| (and with LU, HW \u03a3 log|s_i|)",
+            "Always 0 because convolutions preserve volume",
+            "H+W + log|det W|"
+          ],
+          "answer": "HW log|det W| (and with LU, HW \u03a3 log|s_i|)",
+          "why": "The same W applies at every spatial location; log-dets add across HW positions. LU replaces log|det W| by \u03a3 log|s_i|."
+        }
+      ]
     }
   ]
 }

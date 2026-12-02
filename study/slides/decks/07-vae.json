@@ -3,8 +3,8 @@
   "title": "VAEs, ELBO, reparameterization",
   "slides": [
     {
-      "title": "Latent-variable story",
-      "html": "<aside class=\"box prereq\"><p class=\"box-title\">Prerequisites</p><p>Bayes; Jensen; KL; Gaussians; Monte Carlo.</p></aside>\\[p_\\theta(x,z)=p_\\theta(x\\mid z)p_\\theta(z),\\qquad p_\\theta(x)=\\int p_\\theta(x\\mid z)p_\\theta(z)\\,dz.\\]<aside class=\"box intuition\"><p class=\"box-title\">Digit \"3\"</p><p>Many images share a hidden style code \\(z\\). Generation: sample \\(z\\), decode to \\(x\\). Learning needs \\(\\log p_\\theta(x)\\), which is intractable for neural decoders.</p></aside>",
+      "title": "What is this asking? (orient)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>We want to learn a neural decoder \\(p_\\theta(x\\mid z)\\) that explains data \\(x\\) via a latent code \\(z\\). Maximum likelihood asks for \\(\\log p_\\theta(x)\\), but that is an integral over \\(z\\) with no closed form. So the real question is: what tractable surrogate can we optimize instead, and how do we know how much likelihood we lost?</p><p>This module builds the <strong>evidence lower bound</strong> (ELBO) two ways, splits it into reconstruction minus KL, then makes the Monte Carlo gradient cheap with the <strong>reparameterization trick</strong>. Conditional VAEs are the same story with a label \\(u\\) written into every density.</p></aside><aside class=\"box prereq\"><p class=\"box-title\">Two-hop map (why these first)</p><p><strong>Hop 0:</strong> latent-variable model, ELBO, reparameterization. <strong>Hop 1:</strong> marginal likelihood; variational posterior \\(q_\\phi\\); diagonal-Gaussian KL. <strong>Hop 2:</strong> Bayes posterior; Jensen for concave log; importance-sampling rewrite of an integral; affine maps of Gaussians; Monte Carlo gradients vs score-function estimators. You need hop 2 because every ELBO line is one of those tools applied to \\(p_\\theta(x,z)\\) \u2014 not a new black-box theorem.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary (preview)</p><p>A <em>latent variable</em> \\(z\\) is unobserved; a <em>marginal</em> integrates it out; a <em>variational posterior</em> \\(q_\\phi(z\\mid x)\\) is a parameterized stand-in for the true Bayes posterior; the <em>ELBO</em> is a lower bound on \\(\\log p_\\theta(x)\\).</p></aside>",
       "sources": [
         {
           "label": "Lecture 4 VAEs (local)",
@@ -15,19 +15,127 @@
           "label": "Kingma & Welling AEVB (local)",
           "href": "./sources/papers/kingma-welling-aevb.pdf",
           "kind": "paper"
+        },
+        {
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
         }
       ],
       "videos": [
         {
           "label": "Stanford CS236 Deep Generative Models",
-          "href": "https://deepgenerativemodels.github.io/"
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "video"
         }
       ]
     },
     {
-      "title": "ELBO \u2014 Path A (Jensen)",
-      "html": "\\[p_\\theta(x)=\\mathbb{E}_{q}\\Big[\\frac{p_\\theta(x,z)}{q(z)}\\Big]\\implies\\log p_\\theta(x)\\ge\\mathbb{E}_q\\Big[\\log\\frac{p_\\theta(x,z)}{q(z)}\\Big]=:\\mathcal{L}.\\]<aside class=\"box intuition\"><p class=\"box-title\">What you traded</p><p>Gained a Monte-Carlo-friendly objective. Lost equality with the true likelihood unless \\(q\\) is perfect.</p></aside>",
+      "title": "History: AEVB and amortized inference",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Where did this idea show up?</p><p>Kingma &amp; Welling\u2019s <cite>Auto-Encoding Variational Bayes</cite> (ICLR 2014; local PDF in the course sources) introduced a practical stochastic gradient estimator for variational inference with continuous latents: the <strong>SGVB</strong> estimator (<dfn>Stochastic Gradient Variational Bayes</dfn>) \u2014 the reparameterized Monte Carlo gradient of the ELBO from AEVB. Around the same time, Rezende et al. (2014) developed related stochastic backpropagation ideas. The later Foundations &amp; Trends tutorial (arXiv:1906.02691) expands the same algebra with amortized inference language.</p><p>\u201cAmortized\u201d means: instead of running a separate optimization to fit \\(q\\) for every datapoint \\(x\\), share an encoder network \\(q_\\phi(z\\mid x)\\) across the dataset. That is why a VAE feels like an autoencoder \u2014 encode, decode \u2014 while still being a proper latent-variable likelihood bound.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">How this showed up in our course</p><p>Lecture 4 walks Path A (Jensen) and Path B (KL identity), then reconstruction\u2212KL and reparameterization. Homework 2 problem 1 asks you to repeat both proofs with a condition \\(u\\). Stanford CS236 Lecture 6 is a parallel public presentation of the same identities.</p></aside><aside class=\"box result\"><p class=\"box-title\">Takeaway</p><p>VAE training = maximize an ELBO with an amortized encoder and a reparameterized Monte Carlo estimate. Primary citation: Kingma &amp; Welling (2014); course spine: Lecture 4 + HW2.</p></aside>",
       "sources": [
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
+        {
+          "label": "Kingma & Welling VAE tutorial (local)",
+          "href": "./sources/papers/kingma-welling-vae-tutorial.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Stanford CS236 Lecture 6 (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture6.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Hop 1: latent-variable model and marginal likelihood",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: joint, prior, decoder, marginal</p><p>A <strong>latent-variable model</strong> specifies a joint \\(p_\\theta(x,z)=p_\\theta(x\\mid z)\\,p_\\theta(z)\\). Here \\(p_\\theta(z)\\) is the <em>prior</em> on the code, and \\(p_\\theta(x\\mid z)\\) is the <em>decoder</em> (often a neural net that outputs Bernoulli or Gaussian parameters for \\(x\\)). The <strong>marginal likelihood</strong> (evidence) is \\(p_\\theta(x)=\\int p_\\theta(x,z)\\,dz\\).</p></aside><figure class=\"figure\"><svg viewBox=\"0 0 440 170\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"80\" cy=\"50\" r=\"22\" fill=\"#f6ebe7\" stroke=\"#8d3b2e\" stroke-width=\"2\"/>\n  <text x=\"80\" y=\"55\" text-anchor=\"middle\" font-size=\"14\">z</text>\n  <text x=\"80\" y=\"90\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">prior p(z)</text>\n  <circle cx=\"220\" cy=\"120\" r=\"22\" fill=\"#e7f0f7\" stroke=\"#1f4e79\" stroke-width=\"2\"/>\n  <text x=\"220\" y=\"125\" text-anchor=\"middle\" font-size=\"14\">x</text>\n  <text x=\"220\" y=\"155\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">decoder p(x|z)</text>\n  <line x1=\"95\" y1=\"68\" x2=\"200\" y2=\"108\" stroke=\"#334\" stroke-width=\"2\" marker-end=\"url(#arr)\"/>\n  <circle cx=\"360\" cy=\"50\" r=\"22\" fill=\"#e5f4ef\" stroke=\"#1d6a5a\" stroke-width=\"2\"/>\n  <text x=\"360\" y=\"55\" text-anchor=\"middle\" font-size=\"13\">q_\u03c6</text>\n  <text x=\"360\" y=\"90\" text-anchor=\"middle\" font-size=\"11\" fill=\"#555\">encoder q(z|x)</text>\n  <line x1=\"242\" y1=\"108\" x2=\"345\" y2=\"68\" stroke=\"#1d6a5a\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n  <defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"3\" orient=\"auto\">\n    <path d=\"M0,0 L6,3 L0,6 Z\" fill=\"#334\"/></marker></defs>\n</svg><div class=\"cap\">Generative story (solid): sample z then decode. Inference (dashed): approximate posterior q_\u03c6(z|x).</div></figure><aside class=\"box example\"><p class=\"box-title\">Warm-up story (digit \u201c3\u201d)</p><p>Many images of a handwritten 3 share a hidden style code: slant, thickness, loop size. Generation is easy: sample \\(z\\) from the prior, decode to pixels. Learning by maximizing \\(\\sum_n\\log p_\\theta(x_n)\\) is hard because each term hides that integral.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the integral is the obstacle</p><p><em>Why</em> can\u2019t we just \u201csum over \\(z\\)\u201d? For continuous \\(z\\in\\mathbb{R}^d\\) and a nonlinear decoder, there is no closed form. Even a discrete \\(z\\) with \\(2^{100}\\) codes is hopeless. So we need a bound or an estimate that uses samples we can actually draw.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Corner / what if the decoder ignores z?</p><p>If \\(p_\\theta(x\\mid z)=p_\\theta(x)\\), the latent is useless for explaining \\(x\\). Bayes then forces the true posterior to equal the prior. That pathology returns as <em>posterior collapse</em> later.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "CS236 notes \u2014 VAEs",
+          "href": "https://deepgenerativemodels.github.io/notes/vae/",
+          "kind": "web"
+        },
+        {
+          "label": "Murphy PML2 (HTML)",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: Bayes posterior (why inference is hard too)",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Bayes posterior</p><p>Given a joint, the <strong>posterior</strong> is \\(p_\\theta(z\\mid x)=p_\\theta(x,z)/p_\\theta(x)\\). It answers: \u201cwhich codes are plausible after seeing this \\(x\\)?\u201d You need the marginal in the denominator \u2014 the same intractable integral.</p></aside><aside class=\"box example\"><p class=\"box-title\">Tiny discrete Bayes</p><p>Take \\(z\\in\\{0,1\\}\\), \\(p(z=0)=p(z=1)=1/2\\), and suppose for a fixed \\(x\\) the decoder gives \\(p(x\\mid 0)=0.6\\), \\(p(x\\mid 1)=0.2\\). Then \\(p(x)=0.5\\cdot 0.6+0.5\\cdot 0.2=0.4\\), and \\(p(z=0\\mid x)=(0.5\\cdot 0.6)/0.4=0.75\\). Exact because the sum had two terms. Neural decoders replace that sum by an integral.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Path B of the ELBO compares a variational \\(q\\) to this true posterior. If you never write Bayes with the marginal in the denominator, the KL-identity rearrangement will feel like magic.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if we could sample the true posterior?</p><p>Then we would not need a variational family for that \\(x\\). MCMC can target \\(p(z\\mid x)\\) in principle, but each datapoint needs its own chain \u2014 expensive at dataset scale. Amortized \\(q_\\phi\\) trades exactness for a single encoder pass.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Stanford CS236 Lecture 6 (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture6.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: Jensen for log (local, not a black box)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What we need for Path A</p><p>Path A applies \\(\\log\\) to an expectation and pulls it inside. That step is legal only because \\(\\log\\) is concave. We re-derive the inequality here so the ELBO slide never says \u201cby Jensen\u201d without a local reason (StatProofBook\u2019s Jensen page is the proof pointer).</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: concave + Jensen (discrete)</p><p>\\(f\\) is <strong>concave</strong> on an interval if \\(f''\\le 0\\) (when twice differentiable). For \\(f(u)=\\log u\\) on \\((0,\\infty)\\), differentiate once to get \\(f'(u)=1/u\\), then again: \\(f''(u)=-1/u^2&lt;0\\) everywhere on the domain \u2014 that is the local second-derivative check, not a black-box appeal. Discrete Jensen: if \\(w_i\\ge 0\\), \\(\\sum w_i=1\\), \\(u_i&gt;0\\), then \\(\\sum w_i f(u_i)\\le f(\\sum w_i u_i)\\). For log: \\(\\mathbb{E}[\\log U]\\le\\log\\mathbb{E}[U]\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up numbers (two checks)</p><p>First: let \\(U\\in\\{1,e\\}\\) equally likely. Left: \\(\\tfrac12\\log 1+\\tfrac12\\log e=\\tfrac12\\). Right: \\(\\log(\\tfrac12(1+e))&gt;\\tfrac12\\). Same direction we will use on \\(\\log\\mathbb{E}_q[p/q]\\ge\\mathbb{E}_q[\\log(p/q)]\\).</p><p>Second check, closer to ELBO ratios: take \\(U\\in\\{0.6,0.2\\}\\) with weights \\((1/2,1/2)\\). Then \\(\\mathbb{E}[\\log U]=\\tfrac12\\log 0.6+\\tfrac12\\log 0.2\\approx -1.049\\), while \\(\\log\\mathbb{E}[U]=\\log 0.4\\approx -0.916\\). The gap is strict \u2014 and these are exactly the numbers from the discrete latent toy on the next warm-up slide.</p></aside><aside class=\"box result\"><p class=\"box-title\">Equality case (when the gap vanishes)</p><p>For a strictly concave \\(f\\) (log is), Jensen\u2019s inequality is equality if and only if \\(U\\) is constant almost surely under the weights. So if \\(p(x,z)/q(z)\\) does not depend on \\(z\\) under \\(q\\), the log and the expectation commute and Path A becomes tight. That is the same condition Path B will rename as \\(q=p(z\\mid x)\\).</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if log were convex?</p><p>The inequality would flip and Path A would give an <em>upper</em> bound \u2014 useless for maximizing a likelihood surrogate from below. Concavity of log is load-bearing.</p></aside>",
+      "sources": [
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
         {
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
@@ -42,12 +150,113 @@
       "videos": []
     },
     {
-      "title": "ELBO \u2014 Path B (KL identity)",
-      "html": "\\[\\log p_\\theta(x)=\\mathcal{L}+\\mathrm{KL}\\big(q(z)\\| p_\\theta(z\\mid x)\\big).\\]<aside class=\"box result\"><p class=\"box-title\">Gap diagnosis</p><p>The missing likelihood mass is exactly the KL from approximate to true posterior. Equality iff \\(q=p_\\theta(z\\mid x)\\).</p></aside>",
+      "title": "Hop 2: importance-sampling identity",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: importance rewrite</p><p>For any density \\(q\\) that is positive wherever the integrand needs mass,\\[\\int f(z)\\,dz=\\mathbb{E}_{z\\sim q}\\Big[\\frac{f(z)}{q(z)}\\Big]\\]when the expectation exists. <em>Why?</em> Multiply and divide by \\(q(z)\\) inside the integral; the definition of expectation under \\(q\\) is exactly that weighted integral.</p></aside><aside class=\"box example\"><p class=\"box-title\">Worked discrete multiply-and-divide</p><p>Two-point latent, joints \\(p(x,0)=0.3\\), \\(p(x,1)=0.1\\), so the marginal is the plain sum \\(p(x)=0.3+0.1=0.4\\). Pick \\(q=(1/2,1/2)\\). Multiply-and-divide each joint by its \\(q\\)-mass: \\(0.3=q(0)\\cdot(0.3/q(0))=\\tfrac12\\cdot 0.6\\) and \\(0.1=\\tfrac12\\cdot 0.2\\). Summing those pieces is exactly \\(\\mathbb{E}_q[p(x,z)/q(z)]=\\tfrac12\\cdot 0.6+\\tfrac12\\cdot 0.2=0.4\\). Same number as the marginal \u2014 identity, not approximation.</p></aside><aside class=\"box example\"><p class=\"box-title\">Apply to the marginal (general)</p><p>Set \\(f(z)=p_\\theta(x,z)\\) (\\(x\\) fixed). Then \\(p_\\theta(x)=\\mathbb{E}_{q}[p_\\theta(x,z)/q(z)]\\). This is an <em>identity</em>, not a bound \u2014 equality holds before we touch log.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">You need this because\u2026</p><p>Without rewriting the marginal as an expectation under a sampler we control, Jensen has nothing to grab. Path A is literally: importance identity, then concave-log Jensen.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Support hole \u2014 numeric counterexample</p><p>Same joints, but now set \\(q(0)=1\\), \\(q(1)=0\\) (a Dirac on \\(z=0\\)). The multiply-and-divide rewrite asks for \\(p(x,1)/q(1)=0.1/0\\) \u2014 undefined. Any Monte Carlo that only samples from this \\(q\\) never sees \\(z=1\\), so it reports \\(p(x)\\approx 0.3\\) and silently drops the other \\(0.1\\) of mass. Variational families usually use full-support Gaussians precisely so this hole cannot happen.</p></aside>",
       "sources": [
         {
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "CS236 notes \u2014 VAEs",
+          "href": "https://deepgenerativemodels.github.io/notes/vae/",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Warm-up: discrete latent toy (feel the gap)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>Before neural nets, compute both sides of Jensen by hand on a two-point latent. This is the same energy as the HW2 discrete check: identity for the expectation of the ratio, strict inequality after log.</p></aside><aside class=\"box example\"><p class=\"box-title\">Numbers</p><p>Let \\(z\\in\\{0,1\\}\\) with joints \\(p(x,0)=0.3\\), \\(p(x,1)=0.1\\), so \\(p(x)=0.4\\). Take \\(q=(1/2,1/2)\\). Then \\(\\mathbb{E}_q[p(x,z)/q(z)]=\\tfrac12\\cdot(0.3/0.5)+\\tfrac12\\cdot(0.1/0.5)=0.4\\), matching \\(p(x)\\).</p><p>Now the ELBO-style average: \\(\\mathbb{E}_q[\\log(p/q)]=\\tfrac12\\log(0.6)+\\tfrac12\\log(0.2)\\approx -1.049\\), while \\(\\log p(x)=\\log 0.4\\approx -0.916\\). Gap \\(\\approx 0.133\\) nats.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why the gap is KL</p><p>True posterior: \\(p(z=0\\mid x)=0.3/0.4=0.75\\), \\(p(z=1\\mid x)=0.25\\). Then \\(\\mathrm{KL}(q\\|\\mathrm{posterior})=\\tfrac12\\log((1/2)/0.75)+\\tfrac12\\log((1/2)/0.25)\\approx 0.133\\) \u2014 same gap. Path B will explain why that is not a coincidence.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Try before scrolling</p><p>Recompute the ELBO if \\(q=(0.75,0.25)\\) (the true posterior). You should get ELBO \\(=\\log 0.4\\) exactly (up to rounding). Then try a worse \\(q=(0.9,0.1)\\) and watch the gap grow \u2014 that is Path B\u2019s KL increasing while \\(\\log p(x)\\) stays fixed.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if the joints were equal?</p><p>If \\(p(x,0)=p(x,1)=0.2\\), then \\(p(x)=0.4\\) still, but the true posterior is uniform. A uniform \\(q\\) then makes the ELBO tight. Same marginal, different gap \u2014 the bound cares about matching the posterior shape, not only about \\(p(x)\\).</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "ELBO \u2014 Path A (importance + Jensen)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Produce a lower bound on \\(\\log p_\\theta(x)\\) that is an expectation under a sampler \\(q\\). Three algebra moves in words: (1) rewrite the marginal as an expectation under \\(q\\) via the importance identity; (2) take \\(\\log\\) of both sides; (3) pull \\(\\log\\) inside using concave-log Jensen, which turns the identity into a lower bound.</p></aside><p>Line by line: start from \\(p_\\theta(x)=\\mathbb{E}_{q}[p_\\theta(x,z)/q(z)]\\) (importance). Take log of both sides \u2014 still an equality: \\(\\log p_\\theta(x)=\\log\\mathbb{E}_{q}[p_\\theta(x,z)/q(z)]\\). Now apply \\(\\log\\mathbb{E}[U]\\ge\\mathbb{E}[\\log U]\\) with \\(U=p/q\\):\\[\\log p_\\theta(x)=\\log\\mathbb{E}_{q}\\Big[\\frac{p_\\theta(x,z)}{q(z)}\\Big]\\ge\\mathbb{E}_{q}\\Big[\\log\\frac{p_\\theta(x,z)}{q(z)}\\Big]=:\\mathcal{L}(x;\\theta,q).\\]The right-hand side is the <strong>evidence lower bound</strong> (ELBO).</p><aside class=\"box intuition\"><p class=\"box-title\">Why each move</p><p><em>Why</em> average under \\(q\\)? That is the distribution we can sample from (later: the encoder). <em>Why</em> the inequality? \\(\\log\\mathbb{E}[U]\\ge\\mathbb{E}[\\log U]\\) from the previous hop-2 slide \u2014 not a new theorem. <em>Why</em> call it a bound on evidence? Evidence means \\(p_\\theta(x)\\); we lower-bounded its log.</p></aside><aside class=\"box result\"><p class=\"box-title\">Equality condition + Path A vs Path B preview</p><p>Equality holds iff \\(p_\\theta(x,z)/q(z)\\) is constant \\(q\\)-almost surely \u2014 equivalently, \\(q(z)=p_\\theta(z\\mid x)\\). Path A gives you the bound by Jensen; the next slide (Path B) diagnoses the missing gap as exactly \\(\\mathrm{KL}(q\\| p_\\theta(z\\mid x))\\), so \\(\\log p=\\mathcal{L}+\\mathrm{KL}\\). Same ELBO, two stories.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What you gained and lost</p><p>Gained: a Monte-Carlo-friendly objective \\(\\frac1S\\sum_s\\log(p(x,z^{(s)})/q(z^{(s)}))\\). Lost: equality with \\(\\log p\\) unless the ratio is constant under \\(q\\) (i.e. \\(q\\) matches the posterior). That is the price of a sampler-friendly surrogate.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        },
+        {
+          "label": "Stanford CS236 Lecture 6 (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture6.pdf",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "ELBO \u2014 Path B (KL identity)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>Diagnose the Jensen gap exactly. Expand \\(\\mathrm{KL}(q(z)\\| p_\\theta(z\\mid x))\\) using Bayes and rearrange \u2014 no inequality until the end.</p></aside><p>Write \\(\\mathrm{KL}(q\\| p_\\theta(z\\mid x))=\\mathbb{E}_q[\\log q(z)-\\log p_\\theta(x,z)+\\log p_\\theta(x)].\\) <em>Why</em> \\(+\\log p(x)\\)? Because \\(\\log p(z\\mid x)=\\log p(x,z)-\\log p(x)\\). The last term does not depend on \\(z\\), so it factors out of the expectation:\\[\\mathrm{KL}(q\\| p_\\theta(z\\mid x))=\\log p_\\theta(x)-\\mathbb{E}_q\\Big[\\log\\frac{p_\\theta(x,z)}{q(z)}\\Big].\\]Rearrange:\\[\\log p_\\theta(x)=\\mathcal{L}+\\mathrm{KL}\\big(q(z)\\| p_\\theta(z\\mid x)\\big).\\]</p><aside class=\"box intuition\"><p class=\"box-title\">Gap diagnosis</p><p>Because KL is nonnegative (previous module / StatProofBook), \\(\\mathcal{L}\\le\\log p\\). The missing likelihood mass is exactly that KL. Equality iff \\(q=p_\\theta(z\\mid x)\\). This matches the discrete warm-up: gap \\(=\\) KL to the true posterior.</p></aside><aside class=\"box example\"><p class=\"box-title\">Toy with fixed likelihood</p><p>Suppose \\(\\log p(x)=0\\) in some units and \\(\\mathrm{KL}(q\\|\\mathrm{posterior})=0.3\\). Then \\(\\mathcal{L}=-0.3\\). Improving \\(q\\) to drop the KL to \\(0.05\\) raises the ELBO to \\(-0.05\\) without changing the true likelihood \u2014 that is what fitting the encoder does when \\(\\theta\\) is held fixed.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if someone averages under the prior instead?</p><p>Then you are not computing KL\\((q\\|\\mathrm{posterior})\\) and the rearrangement fails. The order of KL arguments is load-bearing \u2014 same asymmetry lesson as the KL module.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
+        {
+          "label": "Stanford CS236 Lecture 6 (PDF)",
+          "href": "https://deepgenerativemodels.github.io/assets/slides/cs236_lecture6.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
           "kind": "local"
         }
       ],
@@ -55,7 +264,7 @@
     },
     {
       "title": "Reconstruction minus KL",
-      "html": "\\[\\mathcal{L}=\\mathbb{E}_q[\\log p_\\theta(x\\mid z)]-\\mathrm{KL}(q(z)\\| p(z)).\\]<ul><li><strong>Reconstruction</strong> \u2014 make the decoder explain \\(x\\) from sampled \\(z\\)</li><li><strong>Regularization</strong> \u2014 keep the encoder near the prior so generation works</li></ul><aside class=\"box watch\"><p class=\"box-title\">Posterior collapse</p><p>If the decoder ignores \\(z\\), Bayes forces posterior = prior. Matching \\(q\\) to the prior makes the bound tight and useless.</p></aside>",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>Homework and Lecture 4 rewrite the ELBO so it looks like an autoencoder loss plus a regularizer. Start from \\(\\mathcal{L}=\\mathbb{E}_q[\\log p(x,z)-\\log q(z)]\\) and split \\(\\log p(x,z)=\\log p(x\\mid z)+\\log p(z)\\).</p></aside><p>\\[\\mathcal{L}=\\mathbb{E}_q[\\log p_\\theta(x\\mid z)]-\\mathrm{KL}(q(z)\\| p(z)).\\]<em>Why</em> the second term is a KL: \\(\\mathbb{E}_q[\\log p(z)-\\log q(z)]=-\\mathrm{KL}(q\\| p)\\) by definition.</p><aside class=\"box result\"><p class=\"box-title\">Two jobs</p><p><strong>Reconstruction:</strong> make the decoder explain \\(x\\) from sampled \\(z\\) (Bernoulli cross-entropy or Gaussian log-likelihood). <strong>Regularization:</strong> keep \\(q\\) near the prior so ancestral sampling \\(z\\sim p(z)\\) at test time still lands in regions the decoder understands.</p></aside><aside class=\"box watch\"><p class=\"box-title\">Posterior collapse</p><p>If the decoder learns to ignore \\(z\\), Bayes forces \\(p(z\\mid x)=p(z)\\). Then a \\(q\\) that matches the prior makes Path B\u2019s KL gap zero \u2014 the bound is tight and useless, because \\(z\\) carries no information about \\(x\\). Zero KL-to-prior alone is not collapse if the decoder still uses \\(z\\); collapse is the decoder-ignores-\\(z\\) regime.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if q matches the prior but the decoder still uses z?</p><p>Regularization KL is zero, yet Path B\u2019s gap to the <em>true</em> posterior can remain. Matching the prior is not the same as matching the posterior.</p></aside>",
       "sources": [
         {
           "label": "Lecture 4 VAEs (local)",
@@ -63,39 +272,305 @@
           "kind": "local"
         },
         {
-          "label": "VAE tutorial (Kingma & Welling FnT)",
-          "href": "https://arxiv.org/abs/1906.02691"
-        }
-      ],
-      "videos": []
-    },
-    {
-      "title": "Reparameterization trick",
-      "html": "\\[\\varepsilon\\sim\\mathcal{N}(0,I),\\qquad z=\\mu_\\phi(x)+\\sigma_\\phi(x)\\odot\\varepsilon.\\]<aside class=\"box intuition\"><p class=\"box-title\">Move randomness outside the parameters</p><p>Noise has no parameters. Parameters enter a differentiable map. Gradients flow through \\(z\\), never through a score \\(\\nabla_\\phi\\log q\\).</p></aside>",
-      "sources": [
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
         {
-          "label": "Lecture 4 VAEs (local)",
-          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
           "kind": "local"
         }
       ],
       "videos": []
     },
     {
-      "title": "Conditional VAE",
-      "html": "<p>Insert a condition \\(u\\) (e.g. digit label) everywhere:</p>\\[p_\\theta(x,z\\mid u)=p_\\theta(x\\mid z,u)p_\\theta(z\\mid u).\\]<p>Homework 2 problem 1 is exactly the unconditional ELBO with \\(u\\) written into every density.</p>",
+      "title": "Hop 1\u20132 bridge: diagonal Gaussian KL",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Why this appears inside a VAE deck</p><p>The regularization term is often analytic: \\(q_\\phi(z\\mid x)=\\mathcal{N}(\\mu,\\mathrm{diag}(\\sigma^2))\\), \\(p(z)=\\mathcal{N}(0,I)\\). The KL module derived\\[\\mathrm{KL}(q\\| p)=\\tfrac12\\sum_j\\big(\\mu_j^2+\\sigma_j^2-1-\\log\\sigma_j^2\\big).\\]We recall the 1-D skeleton so ELBO code never treats this as a mystery constant.</p></aside><aside class=\"box example\"><p class=\"box-title\">1-D skeleton</p><p>Log-densities differ by completing the square / taking \\(\\mathbb{E}_q[z^2]=\\sigma^2+\\mu^2\\) and \\(\\mathbb{E}_q[(z-\\mu)^2]=\\sigma^2\\). The \\(\\log(2\\pi)\\) pieces cancel up to \\(-\\tfrac12\\log\\sigma^2\\). Result: \\(\\tfrac12(\\mu^2+\\sigma^2-1-\\log\\sigma^2)\\).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why each piece (VAE reading)</p><p><em>Why</em> \\(\\mu^2\\)? Prior wants codes near 0. <em>Why</em> \\(\\sigma^2-1-\\log\\sigma^2\\)? A bowl minimized at \\(\\sigma=1\\). <em>Why</em> sum over coordinates? Product (diagonal) Gaussians make joint KL a sum of 1-D KLs.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if \u03c3\u21920?</p><p>Then \\(-\\log\\sigma^2\\to+\\infty\\): a spike encoder cannot look like a wide prior, so the regularizer refuses collapse of variance to zero without paying. What if means drift far from 0? The \\(\\mu^2\\) terms accumulate across dimensions \u2014 high-dimensional encoders that wander pay a large analytic KL even before reconstruction.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quick numeric</p><p>For \\(d=1\\), \\(\\mu=0\\), \\(\\sigma^2=e\\), compute \\(\\mathrm{KL}=\\tfrac12(e-2)\\). Compare to \\(\\sigma^2=1\\) (must be 0). This is the same drill as the KL module\u2019s practice slide.</p></aside>",
+      "sources": [
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Reparameterization: move noise outside \u03c6",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">What is this asking?</p><p>We need \\(\\nabla_\\phi\\mathbb{E}_{z\\sim q_\\phi}[f(z)]\\) for \\(f\\) built from the decoder log-likelihood. Sampling \\(z\\) from a density whose parameters we differentiate through is awkward unless we rewrite the sample as a deterministic map of parameter-free noise.</p></aside><aside class=\"box def\"><p class=\"box-title\">Glossary: reparameterization (affine Gaussian)</p><p>If \\(\\varepsilon\\sim\\mathcal{N}(0,I)\\) and \\(z=\\mu_\\phi(x)+\\sigma_\\phi(x)\\odot\\varepsilon\\), then \\(z\\sim\\mathcal{N}(\\mu,\\mathrm{diag}(\\sigma^2))\\). The randomness sits in \\(\\varepsilon\\); \\(\\mu,\\sigma\\) enter a differentiable map. This is the affine-Gaussian fact from the Gaussians module: location-scale transforms preserve Gaussianity.</p></aside><p>Then \\(\\mathbb{E}_{z\\sim q_\\phi}[f(z)]=\\mathbb{E}_{\\varepsilon}[f(\\mu+\\sigma\\odot\\varepsilon)],\\) and the gradient passes inside under standard regularity:\\[\\nabla_\\phi\\mathbb{E}_\\varepsilon[f(\\mu_\\phi+\\sigma_\\phi\\odot\\varepsilon)]=\\mathbb{E}_\\varepsilon\\big[\\nabla_\\phi f(\\mu_\\phi+\\sigma_\\phi\\odot\\varepsilon)\\big].\\]</p><aside class=\"box example\"><p class=\"box-title\">1-D derivatives</p><p>\\(\\partial z/\\partial\\mu=1\\), \\(\\partial z/\\partial\\sigma=\\varepsilon\\). Both reach the reconstruction loss through the decoder. No \\(\\nabla_\\phi\\log q\\) term appears.</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this beat score-function gradients in homework</p><p>The score-function (REINFORCE) identity \\(\\nabla_\\phi\\mathbb{E}_q[f]=\\mathbb{E}_q[f\\,\\nabla_\\phi\\log q]\\) is valid but often high variance. Reparameterization uses the pathwise derivative through \\(f\\) \u2014 typically much quieter for continuous latents (Kingma &amp; Welling; Edinburgh ATML Week 2 problem 3 practices exactly this comparison).</p></aside>",
       "sources": [
         {
           "label": "Lecture 4 VAEs (local)",
           "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Edinburgh ATML Week 2 problems",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Hop 2: Monte Carlo gradients \u2014 what breaks",
+      "html": "<aside class=\"box def\"><p class=\"box-title\">Glossary: Monte Carlo estimate of a gradient</p><p>A <strong>Monte Carlo gradient</strong> replaces an expectation by a sample mean of pathwise derivatives (reparameterized) or of score-weighted payoffs (score function). Unbiasedness needs that you may interchange \\(\\nabla\\) and \\(\\mathbb{E}\\).</p></aside><aside class=\"box example\"><p class=\"box-title\">Failure mode story (course guide)</p><p>If you naively draw \\(z\\sim q_\\phi\\) with a sampler whose internal randomness you cannot differentiate, and then treat \\(z\\) as a constant w.r.t. \\(\\phi\\), the reconstruction term\u2019s gradient w.r.t. encoder parameters vanishes incorrectly. Reparameterization makes the dependence on \\(\\phi\\) explicit in the graph.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if latents are discrete?</p><p>Affine reparameterization does not apply to categorical \\(z\\). People use score-function estimators, continuous relaxations (Gumbel-softmax), or other tricks. Standard Gaussian VAEs dodge this by staying continuous.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Edinburgh ATML Week 2 (real problem sketch)</p><p>Problem 3 asks you to rewrite gradients via \\(\\varepsilon\\sim\\mathcal{N}(0,1)\\) and compare to the score-function form for Monte Carlo friendliness. Work the PDF \u2014 do not invent a fake contest problem; this is a real course exercise cited in the research pack.</p></aside>",
+      "sources": [
+        {
+          "label": "Edinburgh ATML Week 2 problems",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems1.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Playground: discrete ELBO and the KL gap",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Verify the warm-up yourself</p><p>CoursePlayground (Pyodide) runs in the browser. Execute the snippet: it checks the importance identity, prints ELBO vs \\(\\log p(x)\\), and confirms the gap equals \\(\\mathrm{KL}(q\\|\\mathrm{posterior})\\). Then edit \\(q\\) toward \\((0.75,0.25)\\) and watch the gap shrink.</p></aside><pre class=\"playground\">import math\n\n# Discrete latent warm-up: two values z in {0,1}\n# Joint masses p(x,z); marginal p(x)=0.4\np_joint = {0: 0.3, 1: 0.1}\nq = {0: 0.5, 1: 0.5}\np_x = sum(p_joint.values())\n\n# Importance identity: E_q[p(x,z)/q(z)] == p(x)\nimp = sum(q[z] * (p_joint[z] / q[z]) for z in q)\n# ELBO = E_q[log(p(x,z)/q(z))]\nelbo = sum(q[z] * math.log(p_joint[z] / q[z]) for z in q)\n\nprint(\"p(x) =\", p_x)\nprint(\"E_q[p/q] =\", round(imp, 6), \"(should equal p(x))\")\nprint(\"ELBO =\", round(elbo, 4))\nprint(\"log p(x) =\", round(math.log(p_x), 4))\nprint(\"gap = log p - ELBO =\", round(math.log(p_x) - elbo, 4))\n# Gap equals KL(q || true posterior)\npost = {z: p_joint[z] / p_x for z in p_joint}\nkl = sum(q[z] * math.log(q[z] / post[z]) for z in q)\nprint(\"KL(q||posterior) =\", round(kl, 4), \"(should match gap)\")\n</pre><aside class=\"box whatif\"><p class=\"box-title\">What if you set a q mass to 0?</p><p>Dividing by \\(q(z)\\) breaks \u2014 same support warning as the importance-identity hop. Keep positive masses for this toy.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Try this</p><p>Change joints to \\(p(x,0)=0.35\\), \\(p(x,1)=0.05\\) and recompute. Does a uniform \\(q\\) get a larger or smaller gap than before?</p></aside>",
+      "sources": [
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Conditional VAE: write u everywhere",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Orient</p><p>A condition \\(u\\) (digit label, class, attributes) enters the prior and/or decoder. Conceptually nothing new \u2014 careful bookkeeping. Sohn et al. (NeurIPS 2015) popularized structured-output CVAEs; HW2 problem 1 is the course\u2019s unconditional ELBO with \\(u\\) inserted.</p></aside><p>\\[p_\\theta(x,z\\mid u)=p_\\theta(x\\mid z,u)\\,p_\\theta(z\\mid u),\\qquadq_\\phi(z\\mid x,u)\\ \\text{approximates}\\ p_\\theta(z\\mid x,u).\\]Path A and Path B go through unchanged with every density conditioned on \\(u\\). Reconstruction\u2212KL becomes \\(\\mathbb{E}_q[\\log p(x\\mid z,u)]-\\mathrm{KL}(q(z\\mid x,u)\\| p(z\\mid u))\\).</p><aside class=\"box intuition\"><p class=\"box-title\">How the formula showed up</p><p>Lecture 4 derives the unconditional case; the homework asks you to repeat both proofs with conditioning. If a step feels new, you probably dropped a \\(\\mid u\\) in one factor only \u2014 asymmetric conditioning breaks Bayes.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">What if u is independent of z in the prior?</p><p>Then \\(p(z\\mid u)=p(z)\\), but the decoder may still use \\(u\\). That is a common design (label only in the decoder). The ELBO algebra still holds; only the KL target simplifies.</p></aside><aside class=\"box hwq\"><p class=\"box-title\">Sample from HW2, problem 1 (paraphrase)</p><p>Prove the conditional ELBO two ways; decompose into reconstruction \u2212 KL; derive diagonal Gaussian KL; write the reparameterized MC gradient. Walkthrough: HW2 theory solutions \u00a7\u00a71.1\u20131.4.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
           "kind": "local"
         },
         {
           "label": "Sohn et al. CVAE (NeurIPS 2015)",
-          "href": "https://papers.nips.cc/paper/5775-learning-structured-output-representation-using-deep-conditional-generative-models"
+          "href": "https://papers.nips.cc/paper/5775-learning-structured-output-representation-using-deep-conditional-generative-models",
+          "kind": "web"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
         }
       ],
       "videos": []
+    },
+    {
+      "title": "Harder practice: IW-ELBO (Edinburgh ATML)",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Real advanced exercise (not fabricated)</p><p>The research pack found Edinburgh ATML Week 3, Problem 1 on the <strong>importance-weighted ELBO</strong> (IW-ELBO / IWAE). Sketch: with \\(K\\) samples from \\(q\\), form \\(\\log\\frac1K\\sum_{k=1}^K p(x,z_k)/q(z_k)\\). As \\(K\\to\\infty\\) this approaches \\(\\log p(x)\\); Jensen on \\(\\log(\\mathrm{avg})\\) shows it is at least as tight as the usual ELBO (\\(K=1\\)).</p></aside><aside class=\"box intuition\"><p class=\"box-title\">Why this sits on top of Path A</p><p>Ordinary ELBO is Jensen on one sample\u2019s ratio (or the expectation of log-ratio). IW applies log to an average of several importance weights \u2014 still Path A\u2019s ingredients, with a tighter concave-log application. Work the PDF for the full Gibbs/Jensen argument.</p></aside><aside class=\"box practice\"><p class=\"box-title\">What to submit mentally</p><p>Open the Week 3 PDF, prove IW \u2192 log p as K\u2192\u221e, and show IW \u2265 ELBO. Then contrast with our discrete toy: average two different \\(p/q\\) ratios before logging and watch the bound rise.</p></aside><aside class=\"box further\"><p class=\"box-title\">Further study</p><p>Murphy PML2 Ch.10 (VI) / Ch.21 (VAEs); CS236 VAE notes; course guide chapter on VAEs. Next interactive module: hierarchical VAEs (two latents).</p></aside>",
+      "sources": [
+        {
+          "label": "Edinburgh ATML Week 3 problems (IW-ELBO)",
+          "href": "https://opencourse.inf.ed.ac.uk/sites/default/files/https/opencourse.inf.ed.ac.uk/atml/2026/problems2.pdf",
+          "kind": "web"
+        },
+        {
+          "label": "VAE tutorial arXiv:1906.02691",
+          "href": "https://arxiv.org/abs/1906.02691",
+          "kind": "web"
+        },
+        {
+          "label": "Murphy PML2 (HTML)",
+          "href": "https://probml.github.io/pml-book/book2.html",
+          "kind": "web"
+        },
+        {
+          "label": "CS236 notes \u2014 VAEs",
+          "href": "https://deepgenerativemodels.github.io/notes/vae/",
+          "kind": "web"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "title": "Applications, corners, and course bridge",
+      "html": "<aside class=\"box result\"><p class=\"box-title\">Applications</p><p><strong>Course:</strong> HW2 theory + VAE coding notebooks; Lecture 4. <strong>Outside:</strong> representation learning, conditional image generation (CVAE), anomaly scores via ELBO, semi-supervised variants. Flows (next modules) replace the ELBO with exact likelihood when invertible maps are available.</p></aside><aside class=\"box whatif\"><p class=\"box-title\">Corner checklist</p><p>Support holes in \\(q\\); decoder ignoring \\(z\\) (collapse); discrete latents without reparameterization; using reverse KL accidentally in Path B; forgetting to condition both encoder and prior on \\(u\\) in a CVAE.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Textbook-style check</p><p>Show: if \\(p(x\\mid z)=p(x)\\) and \\(q(z)=p(z)\\), then \\(\\mathcal{L}=\\log p(x)\\). Hint: reconstruction becomes \\(\\log p(x)\\); KL vanishes. Guide practice set B. Then argue the converse failure: matching \\(q\\) to the prior alone does <em>not</em> imply a tight ELBO if the true posterior differs from the prior (decoder still uses \\(z\\)).</p></aside><aside class=\"box result\"><p class=\"box-title\">Module takeaway</p><p>\\(\\log p=\\mathcal{L}+\\mathrm{KL}(q\\|\\mathrm{posterior})\\); \\(\\mathcal{L}=\\mathbb{E}_q[\\log p(x\\mid z)]-\\mathrm{KL}(q\\| p)\\); sample with \\(z=\\mu+\\sigma\\odot\\varepsilon\\). Everything else is bookkeeping and failure modes. If you can derive Path A and Path B on a blank page with the discrete toy as a checksum, you are ready for HW2 problem 1\u2019s conditional version.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "Theory guide (HTML)",
+          "href": "../guide/?guide=hw1-hw2",
+          "kind": "local"
+        },
+        {
+          "label": "Sohn et al. CVAE (NeurIPS 2015)",
+          "href": "https://papers.nips.cc/paper/5775-learning-structured-output-representation-using-deep-conditional-generative-models",
+          "kind": "web"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        }
+      ],
+      "videos": [
+        {
+          "label": "Stanford CS236 Deep Generative Models",
+          "href": "https://deepgenerativemodels.github.io/",
+          "kind": "video"
+        }
+      ]
+    },
+    {
+      "title": "Micro-quiz",
+      "html": "<aside class=\"box think\"><p class=\"box-title\">Check yourself</p><p>Before clicking, sketch Path A (importance plus Jensen) and Path B (KL to the true posterior) in one sentence each. If the discrete toy Jensen gap is fuzzy, recompute \\(\\mathbb{E}_q[\\log(p/q)]\\) versus \\(\\log p(x)\\) on paper once more.</p></aside><aside class=\"box example\"><p class=\"box-title\">Warm-up before you click</p><p>Quick mental check: Path A rewrites \\(\\log p(x)\\) as \\(\\log\\mathbb{E}_q[p(x,z)/q(z)]\\) so concave \\(\\log\\) yields a lower bound. Path B is tight exactly when \\(q\\) equals the posterior. Reparameterization \\(z=\\mu_\\phi(x)+\\sigma_\\phi(x)\\odot\u000barepsilon\\) keeps \\(\u000barepsilon\\) outside \\(\\phi\\) so backprop flows through \\(\\mu,\\sigma\\). The discrete toy has exact importance identity but strict Jensen unless \\(p/q\\) is constant under \\(q\\).</p></aside><aside class=\"box watch\"><p class=\"box-title\">What breaks if\u2026</p><p>One item asks when equality holds in Path B. If you answer \u201cdecoder ignores \\(z\\)\u201d or \u201cone MC sample,\u201d you are mixing optimization tricks with the KL equality condition \\(q=p(z\\mid x)\\) almost everywhere.</p></aside><aside class=\"box practice\"><p class=\"box-title\">Quiz mindset</p><p>Four ELBO-path checks. Answer from the discrete warm-up arithmetic when possible \u2014 several traps reuse the same \\(p(x,0)=0.3\\), \\(p(x,1)=0.1\\), \\(q=(1/2,1/2)\\) story. Click for feedback; then rerun the playground if Path B still slips.</p></aside><div data-quiz=\"[{\"q\": \"In Path A, why do we rewrite p(x) as E_q[p(x,z)/q(z)] before taking log?\", \"choices\": [\"So that Jensen for concave log can pass inside an expectation we can sample\", \"Because q is always equal to the prior\", \"To make the KL term disappear automatically\", \"Because the decoder must be Gaussian\"], \"answer\": \"So that Jensen for concave log can pass inside an expectation we can sample\", \"why\": \"Multiplying and dividing by q turns the marginal integral into an expectation under a sampler we control. Then log E[\\u00b7] \\u2265 E[log \\u00b7] by concavity of log \\u2014 that is the ELBO.\"}, {\"q\": \"Path B says log p_\\u03b8(x) = L + KL(q || p_\\u03b8(z|x)). What does equality of L and log p require?\", \"choices\": [\"That the decoder ignore z\", \"That q equal the true posterior almost everywhere\", \"That the prior be standard normal\", \"That we use one Monte Carlo sample\"], \"answer\": \"That q equal the true posterior almost everywhere\", \"why\": \"KL\\u22650 with equality iff the two arguments match. So the bound is tight exactly when the variational family hits the Bayes posterior.\"}, {\"q\": \"Why does z = \\u03bc_\\u03c6(x) + \\u03c3_\\u03c6(x) \\u2299 \\u03b5 with \\u03b5~N(0,I) help training?\", \"choices\": [\"It removes the need for a decoder\", \"Noise is parameter-free; gradients of the ELBO flow through the affine map without a score-function estimator\", \"It forces \\u03c3=1 always\", \"It makes KL(q||p) identically zero\"], \"answer\": \"Noise is parameter-free; gradients of the ELBO flow through the affine map without a score-function estimator\", \"why\": \"Reparameterization moves randomness outside \\u03c6. The loss is a differentiable function of \\u03bc,\\u03c3 for fixed \\u03b5, so ordinary backprop works and variance is typically much lower than \\u2207 log q score-function gradients.\"}, {\"q\": \"In the discrete toy with p(x,0)=0.3, p(x,1)=0.1, q=(1/2,1/2), which is true?\", \"choices\": [\"ELBO equals log p(x) exactly\", \"E_q[p/q]=p(x) but E_q[log(p/q)] < log p(x)\", \"The KL gap is negative\", \"q is already the true posterior\"], \"answer\": \"E_q[p/q]=p(x) but E_q[log(p/q)] < log p(x)\", \"why\": \"Importance identity is exact (0.4=0.4). Jensen is strict unless p/q is constant under q; here the ratios differ, so ELBO < log p and the gap equals KL(q||posterior).\"}]\"></div><aside class=\"box result\"><p class=\"box-title\">After the quiz</p><p>If Path B\u2019s identity still feels slippery, recompute the discrete warm-up\u2019s KL gap by hand once more, then rerun the playground. Next: hierarchical VAEs, then normalizing flows for exact likelihood.</p></aside>",
+      "sources": [
+        {
+          "label": "Lecture 4 VAEs (local)",
+          "href": "../../lectures/DGM_Presentation-4_Variational_Autoencoders.pdf",
+          "kind": "local"
+        },
+        {
+          "label": "Kingma & Welling AEVB (local)",
+          "href": "./sources/papers/kingma-welling-aevb.pdf",
+          "kind": "paper"
+        },
+        {
+          "label": "HW2 theory walkthrough",
+          "href": "../../hw2/theory-solutions.html",
+          "kind": "local"
+        },
+        {
+          "label": "StatProofBook \u2014 KL definition",
+          "href": "https://statproofbook.github.io/D/kl.html",
+          "kind": "web"
+        },
+        {
+          "label": "StatProofBook \u2014 Jensen",
+          "href": "https://statproofbook.github.io/P/jens-ineq.html",
+          "kind": "web"
+        }
+      ],
+      "videos": [],
+      "quiz": [
+        {
+          "q": "In Path A, why do we rewrite p(x) as E_q[p(x,z)/q(z)] before taking log?",
+          "choices": [
+            "So that Jensen for concave log can pass inside an expectation we can sample",
+            "Because q is always equal to the prior",
+            "To make the KL term disappear automatically",
+            "Because the decoder must be Gaussian"
+          ],
+          "answer": "So that Jensen for concave log can pass inside an expectation we can sample",
+          "why": "Multiplying and dividing by q turns the marginal integral into an expectation under a sampler we control. Then log E[\u00b7] \u2265 E[log \u00b7] by concavity of log \u2014 that is the ELBO."
+        },
+        {
+          "q": "Path B says log p_\u03b8(x) = L + KL(q || p_\u03b8(z|x)). What does equality of L and log p require?",
+          "choices": [
+            "That the decoder ignore z",
+            "That q equal the true posterior almost everywhere",
+            "That the prior be standard normal",
+            "That we use one Monte Carlo sample"
+          ],
+          "answer": "That q equal the true posterior almost everywhere",
+          "why": "KL\u22650 with equality iff the two arguments match. So the bound is tight exactly when the variational family hits the Bayes posterior."
+        },
+        {
+          "q": "Why does z = \u03bc_\u03c6(x) + \u03c3_\u03c6(x) \u2299 \u03b5 with \u03b5~N(0,I) help training?",
+          "choices": [
+            "It removes the need for a decoder",
+            "Noise is parameter-free; gradients of the ELBO flow through the affine map without a score-function estimator",
+            "It forces \u03c3=1 always",
+            "It makes KL(q||p) identically zero"
+          ],
+          "answer": "Noise is parameter-free; gradients of the ELBO flow through the affine map without a score-function estimator",
+          "why": "Reparameterization moves randomness outside \u03c6. The loss is a differentiable function of \u03bc,\u03c3 for fixed \u03b5, so ordinary backprop works and variance is typically much lower than \u2207 log q score-function gradients."
+        },
+        {
+          "q": "In the discrete toy with p(x,0)=0.3, p(x,1)=0.1, q=(1/2,1/2), which is true?",
+          "choices": [
+            "ELBO equals log p(x) exactly",
+            "E_q[p/q]=p(x) but E_q[log(p/q)] < log p(x)",
+            "The KL gap is negative",
+            "q is already the true posterior"
+          ],
+          "answer": "E_q[p/q]=p(x) but E_q[log(p/q)] < log p(x)",
+          "why": "Importance identity is exact (0.4=0.4). Jensen is strict unless p/q is constant under q; here the ratios differ, so ELBO < log p and the gap equals KL(q||posterior)."
+        }
+      ]
     }
   ]
 }
