@@ -44,7 +44,8 @@
   <h1>Homework 2 — Theoretical solutions</h1>
   <p class="lede">
     Student-style walkthrough for Problems 1–5 (all subparts): warm-ups, justified steps, corner checks.
-    Full write-up: <a href="theory/solutions.md">solutions.md</a> ·
+    Full write-up: <a href="theory/solutions-walkthrough.md">solutions-walkthrough.md</a> ·
+    <a href="theory/solutions.md">solutions.md</a> ·
     Critique: <a href="theory/critique.md">critique.md</a> ·
     LaTeX: <a href="theory/hw2-theory-qa.tex">hw2-theory-qa.tex</a> ·
     PDF: <a href="theory/hw2-theory-qa.pdf">hw2-theory-qa.pdf</a>.
@@ -283,17 +284,86 @@
     <details class="qa a" id="p3-1">
       <summary><span class="kind">Solution</span><span class="summary-title">3.1 Flow prior ELBO</span><span class="hint">expand</span></summary>
       <div class="qa-body">
-        <div class="think">Ordinary VAE ELBO with a flow-induced prior; expand the KL using $\log p_\psi$.</div>
-        <div class="example">1D: $z=f(u)$, $p_z=p_0(f^{-1})/|f'(f^{-1})|$. Same in $d$D with $|\det J_f|$.</div>
+        <div class="think">
+          The homework still wants the usual VAE evidence lower bound (ELBO), but the prior on $z$ is not written as $\mathcal{N}(0,I)$ anymore — it is the <em>pushforward</em> of a base density $p_0$ through an invertible map $f_\psi$.
+          A <strong>normalizing flow</strong> is such a bijection $f:\mathbb{R}^d\to\mathbb{R}^d$ with tractable Jacobian; we sample $u\sim p_0$ and set $z=f_\psi(u)$.
+          My job is to substitute the change-of-variables formula for $\log p_\psi(z)$ into $\mathrm{KL}(q_\phi(z\mid x)\|p_\psi(z))$ and read off $L_{\theta,\psi}(x)$.
+        </div>
+        <div class="example">
+          <strong>Warm-up (1D, numbers).</strong>
+          Take $p_0(u)=\mathcal{N}(0,1)$ and $f(u)=2u$ (so $f'(u)=2$ everywhere).
+          At $z=2$, we have $u=f^{-1}(z)=1$ and $|f'(1)|=2$, hence
+          $p_\psi(2)=p_0(1)/2\approx 0.121/e^2$ in the usual Gaussian normalization — the point is <em>not</em> the decimal but the rule:
+          $\log p_\psi(z)=\log p_0(f^{-1}(z))-\log|f'(f^{-1}(z))|$.
+          Here $\log|f'|= \log 2\approx 0.693$, so the flow prior is slightly <em>flatter</em> than $p_0$ pushed without Jacobian correction (that sign is the trap).
+          <strong>2D toy.</strong>
+          $f(u_1,u_2)=(2u_1,u_2)$ has $J_f=\mathrm{diag}(2,1)$, $\det J_f=2$.
+          If $p_0=\mathcal{N}(0,I_2)$, then at $z=(2,0)$ with $u=(1,0)$ we get an extra $-\log 2$ in $\log p_\psi$ compared to $\log p_0(u)$.
+        </div>
+        <div class="step">
+          <span class="step-title">Why bother with a flow prior?</span>
+          <p>
+            A diagonal Gaussian prior forces independent coordinates in $z$-space.
+            Real data manifolds often need curved, dependent structure in the latent code.
+            Flows let us keep $p_0$ simple (easy to sample) while making $p_\psi(z)$ expressive — the same motivation as VAEs with Normalizing Flow priors in later lecture notes and in Kingma et al.’s “inverse autoregressive flow” line of work.
+          </p>
+          <span class="why">Training still minimizes $\mathrm{KL}(q\|p_\psi)$, but $p_\psi$ now has parameters $\psi$ that reshape the prior volume.</span>
+        </div>
         <div class="step">
           <span class="step-title">Change of variables into the KL</span>
-          <div class="formula">$$\log p_\psi(z)=\log p_0(f^{-1}(z))-\log|\det J_f(f^{-1}(z))|.$$</div>
-          <span class="why">Minus sign on the forward Jacobian in the log-density of $z$ — classic trap.</span>
-          <div class="formula">$$L=\mathbb{E}_q[\log p(x\mid z)]-\mathrm{KL}(q\|p_\psi),$$
-          $$\mathrm{KL}(q\|p_\psi)=\mathbb{E}_q\big[\log q-\log p_0(f^{-1})+\log|\det J_f(f^{-1})|\big].$$</div>
+          <p>By definition of pushforward density when $f_\psi$ is a $C^1$ diffeomorphism on the support of $p_0$,</p>
+          <div class="formula">$$\log p_\psi(z)=\log p_0\big(f_\psi^{-1}(z)\big)-\log\big|\det J_{f_\psi}\big(f_\psi^{-1}(z)\big)\big|.$$</div>
+          <span class="why">This is integration-by-substitution in log form: a thin interval in $u$ maps to a stretched interval in $z$, so probability mass divides by the local volume stretch $|\det J|$.</span>
+          <p>Plug into the standard ELBO with approximate posterior $q_\phi(z\mid x)$:</p>
+          <div class="formula">$$L_{\theta,\psi}(x)=\mathbb{E}_{q_\phi}[\log p_\theta(x\mid z)]-\mathrm{KL}\big(q_\phi(z\mid x)\,\|\,p_\psi(z)\big).$$</div>
+          <p>Expand the KL by substituting $\log p_\psi$:</p>
+          <div class="formula">$$\mathrm{KL}(q\|p_\psi)=\mathbb{E}_q\Big[\log q_\phi(z\mid x)-\log p_0(f_\psi^{-1}(z))+\log\big|\det J_{f_\psi}(f_\psi^{-1}(z))\big|\Big].$$</div>
+          <span class="why">The minus sign in $\log p_\psi$ flips to a plus inside $\mathbb{E}_q[\log q-\log p_\psi]$ — I re-check that every time I code it.</span>
         </div>
-        <div class="corner">If $f=\mathrm{id}$, the extra $\log|\det|$ term vanishes: standard Gaussian-prior VAE.</div>
-        <div class="final">ELBO and KL expansion as in the problem statement.</div>
+        <div class="step">
+          <span class="step-title">Hop back: what is $\mathrm{KL}(q\|p_\psi)$ doing?</span>
+          <p>
+            The Kullback–Leibler divergence $\mathrm{KL}(q\|p_\psi)=\mathbb{E}_q[\log(q/p_\psi)]$ measures how much extra code length we pay if we pretend samples from $q$ came from $p_\psi$.
+            It is always $\ge 0$ and is zero only when $q=p_\psi$ almost everywhere on the support of $q$.
+            In a VAE we cannot compute the true posterior, so we train $q_\phi$ to be close to $p_\psi$ while also making $\mathbb{E}_q[\log p(x\mid z)]$ large.
+            When $p_\psi$ is flow-shaped, the KL term trains both $\phi$ (inference) and $\psi$ (prior geometry): a large $|\det J|$ at a typical $z$ under $q$ pushes the optimizer to either shrink that volume or move $q$ away unless reconstruction rewards it.
+          </p>
+          <span class="why">This is the same reconstruction–regularization trade-off as HW1’s VAE, but the regularizer now sees Jacobian weights.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">What we actually implement in code</span>
+          <p>
+            We sample $z\sim q_\phi$ (reparameterized), evaluate $\log p_\theta(x\mid z)$, and form $\log q_\phi(z\mid x)-\log p_0(f^{-1}(z))+\log|\det J_f(f^{-1}(z))|$ for the KL Monte Carlo term.
+            We never need $p_\psi(z)$ on a grid — only at samples along the training path.
+            For the $f(u)=2u$ warm-up at $z=2$, $f^{-1}(z)=1$ and the KL integrand’s prior piece is $\log p_0(1)-\log 2$; if $q$ is tight near $z=2$, most samples feel that same Jacobian subtraction.
+          </p>
+          <span class="why">Monte Carlo is unbiased for $\mathbb{E}_q[\cdot]$ as long as $q$ covers the points where $\log p_\psi$ is finite.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Further study (course link)</span>
+          <p>
+            This homework item is the VAE counterpart to the flow-density formulas in Problem 4: there we track $\log p_\theta(y)$ through many layers; here the flow lives only on the prior side but the Jacobian term plays the same bookkeeping role.
+            If I ever confuse signs, I rederive from $p_\psi(z)\,dz=p_0(u)\,du$ with $z=f(u)$ — differential volume matching is the root identity, not memorized plus/minus rules.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Practice check</span>
+          <p>
+            For $p_0=\mathcal{N}(0,1)$, $f(u)=\mathrm{sign}(u)\,|u|^{1/2}$ is <em>not</em> a valid global diffeomorphism on $\mathbb{R}$, so a flow prior should only use maps that stay invertible where we train $q$.
+            Real flow stacks in VAEs use monotone couplings or autoregressive transforms instead.
+            The homework assumes $f$ is invertible on the region we care about, so $\log p_\psi$ is finite there.
+            That is the same support discipline as ordinary VAEs, only composed with $f$.
+            Breaking bijectivity mid-training is a numerical issue, not covered here, but it would show up as NaNs in the KL term first.
+            I watch $\log|\det J_f|$ summaries when debugging flow priors for that reason.
+          </p>
+        </div>
+        <div class="corner">
+          <strong>Identity flow.</strong> If $f_\psi=\mathrm{id}$, then $p_\psi=p_0$ and the Jacobian term is $0$ everywhere: we recover the ordinary Gaussian-prior VAE.
+          <strong>Support mismatch.</strong>
+          If $q_\phi$ assigns positive mass to a set $S$ where $f_\psi^{-1}$ is undefined or $\det J_{f_\psi}=0$, then $\log p_\psi$ is not finite on $S$ and the KL is infinite (or undefined).
+          In practice we need $q$’s support contained in the bijective region used to define $p_\psi$ — same absolute-continuity requirement as plain VAEs, but now for the composed map.
+        </div>
+        <div class="final">$L_{\theta,\psi}=\mathbb{E}_q[\log p_\theta(x\mid z)]-\mathrm{KL}(q\|p_\psi)$ with $\mathrm{KL}(q\|p_\psi)=\mathbb{E}_q[\log q-\log p_0(f^{-1})+\log|\det J_f(f^{-1})|]$ as displayed above.</div>
       </div>
     </details>
 
@@ -301,24 +371,100 @@
       <summary><span class="kind">Solution</span><span class="summary-title">3.2 Equivalent models</span><span class="hint">expand</span></summary>
       <div class="qa-body">
         <div class="think">
-          “Flow prior + decoder on $z$” vs “standard prior + decoder that applies the flow first.” Then show restricted variational families break optimization equivalence.
+          Part (a) asks for an equivalent <em>generative</em> story: either sample $u\sim p_0$, push through $f$, decode — or sample $z$ from the induced prior and decode directly.
+          Part (b) asks how the variational posterior transforms, and why the ELBO’s KL term looks the same after reparameterizing $z=f(u)$.
+          Part (c) is the subtle bit: even when the <em>models</em> match, optimizing over a <em>restricted</em> family (diagonal Gaussians only) in $z$ is not the same as optimizing over diagonal Gaussians in $u$.
+          I keep part (c) in its own subsection so I do not accidentally assume Gaussian $q$ in $z$ implies Gaussian $r$ in $u$.
         </div>
-        <div class="example">The trick is: KL is invariant if you push <em>both</em> arguments through the same bijection.</div>
-        <div class="step">
-          <span class="step-title">Same marginal; pushforward $r$; KL equality</span>
-          <p>$\int p(x\mid f(u))p_0(u)\,du=\int p(x\mid z)p_\psi(z)\,dz$. For $z\sim q$, $u=f^{-1}(z)$:</p>
-          <div class="formula">$$r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|,\qquad\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0).$$</div>
-          <span class="why">Change of variables; reconstruction matches along $z=f(u)$.</span>
+        <div class="example">
+          <strong>Warm-up (1D KL invariance).</strong>
+          Let $p(u)$ and $q(u)$ be densities on $\mathbb{R}$, and $f(u)=2u$.
+          Define pushforwards $\tilde p(v)=p(f^{-1}(v))/2$, $\tilde q(v)=q(f^{-1}(v))/2$.
+          A direct substitution in $\mathrm{KL}(\tilde q\|\tilde p)=\int \tilde q\log(\tilde q/\tilde p)\,dv$ with $v=f(u)$ shows it equals $\mathrm{KL}(q\|p)$ — the Jacobian factors cancel because they appear in <em>both</em> numerator and denominator of $\log(\tilde q/\tilde p)$.
+          That cancellation is what I rely on below in $d$ dimensions.
         </div>
         <div class="step">
-          <span class="step-title">Diagonal-Gaussian counterexample</span>
-          <p>$f(u_1,u_2)=(u_1,u_2+u_1^2)$, $q(z)=\mathcal{N}(0,I_2)$, $\det J_f=1$, so
-          $r(u)\propto\exp(-\frac12(u_1^2+(u_2+u_1^2)^2))$. Quartic / cross terms $\Rightarrow$ not Gaussian.</p>
+          <span class="step-title">Same marginal $p_{\theta,\psi}(x)$</span>
+          <p>Define the decoder-on-$u$ model $\tilde p_{\theta,\psi}(x\mid u)=p_\theta(x\mid f_\psi(u))$. Then</p>
+          <div class="formula">$$p_{\theta,\psi}(x)=\int \tilde p_{\theta,\psi}(x\mid u)\,p_0(u)\,du
+          =\int p_\theta(x\mid z)\,p_\psi(z)\,dz$$</div>
+          <span class="why">Substitute $z=f_\psi(u)$ and use $p_0(u)\,du=p_\psi(z)\,dz$ from the same Jacobian identity as in 3.1.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Pushforward posterior $r$ and KL equality</span>
+          <p>If $z\sim q_\phi(\cdot\mid x)$, set $u=f_\psi^{-1}(z)$. The density of $u$ given $x$ is</p>
+          <div class="formula">$$r_{\phi,\psi}(u\mid x)=q_\phi\big(f_\psi(u)\mid x\big)\,\big|\det J_{f_\psi}(u)\big|.$$</div>
+          <span class="why">This is the inverse-map version of the pushforward formula — multiply by $|\det J|$ when going from $z$-space back to $u$-space.</span>
+          <p>Chain rule on reconstruction: $\log p_\theta(x\mid z)=\log \tilde p_{\theta,\psi}(x\mid u)$ along $z=f_\psi(u)$. Therefore</p>
+          <div class="formula">$$\mathrm{KL}\big(q_\phi(z\mid x)\,\|\,p_\psi(z)\big)=\mathrm{KL}\big(r_{\phi,\psi}(u\mid x)\,\|\,p_0(u)\big),$$</div>
+          <span class="why">Same 1D cancellation as the warm-up, now coordinate-wise in $d$ dimensions.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Diagonal-Gaussian counterexample (2D)</span>
+          <p>Take $f(u_1,u_2)=(u_1,\,u_2+u_1^2)$. The Jacobian is lower triangular,</p>
+          <div class="formula">$$J_f(u)=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\qquad\det J_f=1.$$</div>
+          <span class="why">Triangular determinant is the product of diagonal entries; here always $1$.</span>
+          <p>If $q_\phi(z\mid x)=\mathcal{N}(0,I_2)$ (diagonal Gaussian in $z$), then</p>
+          <div class="formula">$$r(u\mid x)\propto \exp\Big(-\tfrac12\big(u_1^2+(u_2+u_1^2)^2\big)\Big).$$</div>
+          <p>Expand the exponent: $(u_2+u_1^2)^2=u_2^2+2u_1^2 u_2+u_1^4$.
+          The terms $u_1^4$ and $u_2 u_1^2$ mean $r$ is <em>not</em> a Gaussian density (a Gaussian in $(u_1,u_2)$ would be quadratic only).
+          So the set of diagonal Gaussians in $u$ cannot represent this $r$ even though $q$ was diagonal in $z$.</p>
+        </div>
+        <div class="step">
+          <span class="step-title">Unpacking the KL invariance (no theorem name only)</span>
+          <p>
+            Write $\mathrm{KL}(q\|p_\psi)=\int q(z)\log\frac{q(z)}{p_\psi(z)}\,dz$ and substitute $z=f(u)$ with $dz=|\det J_f(u)|\,du$.
+            Using $p_\psi(z)=p_0(u)/|\det J_f(u)|$ and $r(u)=q(f(u))|\det J_f(u)|$,
+            the factors $|\det J|$ cancel inside $\log(q/p_\psi)$:
+            $\log\frac{q(f(u))}{p_\psi(f(u))}=\log\frac{r(u)}{p_0(u)}$.
+            Integrating against $du$ then gives $\mathrm{KL}(r\|p_0)$.
+          </p>
+          <span class="why">I only need change of variables and algebra — the intuition matches the 1D warm-up where a factor of $2$ appears in both numerator and denominator of $\log(\tilde q/\tilde p)$.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">What “diagonal Gaussian family” means here</span>
+          <p>
+            A diagonal Gaussian on $\mathbb{R}^2$ has density $\mathcal{N}(\mu,\mathrm{diag}(\sigma_1^2,\sigma_2^2))$ — no correlation term $u_1 u_2$ in the exponent.
+            Our $r$ has a mixed term $2u_1^2 u_2$ and a quartic $u_1^4$, so it cannot be written with any $\mu,\sigma_1,\sigma_2$.
+            Therefore if we optimize the ELBO over $q$ restricted to diagonal Gaussians in $z$-space, we are searching a different function class than “diagonal Gaussian in $u$ then push through $f$.”
+            That is exactly the homework’s warning: generative equivalence does not imply that two constrained variational programs share the same optimum.
+          </p>
+          <span class="why">The counterexample is built so $\det J_f=1$ — the non-Gaussian shape is purely from the nonlinear map, not from a Jacobian artefact.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Equivalent $u$-decoder ELBO (same training objective)</span>
+          <p>
+            Model A uses $L=\mathbb{E}_{q(z)}[\log p(x\mid z)]-\mathrm{KL}(q\|p_\psi)$.
+            Model B samples $u\sim r(u\mid x)$ and uses $\mathbb{E}_{r}[\log \tilde p(x\mid u)]-\mathrm{KL}(r\|p_0)$.
+            The two expectations for reconstruction are equal under the coupling $z=f(u)$, and we showed the KL terms match.
+            So a training loop that backprops through $f$ on the decoder side (Model B) is optimizing the same scalar objective as Model A when $q$ and $r$ are tied by the pushforward formulas — not merely the same marginal likelihood on $x$.
+          </p>
+          <span class="why">This is why the homework says the models are equivalent before we impose diagonal-Gaussian restrictions on $q$.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">What-if: $q$ ignores the flow</span>
+          <p>
+            If I wrongly implement $\mathrm{KL}(q\|p_0)$ while decoding with $z=f(u)$, I am mixing coordinate systems: $q$ is a law on $z$ but $p_0$ is on $u$.
+            The homework derivation is the reminder to compare $q$ with $p_\psi$ in $z$-space, or $r$ with $p_0$ in $u$-space — never cross-wiring bases in the KL.
+            Mixing them silently breaks both ELBO value and gradients.
+            I usually draw a small diagram: $u$-box with $p_0$ and $r$, $z$-box with $p_\psi$ and $q$, and arrows labeled $f$ and $f^{-1}$.
+            That picture is what I redraw when the algebra in step 3.1 starts to feel like symbol shuffling.
+            Restricted families are about which shapes are allowed inside each box, not about changing the arrows.
+            HW2 Problem 3 is where I first saw that distinction spelled out carefully for variational inference code paths.
+            The diagonal-Gaussian counterexample is small enough to verify by hand on one page.
+          </p>
         </div>
         <div class="corner">
-          Generative models stay equivalent; “best diagonal $q$ in $z$-space” $\neq$ “best diagonal $q$ in $u$-space.”
+          <strong>Generative equivalence vs optimization equivalence.</strong>
+          Both training objectives describe the same $p(x)$ when $q,r$ are tied by the pushforward formulas — unrestricted variational classes give the same optimum.
+          Equivalently, the ELBO values match whenever $q$ and $r$ are related by the Jacobian pushforward formulas above.
+          The counterexample does not contradict that statement; it only shrinks the allowed shapes of $q$ and $r$ simultaneously when both are restricted.
+          <strong>Support / bijectivity.</strong>
+          If $f$ is only invertible on a subset, the pushforward equalities hold on that subset; mass of $q$ outside the image of $f^{-1}$ breaks the story.
+          <strong>Practical moral.</strong>
+          “Best diagonal $q$ in $z$-space” $\neq$ “best diagonal $q$ in $u$-space” when the flow mixes coordinates nonlinearly.
         </div>
-        <div class="final">Same $p(x)$; KL equality under pushforward; restricted families not equivalent.</div>
+        <div class="final">Same marginal $p(x)$; $\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)$ with $r(u\mid x)=q(f(u)\mid x)|\det J_f(u)|$; the map $(u_1,u_2)\mapsto(u_1,u_2+u_1^2)$ shows diagonal-Gaussian families are not equivalent under reparameterization.</div>
       </div>
     </details>
   </section>
@@ -431,35 +577,218 @@
     <details class="qa a" id="p5-1">
       <summary><span class="kind">Solution</span><span class="summary-title">5.1 Invertibility and Jacobian</span><span class="hint">expand</span></summary>
       <div class="qa-body">
-        <div class="think">Same linear map on channels at every spatial site — when invertible, and what is the full log-det?</div>
-        <div class="example">One pixel: $y=Wx$ in $\mathbb{R}^C$. Invertible iff $W$ invertible. Same map at every pixel multiplies the volume factor once per pixel.</div>
-        <div class="step">
-          <span class="step-title">(a) and (b)</span>
-          <p>Sitewise invertibility $\Leftrightarrow\det W\neq 0$; inverse $X_{:,i,j}=W^{-1}Y_{:,i,j}$.</p>
-          <div class="formula">$$J=\mathrm{diag}(\underbrace{W,\ldots,W}_{HW}),\qquad\log|\det J|=HW\log|\det W|.$$</div>
-          <span class="why">Block-diagonal determinant is the product of block determinants.</span>
+        <div class="think">
+          Glow’s <strong>$1\times 1$ convolution</strong> applies the same channel-mixing matrix $W\in\mathbb{R}^{C\times C}$ at every spatial location $(i,j)$ on a feature map $X\in\mathbb{R}^{C\times H\times W}$.
+          The letters $H$ and $W$ here are height and width of the feature map, not the matrix we are about to invert — I still catch myself reading too fast and mixing the two symbols.
+          The transform is linear in the $CHW$ stacked coordinates, but structured: pixels do not talk to neighbors — only channels mix.
+          I need (a) when this map is invertible and what the inverse looks like, and (b) $\log|\det J|$ for the full tensor, which enters every flow training step as a volume correction.
         </div>
-        <div class="corner">If $\det W=0$, even one site fails — other pixels cannot save invertibility.</div>
-        <div class="final">Iff $\det W\neq 0$; $\log|\det J|=HW\log|\det W|$.</div>
+        <div class="example">
+          <strong>Warm-up (one site).</strong>
+          Fix $(i,j)$ and stack channels as $x\in\mathbb{R}^C$.
+          The layer sets $y=Wx$.
+          Invertible iff $W$ is invertible, i.e. $\det W\neq 0$, with inverse $x=W^{-1}y$.
+          <strong>Numeric $2\times 2$ channels.</strong>
+          Take $W=\begin{pmatrix}2&1\\0&3\end{pmatrix}$ so $\det W=6$.
+          If $H_{\mathrm{img}}=2$ and width $W_{\mathrm{img}}=3$, there are $HW=6$ independent sites, each contributing a factor $|\det W|=6$ to the full Jacobian determinant.
+          Hence $\log|\det J|=6\log 6\approx 6\cdot 1.7918\approx 10.75$.
+        </div>
+        <div class="step">
+          <span class="step-title">(a) Global invertibility and inverse map</span>
+          <p>At each site $(i,j)$, $Y_{:,i,j}=W X_{:,i,j}$.
+          The map is a block-diagonal linear operator on the vectorized tensor; each block is $W$.
+          Therefore the full transformation is invertible if and only if $\det W\neq 0$, and the inverse applies $W^{-1}$ site-wise:</p>
+          <div class="formula">$$X_{:,i,j}=W^{-1}Y_{:,i,j}\quad\text{for all }(i,j).$$</div>
+          <span class="why">Non-invertible $W$ makes one site’s channel mixture irreversible, and the whole layer cannot be inverted — spatial independence does not help.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">(b) Block-diagonal Jacobian</span>
+          <p>Order the $CHW$ coordinates so all $C$ channels at site $(i,j)$ are contiguous.
+          The Jacobian $J$ is block-diagonal with $HW$ identical blocks $W$:</p>
+          <div class="formula">$$J=\mathrm{diag}(\underbrace{W,\ldots,W}_{HW\text{ times}}),\qquad
+          \det J=(\det W)^{HW},\qquad\log|\det J|=HW\log|\det W|.$$</div>
+          <span class="why">Determinant of a block-diagonal matrix is the product of block determinants — here $(\det W)^{HW}$.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Vectorization picture (why this is not a “real” conv Jacobian)</span>
+          <p>
+            A full $3\times 3$ convolution would couple different spatial sites, producing a dense giant Jacobian.
+            Here, reshaping $X$ into a long vector of length $CHW$ yields $J$ with $HW$ blocks along the diagonal and zeros elsewhere — no off-diagonal blocks because site $(i,j)$ never feeds site $(i',j')$.
+            Training stores $X$ as $C\times H\times W$, but the log-det formula is the block-diagonal one above.
+            In maximum-likelihood flow training, each layer contributes $\log|\det J|$ with a minus sign to $\log p(y)$; for this layer the contribution is $-HW\log|\det W|$ added to the running sum.
+          </p>
+          <span class="why">Glow stacks many such $1\times 1$ mixes between coupling layers so channels can permute information before the next affine split.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Mini check</span>
+          <p>
+            If $W=I_C$, then $\log|\det J|=0$ no matter how large $H,W_{\mathrm{img}}$ are — identity mixing is volume-preserving.
+            If $W=2I_C$, then $\log|\det W|=C\log 2$ per site and $\log|\det J|=HW\cdot C\log 2$: every channel at every pixel is scaled by $2$, so total volume scales by $2^{CHW}$.
+          </p>
+          <span class="why">These two extremes bracket what learned $W$ can do to density between coupling steps.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Worked dimensions (tiny tensor)</span>
+          <p>
+            Take $C=2$, $H=1$, $W_{\mathrm{img}}=2$ so four channel-vectors but only two spatial sites in the $1\times 2$ sense with $HW=2$.
+            Then $\log|\det J|=2\log|\det W|$.
+            With $W=\begin{pmatrix}1&1\\0&2\end{pmatrix}$, $\det W=2$, we get $\log|\det J|=2\log 2\approx 1.386$.
+            I like this size because I can list both blocks on paper and still see the $(\det W)^2$ pattern without a huge matrix.
+            Forward pass: multiply each $2$-vector by $W$; inverse pass: multiply by $W^{-1}=\begin{pmatrix}1&-1/2\\0&1/2\end{pmatrix}$.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Invertibility and complex-valued activations</span>
+          <p>
+            Glow keeps feature maps real, so $W$ is real invertible.
+            If $\det W\neq 0$, $W^{-1}$ exists and is real — we never need pseudo-inverses in the generative direction.
+            Ill-conditioned $W$ (tiny $\det$) is not a homework pathology but shows up in training as huge $|\log|\det J||$ penalties; LU parameterization still enforces nonzero $s_i$ but not well-conditioned $W$.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Permutation vs identity channel order</span>
+          <p>
+            A fixed $P$ reorders channels before $L(U+\mathrm{diag}(s))$ applies; it is itself an invertible $1\times 1$ layer with $\log|\det P|=0$.
+            Stacking permutation with learned $W$ is still site-independent, so the $HW$ exponent in $\log|\det J|$ is unchanged — permutations just shuffle which channel index carries which scale $s_i$ after the product of layers.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Independence across sites (why Jacobian factorizes)</span>
+          <p>
+            Random variables $X_{:,i,j}$ at different sites are not made dependent by this layer: the map is a product of $HW$ separate linear isomorphisms when $\det W\neq 0$.
+            That is precisely why $\det J=\prod_{sites}\det W$ and not a giant coupled determinant like a spatial convolution would create.
+            Density training therefore treats spatial locations symmetrically for log-det purposes, even though image statistics are not spatially i.i.d.
+            The learned $W$ is still shared, so identical mixing is applied at every coordinate pair $(i,j)$.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Tensor layout mnemonic</span>
+          <p>
+            I picture $X[c,i,j]$ for channel $c$ at site $(i,j)$.
+            Forward: $Y_{c,i,j}=\sum_{c'}W_{c,c'}X_{c',i,j}$.
+            Inverse: multiply the $C$-vector at each fixed $(i,j)$ by $W^{-1}$.
+            No equation couples different $(i,j)$ indices, which is why this layer is sometimes called “channel mixing only” in lecture slides.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Relating $H$ and $W$ subscripts</span>
+          <p>
+            Homework uses $HW$ for the number of spatial sites; do not confuse with the matrix $W$.
+            I read $\log|\det J|=HW\log|\det W|$ aloud as “height times width times log absolute determinant of $W$” to avoid symbol collision while studying.
+            On a $32\times 32$ map with $C=64$ channels, the expensive part is still $O(C)$ per site in the matrix multiply, while log-det adds only $HW\sum\log|s_i|$ from part 5.2 rather than a $2048\times 2048$ determinant.
+            Glow’s design trades expressive channel mixing for spatial coupling elsewhere in the stack, which is why this Jacobian stays block-diagonal.
+            If I ever implement a sanity unit test, I compare $\log|\det J|$ from the closed form against a single-site $\log|\det W|$ first, then multiply by $HW$ only after that passes.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Sample question from this course arc</span>
+          <p>
+            A common exam follow-up to part (b) is: “If we replace $1\times 1$ conv with a $3\times 3$ conv that mixes channels and neighbors, does $\log|\det J|$ still factor as $HW\log|\det W|$?”
+            The answer is no, because the Jacobian couples sites — which is exactly why Glow keeps invertibility cheap with coupling plus $1\times 1$ channel shuffle instead of a dense spatial convolution.
+          </p>
+        </div>
+        <div class="corner">
+          If $\det W=0$, even a rank-deficient mixing at one channel width kills invertibility for the entire feature map.
+          If $HW=0$ (degenerate empty map) the formula gives $\log|\det J|=0$ vacuously — not an issue for real images.
+          Parameterization of $W$ (LU in 5.2) must keep every $s_i\neq 0$ so $\det W\neq 0$ stays true during training.
+        </div>
+        <div class="final">Invertible iff $\det W\neq 0$, with inverse $W^{-1}$ applied per spatial site; $\log|\det J|=HW\log|\det W|$ for the full $1\times 1$ convolution layer.</div>
       </div>
     </details>
 
     <details class="qa a" id="p5-2">
       <summary><span class="kind">Solution</span><span class="summary-title">5.2 LU parameterization</span><span class="hint">expand</span></summary>
       <div class="qa-body">
-        <div class="think">Use multiplicative determinants and triangular structure so the log-det collapses to a sum over $s$.</div>
-        <div class="example">$\det(ABC)=\det A\det B\det C$; triangular det = product of diagonal; $\det P=\pm 1$.</div>
+        <div class="think">
+          Computing $\log|\det J|$ by materializing the $CHW\times CHW$ Jacobian would be impossible for images.
+          Glow instead writes $W=PL(U+\mathrm{diag}(s))$ with fixed permutation $P$, unit lower-triangular $L$, strictly upper-triangular $U$, and learnable diagonal scales $s_i\neq 0$.
+          I need to show $\log|\det W|$ is just $\sum_i\log|s_i|$, then multiply by $HW$ from part 5.1.
+        </div>
+        <div class="example">
+          <strong>Warm-up (determinant rules).</strong>
+          $\det(ABC)=\det A\det B\det C$.
+          A triangular matrix’s determinant is the product of its diagonal entries.
+          A permutation matrix $P$ has $\det P=\pm 1$, so $\log|\det P|=0$ for volume purposes.
+          <strong>$2\times 2$ worked example.</strong>
+          Take $C=2$, $s=(s_1,s_2)=(3,-0.5)$, identity $P$, $L=I$, $U=0$.
+          Then $W=\mathrm{diag}(3,-0.5)$, $\det W=-1.5$, $\log|\det W|=\log 1.5=\log 3+\log 0.5$.
+          The formula $\sum_i\log|s_i|=\log 3+\log 0.5$ matches — the minus sign on $s_2$ is handled by the absolute value.
+        </div>
         <div class="step">
-          <span class="step-title">Log-det of $W$ and of $J$</span>
-          <p>$\det P=\pm 1$, $\det L=1$, $\det(U+\mathrm{diag}(s))=\prod_i s_i$, so</p>
-          <div class="formula">$$\log|\det W|=\sum_{i=1}^C\log|s_i|,\qquad\log|\det J|=HW\sum_{i=1}^C\log|s_i|.$$</div>
-          <span class="why">Keep absolute values — $s_i$ may be negative.</span>
+          <span class="step-title">Decompose $W$ and peel determinants</span>
+          <p>Glow’s parameterization (Kingma &amp; Dhariwal, 2018) is</p>
+          <div class="formula">$$W=P\,L\,\big(U+\mathrm{diag}(s)\big),\qquad s_i\neq 0.$$</div>
+          <span class="why">$U+\mathrm{diag}(s)$ is triangular with diagonal $(s_1,\ldots,s_C)$; off-diagonals in $U$ do not affect the determinant.</span>
+          <p>Multiply determinants:</p>
+          <div class="formula">$$\det W=\det P\cdot\det L\cdot\det\big(U+\mathrm{diag}(s)\big).$$</div>
+          <p>Now $\det P=\pm 1\Rightarrow\log|\det P|=0$; $\det L=1$ because $L$ is unit lower-triangular;
+          $\det(U+\mathrm{diag}(s))=\prod_{i=1}^C s_i$.
+          Therefore</p>
+          <div class="formula">$$\log|\det W|=\sum_{i=1}^C\log|s_i|.$$</div>
+          <span class="why">Absolute values are essential: learnable $s_i$ may be negative while we still want a real log-volume term in the NLL.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Full layer log-det</span>
+          <p>Combine with 5.1: each of the $HW$ sites contributes the same factor $|\det W|$:</p>
+          <div class="formula">$$\log|\det J|=HW\sum_{i=1}^C\log|s_i|.$$</div>
+          <span class="why">This is what backprop differentiates through during density training — cheap because it never forms $J$ explicitly.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">What is fixed vs learned in Glow’s LU trick</span>
+          <p>
+            In the original Glow implementation, $P$ is a fixed permutation matrix (a channel reordering) and the strict-lower part of $L$ plus strictly-upper part of $U$ are the free parameters, while $s_i$ are additional diagonal scales with $s_i\neq 0$ enforced.
+            The homework’s point is structural: no matter what off-diagonal entries $L$ and $U$ contain, $\det(U+\mathrm{diag}(s))$ depends only on the $s_i$ because triangular determinants multiply diagonal entries.
+            So autograd through $\sum\log|s_i|$ is local; it does not require differentiating through a full $C\times C$ determinant algorithm at every step.
+          </p>
+          <span class="why">That is why invertible $1\times 1$ convs are cheap compared to arbitrary dense linear layers in a flow.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Explicit $2\times 2$ LU shape (with off-diagonals)</span>
+          <p>
+            Even when $L=\begin{pmatrix}1&0\\\ell&1\end{pmatrix}$ and $U=\begin{pmatrix}0&u\\0&0\end{pmatrix}$ so $U+\mathrm{diag}(s)=\begin{pmatrix}s_1&u\\0&s_2\end{pmatrix}$,
+            $\det(U+\mathrm{diag}(s))=s_1 s_2$ still — the off-diagonal $u$ does not change the determinant.
+            Multiplying by $L$ and $P$ changes $W$ but not $\log|\det W|$ beyond $\sum\log|s_i|$.
+            That is the whole computational win: the network can learn rich $W$ while the volume penalty stays a short sum.
+          </p>
+          <span class="why">For $s=(3,-0.5)$ we already checked $\log|\det W|=\log 1.5$ whether or not $u,\ell$ are zero.</span>
+        </div>
+        <div class="step">
+          <span class="step-title">Training-time derivative intuition</span>
+          <p>
+            Each $s_i$ enters $\log|\det J|$ as $\log|s_i|$ (with a factor $HW$).
+            Its derivative $\partial/\partial s_i$ is $HW/s_i$ when $s_i>0$ and $HW/s_i$ when $s_i<0$ if we define $\partial\log|s|/\partial s=1/s$ away from zero.
+            That keeps scales from collapsing to zero explosively in gradient magnitude — another reason Glow enforces $s_i\neq 0$ by parameterization (e.g. exponentials) even though this homework only states $s_i\neq 0$ as an assumption.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Combining 5.1 and 5.2 in one sentence for the loss</span>
+          <p>
+            A Glow block that only does this $1\times 1$ convolution contributes $-HW\sum_{i=1}^C\log|s_i|$ to the log-density of the activations it outputs (given inputs from the previous layer).
+            Coupling layers add their own $\sum s_j$ diagonal terms from HW Problem 4 — different Jacobian structure, same “sum of logs, not full determinant” philosophy.
+            Keeping the two layer types straight is how I read a Glow implementation: actnorm, $1\times 1$ conv, affine coupling, repeat.
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Sign of $\det P$ vs absolute log-det</span>
+          <p>
+            Even if $\det P=-1$, the flow objective uses $\log|\det W|$, so $\log|\det P|=0$.
+            Negative $\det W$ from an odd number of negative $s_i$ is handled the same way: only magnitudes matter for volume, which matches the use of $\log|\det J|$ in continuous change-of-variables (orientation is not tracked in density on $\mathbb{R}^n$).
+          </p>
+        </div>
+        <div class="step">
+          <span class="step-title">Sanity check: $C=1$</span>
+          <p>
+            With a single channel, $W$ is the scalar $s_1$, $HW$ sites still each multiply by $s_1$, and $\log|\det J|=HW\log|s_1|$.
+            That collapses the Glow layer to per-pixel scalar scaling — boring, but it confirms the $C=1$ limit matches ordinary log-volume of independent scalings.
+            It is a useful limit test when reading someone else’s flow code.
+          </p>
         </div>
         <div class="corner">
-          $s=(1.5,-0.5,2.0,0.8)$: $\sum\log|s_i|\approx 0.1823215567939546$ (matches <code>slogdet</code> to $\sim 10^{-16}$).
-          With $H=4$, spatial width $5$: full log-det $\approx 3.64643$.
+          For $C=4$, $s=(1.5,-0.5,2.0,0.8)$: $\sum\log|s_i|\approx 0.1823215567939546$ (matches stable <code>slogdet</code> on a random $PL(U+\mathrm{diag}(s))$ to $\sim 10^{-16}$).
+          With $H=4$, $W_{\mathrm{img}}=5$ ($HW=20$): $\log|\det J|\approx 3.64643$.
+          If any $s_i\to 0$, $\log|s_i|\to -\infty$ — optimization must keep scales bounded away from zero.
         </div>
-        <div class="final">$\log|\det W|=\sum\log|s_i|$; $\log|\det J|=HW\sum\log|s_i|$.</div>
+        <div class="final">Under $W=PL(U+\mathrm{diag}(s))$: $\log|\det W|=\sum_{i=1}^C\log|s_i|$ and $\log|\det J|=HW\sum_{i=1}^C\log|s_i|$.</div>
       </div>
     </details>
   </section>

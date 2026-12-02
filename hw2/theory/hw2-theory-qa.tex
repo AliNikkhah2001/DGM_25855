@@ -222,25 +222,31 @@ Change of variables for \(p_\psi(z)\); write \(L_{\theta,\psi}\) and expand \(\K
 \end{hwqbox}
 \begin{hwsolbox}
 \begin{thinkbox}
-Ordinary VAE ELBO with a flow-induced prior; expand the KL using \(\log p_\psi\).
+The ELBO is still the VAE bound, but the prior on \(z\) is the \textbf{pushforward} of \(p_0\) through an invertible flow \(f_\psi\).
+A \textbf{normalizing flow} is a bijection with tractable Jacobian; we sample \(u\sim p_0\) and set \(z=f_\psi(u)\).
+Substitute the change-of-variables formula for \(\log p_\psi\) into \(\KL(q\|p_\psi)\).
 \end{thinkbox}
 \begin{exbox}
-1D: \(z=f(u)\), \(p_z(z)=p_0(f^{-1}(z))/|f'(f^{-1}(z))|\). Same in \(d\)D with \(|\det J_f|\).
+\textbf{1D numbers:} \(p_0=\mathcal{N}(0,1)\), \(f(u)=2u\), so \(|f'|=2\) and \(\log p_\psi(z)=\log p_0(z/2)-\log 2\) at \(z=2f(u)\).
+\textbf{2D:} \(f(u_1,u_2)=(2u_1,u_2)\) has \(J_f=\mathrm{diag}(2,1)\), so an extra \(-\log 2\) in \(\log p_\psi\) vs.\ \(\log p_0\) on the first coordinate direction.
 \end{exbox}
+Flows make \(p_\psi\) expressive while \(p_0\) stays easy to sample --- the KL regularizer now trains \(\psi\) to reshape prior volume.
 \[
-\log p_\psi(z)=\log p_0(f^{-1}(z))-\log|\det J_f(f^{-1}(z))|.
+\log p_\psi(z)=\log p_0\big(f_\psi^{-1}(z)\big)-\log\big|\det J_{f_\psi}\big(f_\psi^{-1}(z)\big)\big|.
 \]
-\why{Minus sign on the forward Jacobian in the log-density of \(z\) --- classic trap.}
+\why{Integration-by-substitution in log form; stretch in \(u\) compresses \(p_\psi\) in \(z\) by \(|\det J|\).}
 \[
-L=\E_q[\log p(x\mid z)]-\KL(q\|p_\psi),
+L_{\theta,\psi}=\E_{q_\phi}[\log p_\theta(x\mid z)]-\KL(q_\phi\|p_\psi),
 \]
 \[
-\KL(q\|p_\psi)=\E_q\big[\log q-\log p_0(f^{-1})+\log|\det J_f(f^{-1})|\big].
+\KL(q\|p_\psi)=\E_q\Big[\log q-\log p_0(f^{-1})+\log|\det J_f(f^{-1})|\Big].
 \]
+\why{Minus in \(\log p_\psi\) becomes plus inside \(\E[\log q-\log p_\psi]\).}
 \begin{cornerbox}
-If \(f=\mathrm{id}\), extra \(\log|\det|\) term vanishes: standard Gaussian-prior VAE.
+\(f=\mathrm{id}\) recovers a Gaussian-prior VAE (Jacobian term \(0\)).
+If \(q\) charges points where \(f^{-1}\) is undefined or \(\det J=0\), \(\log p_\psi\) is not finite and the KL diverges --- need \(q\)'s support inside the bijective region.
 \end{cornerbox}
-\finalans{ELBO and KL expansion as in the problem statement.}
+\finalans{\(L_{\theta,\psi}=\E_q[\log p(x\mid z)]-\KL(q\|p_\psi)\) with KL expanded as above.}
 \end{hwsolbox}
 
 \subsection{3.2 Equivalent models}
@@ -249,22 +255,27 @@ Show equivalent generative model via \(\tilde p(x\mid u)=p(x\mid f(u))\); derive
 \end{hwqbox}
 \begin{hwsolbox}
 \begin{thinkbox}
-``Flow prior + decoder on \(z\)'' vs ``standard prior + decoder that applies the flow first.'' Then show restricted variational families break optimization equivalence.
+Two equivalent \emph{generative} stories: decode after flowing \(u\), or decode in \(z\)-space with induced prior.
+Variational KL matches after pushing \(q\) to \(u\)-space --- but restricted families (diagonal Gaussians) need not match under that push.
 \end{thinkbox}
 \begin{exbox}
-KL is invariant if you push \emph{both} arguments through the same bijection.
+\textbf{1D KL invariance:} for \(f(u)=2u\), pushforward densities \(\tilde q,\tilde p\) satisfy \(\KL(\tilde q\|\tilde p)=\KL(q\|p)\) because Jacobians cancel in \(\log(\tilde q/\tilde p)\).
 \end{exbox}
-\(\int p(x\mid f(u))p_0(u)\,du=\int p(x\mid z)p_\psi(z)\,dz\) by \(z=f(u)\).
-\why{Change of variables: \(p_0(u)\,du=p_\psi(z)\,dz\).}
-For \(z\sim q\), \(u=f^{-1}(z)\): \(r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|\).
-Then \(\KL(q\|p_\psi)=\KL(r\|p_0)\); reconstruction matches along \(z=f(u)\).
+\(\tilde p(x\mid u)=p(x\mid f(u))\) gives \(\int \tilde p\,p_0\,du=\int p(x\mid z)p_\psi(z)\,dz\).
+\why{Substitute \(z=f(u)\); \(p_0\,du=p_\psi\,dz\).}
+\(r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|\) and \(\KL(q\|p_\psi)=\KL(r\|p_0)\);
+\why{Same cancellation as the 1D warm-up in \(d\)D; \(\log p(x\mid z)=\log \tilde p(x\mid u)\) along \(z=f(u)\).}
 
-Counterexample: \(J_f=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix}\), \(\det=1\), so
-\(r(u)\propto\exp(-\frac12(u_1^2+(u_2+u_1^2)^2))\). Quartic / cross terms \(\Rightarrow\) not Gaussian, hence not diagonal Gaussian.
+Counterexample: \(f(u_1,u_2)=(u_1,u_2+u_1^2)\),
+\[
+J_f=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\quad\det J_f=1.
+\]
+With \(q=\mathcal{N}(0,I_2)\), \(r(u)\propto\exp(-\tfrac12(u_1^2+(u_2+u_1^2)^2))\).
+Expand \((u_2+u_1^2)^2\): terms \(u_1^4, u_2 u_1^2\) \(\Rightarrow\) not Gaussian, hence not diagonal Gaussian in \(u\).
 \begin{cornerbox}
-Generative models stay equivalent; ``best diagonal \(q\) in \(z\)-space'' \(\neq\) ``best diagonal \(q\) in \(u\)-space.''
+Same \(p(x)\) and ELBO for unrestricted \(q\); ``best diagonal \(q\) in \(z\)-space'' \(\neq\) ``best diagonal \(q\) in \(u\)-space.'' Support must stay inside the bijective region of \(f\).
 \end{cornerbox}
-\finalans{Same \(p(x)\); KL equality under pushforward; restricted families not equivalent (example above).}
+\finalans{Same \(p(x)\); \(\KL(q\|p_\psi)=\KL(r\|p_0)\); \(f(u_1,u_2)=(u_1,u_2+u_1^2)\) breaks diagonal-Gaussian equivalence.}
 \end{hwsolbox}
 
 \section{Problem 4. Normalizing flows}
@@ -363,16 +374,21 @@ Uniform tight only for flat density on the bin --- almost never for images.
 \end{hwqbox}
 \begin{hwsolbox}
 \begin{thinkbox}
-Same linear map on channels at every spatial site --- when invertible, and what is the full log-det?
+Glow's \textbf{\(1\times 1\) convolution} mixes channels with the same \(W\in\R^{C\times C}\) at every spatial site.
+Pixels are independent; only \(C\)-vectors at each \((i,j)\) transform as \(y=Wx\).
 \end{thinkbox}
 \begin{exbox}
-One pixel: \(y=Wx\) in \(\R^C\). Invertible iff \(W\) invertible. Same map at every pixel multiplies the volume factor once per pixel.
+At one site, invertible iff \(\det W\neq 0\).
+\textbf{Numeric:} \(W=\begin{pmatrix}2&1\\0&3\end{pmatrix}\), \(\det W=6\), \(HW=6\) sites \(\Rightarrow\log|\det J|=6\log 6\approx 10.75\).
 \end{exbox}
-(a) Sitewise invertibility \(\Leftrightarrow\det W\neq 0\); \(X_{:,i,j}=W^{-1}Y_{:,i,j}\).
-(b) Vectorize: \(J=\mathrm{diag}(W,\ldots,W)\) (\(HW\) blocks) \(\Rightarrow\det J=(\det W)^{HW}\).
-\why{Block-diagonal determinant is the product of block determinants.}
+(a) Global map invertible iff \(\det W\neq 0\); inverse \(X_{:,i,j}=W^{-1}Y_{:,i,j}\).
+\why{One bad \(W\) breaks every site simultaneously.}
+(b) Vectorized Jacobian \(J=\mathrm{diag}(W,\ldots,W)\) with \(HW\) blocks:
+\(\det J=(\det W)^{HW}\), \(\log|\det J|=HW\log|\det W|\).
+\why{Block-diagonal determinant is product of block dets.}
 \begin{cornerbox}
-If \(\det W=0\), even one site fails --- other pixels cannot save invertibility.
+\(\det W=0\) makes the layer non-invertible everywhere.
+LU training (5.2) must keep every \(s_i\neq 0\) so \(\det W\neq 0\).
 \end{cornerbox}
 \finalans{Iff \(\det W\neq 0\); \(\log|\det J|=HW\log|\det W|\).}
 \end{hwsolbox}
@@ -383,16 +399,21 @@ If \(\det W=0\), even one site fails --- other pixels cannot save invertibility.
 \end{hwqbox}
 \begin{hwsolbox}
 \begin{thinkbox}
-Use multiplicative determinants and triangular structure so the log-det collapses to a sum over \(s\).
+Materializing a \(CHW\times CHW\) Jacobian is impossible; Glow sets \(W=PL(U+\diag(s))\) so \(\log|\det W|\) is \(\sum\log|s_i|\).
 \end{thinkbox}
 \begin{exbox}
-\(\det(ABC)=\det A\det B\det C\); triangular det = product of diagonal; \(\det P=\pm 1\).
+\(\det(ABC)=\det A\det B\det C\); triangular \(\det\) = product of diagonal; \(\det P=\pm 1\).
+\textbf{\(C=2\):} \(W=\mathrm{diag}(3,-0.5)\) has \(\log|\det W|=\log 3+\log 0.5=\sum\log|s_i|\).
 \end{exbox}
-\(\det P=\pm 1\Rightarrow\log|\det P|=0\); \(\det L=1\); \(\det(U+\diag(s))=\prod_i s_i\).
-Hence \(\log|\det W|=\sum_i\log|s_i|\) (absolutes: \(s_i\) may be negative).
-Combine with 5.1: \(\log|\det J|=HW\sum_i\log|s_i|\).
+\[
+W=PL\big(U+\diag(s)\big),\quad \det W=\det P\cdot\det L\cdot\prod_i s_i.
+\]
+\(\log|\det P|=0\), \(\det L=1\), so \(\log|\det W|=\sum_{i=1}^C\log|s_i|\).
+\why{Keep \(|s_i|\); scales may be negative during optimization.}
+With 5.1: \(\log|\det J|=HW\sum_i\log|s_i|\) --- the term backprop sees in NLL.
 \begin{cornerbox}
-\(s=(1.5,-0.5,2.0,0.8)\): \(\sum\log|s_i|\approx 0.1823215567939546\). Random \(PL(U+\diag(s))\) matched \texttt{slogdet} to \(\sim 10^{-16}\). With \(H=4\), spatial width \(5\): full log-det \(\approx 3.64643\).
+\(s=(1.5,-0.5,2.0,0.8)\): \(\sum\log|s_i|\approx 0.1823215567939546\) (matches \texttt{slogdet}).
+\(H=4\), width \(5\): \(\log|\det J|\approx 3.64643\). If \(s_i\to 0\), \(\log|s_i|\to -\infty\).
 \end{cornerbox}
 \finalans{\(\log|\det W|=\sum\log|s_i|\); \(\log|\det J|=HW\sum\log|s_i|\).}
 \end{hwsolbox}

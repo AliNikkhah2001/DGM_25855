@@ -359,46 +359,50 @@ If you pick a terrible \(r\) far from \(p(z_2\mid z_1)\), the variational object
 
 ## Problem 3. Flow-Based Priors in VAEs
 
-Prior: \(u\sim p_0=\mathcal N(0,I_d)\), \(z=f_\psi(u)\), decoder \(p_\theta(x\mid z)\). Induced prior \(p_\psi(z)\).
+Prior: \(u\sim p_0=\mathcal N(0,I_d)\), \(z=f_\psi(u)\), decoder \(p_\theta(x\mid z)\). Induced prior \(p_\psi(z)\) is the **pushforward** of \(p_0\) through the **normalizing flow** \(f_\psi\) (bijection with tractable Jacobian).
 
 ### 3.1. Flow Prior and ELBO
 
 *What is this asking?*  
 Write the usual VAE ELBO, but expand \(\mathrm{KL}(q\|p_\psi)\) using the change-of-variables formula for \(\log p_\psi\).
 
-**Warm-up (1D).**  
-If \(z=f(u)\) with \(f'(u)>0\) and \(u\sim p_0\), then \(p_z(z)=p_0(f^{-1}(z))/f'(f^{-1}(z))\), so \(\log p_z=\log p_0(f^{-1})-\log|f'(f^{-1})|\). Same story in \(d\) dimensions with \(\lvert\det J_f\rvert\).
+**Warm-up (1D numbers).**  
+\(p_0=\mathcal N(0,1)\), \(f(u)=2u\), so \(|f'|=2\) and \(\log p_\psi(z)=\log p_0(z/2)-\log 2\). At \(z=2\), \(u=1\) and the Jacobian subtracts \(\log 2\approx 0.693\) from \(\log p_0\) — the **minus sign on the forward Jacobian in \(\log p_\psi\)** is the classic trap.
+
+**Warm-up (2D).**  
+\(f(u_1,u_2)=(2u_1,u_2)\) has \(J_f=\mathrm{diag}(2,1)\), \(\det J_f=2\); an extra \(-\log 2\) appears in \(\log p_\psi\) compared to evaluating \(\log p_0\) at \(f^{-1}(z)\) without the determinant term.
+
+**Why a flow prior?**  
+A diagonal Gaussian prior forces independent latents; flows keep \(p_0\) simple but make \(p_\psi\) curved and dependent — the same idea as VAE + normalizing-flow priors in the lecture arc.
 
 **Steps.**
 
-1. Change of variables:
+1. Change of variables on the support where \(f_\psi\) is a diffeomorphism:
 \[
 \log p_\psi(z)
 =\log p_0\big(f_\psi^{-1}(z)\big)-\log\big|\det J_{f_\psi}\big(f_\psi^{-1}(z)\big)\big|.
 \]
-*Why: density transforms by the absolute Jacobian determinant of the **forward** map, with a minus sign in the log-density of \(z\). Sign flips are the classic exam trap.*
+*Why: integration-by-substitution in log form — stretched \(u\)-volume divides probability in \(z\)-space.*
 
-2. Ordinary ELBO with prior \(p_\psi\):
+2. ELBO with prior \(p_\psi\):
 \[
 L_{\theta,\psi}(x)
 =\mathbb E_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]
 -\mathrm{KL}\big(q_\phi(z\mid x)\,\|\,p_\psi(z)\big).
 \]
 
-3. Expand the KL:
-\begin{align*}
+3. Expand the KL (note the sign flip):
+\[
 \mathrm{KL}(q\|p_\psi)
-&=\mathbb E_q[\log q(z\mid x)-\log p_\psi(z)]\\
-&=\mathbb E_q\Big[
+=\mathbb E_q\Big[
 \log q(z\mid x)
 -\log p_0(f^{-1}(z))
 +\log\big|\det J_f(f^{-1}(z))\big|
 \Big].
-\end{align*}
-*Why: substitute the change-of-variables formula; the minus on \(\log|\det|\) in \(\log p_\psi\) becomes a plus inside the KL.*
+\]
 
-**Corner case.**  
-If \(f=\mathrm{id}\), then \(p_\psi=p_0\) and the extra \(\log|\det|\) term is \(0\), recovering a standard Gaussian-prior VAE.
+**Corner cases.**  
+\(f=\mathrm{id}\Rightarrow\) standard Gaussian-prior VAE (Jacobian term \(0\)). **Support mismatch:** if \(q\) charges points where \(f^{-1}\) is undefined or \(\det J=0\), \(\log p_\psi\) is not finite and the KL diverges.
 
 **Putting it together.**  
 \(L_{\theta,\psi}=\mathbb E_q[\log p(x\mid z)]-\mathrm{KL}(q\|p_\psi)\) with the KL expansion above.
@@ -408,51 +412,33 @@ If \(f=\mathrm{id}\), then \(p_\psi=p_0\) and the extra \(\log|\det|\) term is \
 ### 3.2. Equivalent Models
 
 *What is this asking?*  
-Show that “flow prior + decoder on \(z\)” is the same generative model as “standard prior on \(u\) + decoder that first applies the flow.” Then show KLs match under the pushforward of \(q\). Finally, give a counterexample where **restricting** both variational families to diagonal Gaussians breaks the optimization equivalence.
+Equivalent generative story via \(\tilde p(x\mid u)=p(x\mid f(u))\); pushforward posterior \(r(u\mid x)\); KL equality; counterexample when both sides are restricted to **diagonal Gaussians**.
 
-**Warm-up.**  
-Pushing a distribution through a bijection does not change KL between two distributions if you push **both** arguments by the same map — KL is reparameterization-invariant. That is the trick.
+**Warm-up (1D KL invariance).**  
+For \(f(u)=2u\), pushforward densities satisfy \(\mathrm{KL}(\tilde q\|\tilde p)=\mathrm{KL}(q\|p)\) because Jacobians cancel in \(\log(\tilde q/\tilde p)\).
 
 **Steps.**
 
-1. Define \(\tilde p_{\theta,\psi}(x\mid u)=p_\theta(x\mid f_\psi(u))\). Then
-\[
-p_{\theta,\psi}(x)
-:=\int p_\theta(x\mid f_\psi(u))\,p_0(u)\,du.
-\]
-Change variables \(z=f_\psi(u)\): \(p_0(u)\,du=p_\psi(z)\,dz\), so
-\[
-p_{\theta,\psi}(x)=\int p_\theta(x\mid z)\,p_\psi(z)\,dz.
-\]
-*Why: the two generative stories induce the same marginal on \(x\).*
+1. \(\int p(x\mid f(u))p_0(u)\,du=\int p(x\mid z)p_\psi(z)\,dz\) by \(z=f(u)\), \(p_0\,du=p_\psi\,dz\).
 
-2. For \(z\sim q_\phi(z\mid x)\) set \(u=f_\psi^{-1}(z)\). The density of \(u\) is
-\[
-r_{\phi,\psi}(u\mid x)=q_\phi\big(f_\psi(u)\mid x\big)\,\lvert\det J_{f_\psi}(u)\rvert.
-\]
-*Why: change of variables for the inverse map; equivalently, push \(q\) through \(f^{-1}\).*
+2. \(r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|\) when \(z\sim q\).
 
-3. KL invariance:
-\[
-\mathrm{KL}(q_\phi(z\mid x)\|p_\psi(z))=\mathrm{KL}(r_{\phi,\psi}(u\mid x)\|p_0(u)).
-\]
-Reconstruction matches along \(z=f(u)\) because \(\log p(x\mid z)=\log\tilde p(x\mid u)\). So the ELBOs agree when the variational distributions are related by this transform.
+3. \(\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)\); reconstruction matches: \(\log p(x\mid z)=\log \tilde p(x\mid u)\) along \(z=f(u)\).
 
-4. **Diagonal-Gaussian restriction breaks the equivalence.** Take
+4. **Counterexample:** \(f(u_1,u_2)=(u_1,u_2+u_1^2)\), \(q=\mathcal N(0,I_2)\),
 \[
-f(u_1,u_2)=(u_1,\,u_2+u_1^2),\qquad q(z\mid x)=\mathcal N(0,I_2).
+J_f=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\quad\det J_f=1,
 \]
-Jacobian \(J_f=\begin{pmatrix}1&0\\ 2u_1&1\end{pmatrix}\), \(\det J_f=1\). Hence
 \[
-r(u\mid x)=q(f(u)\mid x)=(2\pi)^{-1}\exp\Big(-\tfrac12\big(u_1^2+(u_2+u_1^2)^2\big)\Big).
+r(u)\propto\exp\Big(-\tfrac12(u_1^2+(u_2+u_1^2)^2)\Big).
 \]
-Expanding: \(u_1^4\) and \(u_2 u_1^2\) terms appear, so \(r\) is **not** Gaussian, hence not a diagonal Gaussian.
+Expanding \((u_2+u_1^2)^2\) gives \(u_1^4\) and cross terms \(\Rightarrow\) not Gaussian / not diagonal Gaussian in \(u\).
 
 **Corner case / moral.**  
-The generative models stay equivalent. What breaks is *optimization over a restricted variational family*: the image of a diagonal Gaussian under \(f^{-1}\) leaves that family. So “best diagonal-\(q\) in \(z\)-space” \(\neq\) “best diagonal-\(q\) in \(u\)-space.”
+Same \(p(x)\) and ELBO for unrestricted \(q\); generative equivalence does not imply optimization equivalence over diagonal Gaussians. Support must lie in the bijective region of \(f\).
 
 **Putting it together.**  
-Same marginal \(p(x)\); \(\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)\); ELBOs match under the transform; the \(f(u)=(u_1,u_2+u_1^2)\) example shows restricted families are not equivalent.
+Same \(p(x)\); \(\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)\); \(f(u_1,u_2)=(u_1,u_2+u_1^2)\) breaks diagonal-Gaussian equivalence.
 
 ---
 
@@ -631,7 +617,7 @@ Uniform is tight on a bin only for flat \(p_\theta\) there — almost never true
 
 ## Problem 5. Invertible \(1\times 1\) Convolutions in Glow
 
-Transformation: \(Y_{:,i,j}=W X_{:,i,j}\) with the same \(W\in\mathbb R^{C\times C}\) at every spatial site \((i,j)\).
+Transformation: \(Y_{:,i,j}=W X_{:,i,j}\) with the same \(W\in\mathbb R^{C\times C}\) at every spatial site \((i,j)\). A **\(1\times 1\) convolution** here means channel mixing only — no spatial neighbors.
 
 ### 5.1. Invertibility and Jacobian Determinant
 
@@ -639,66 +625,53 @@ Transformation: \(Y_{:,i,j}=W X_{:,i,j}\) with the same \(W\in\mathbb R^{C\times
 (a) When is the map invertible, and what is the inverse? (b) What is \(\log|\det J|\) for the full spatial tensor?
 
 **Warm-up.**  
-At one pixel, this is just \(y=Wx\) in \(\mathbb R^C\). Invertible iff \(W\) is invertible. Doing the same linear map at every pixel multiplies the volume factor once per pixel.
+At one site, \(y=Wx\in\mathbb R^C\). Invertible iff \(\det W\neq 0\).
+
+**Numeric \(2\times 2\) channels.**  
+\(W=\begin{pmatrix}2&1\\0&3\end{pmatrix}\), \(\det W=6\). With \(HW=6\) sites, \(\log|\det J|=6\log 6\approx 10.75\).
 
 **Steps.**
 
-**(a)** At fixed \((i,j)\), \(v\mapsto Wv\) is invertible iff \(\det W\neq 0\), with inverse \(W^{-1}\). Applying the same \(W\) independently at every site, the global map \(X\mapsto Y\) is invertible iff \(\det W\neq 0\), and
-\[
-X_{:,i,j}=W^{-1}Y_{:,i,j}.
-\]
-*Why: invert site-by-site with the same \(W^{-1}\).*
+**(a)** Global invertibility iff \(\det W\neq 0\); inverse \(X_{:,i,j}=W^{-1}Y_{:,i,j}\) site-wise.
 
-**(b)** Vectorize by stacking the \(C\)-vectors at all \(HW\) sites. The full Jacobian \(J\) is block-diagonal with \(HW\) copies of \(W\):
+**(b)** Vectorized Jacobian is block-diagonal:
 \[
-J=\mathrm{diag}(\underbrace{W,\ldots,W}_{HW\text{ times}}).
-\]
-Therefore \(\det J=(\det W)^{HW}\) and
-\[
+J=\mathrm{diag}(\underbrace{W,\ldots,W}_{HW\text{ times}}),\qquad
 \log\lvert\det J\rvert=HW\log\lvert\det W\rvert.
 \]
-*Why: determinant of a block-diagonal matrix is the product of the block determinants.*
 
 **Corner case.**  
-If \(\det W=0\), even one spatial location is non-invertible, so the whole tensor map fails — you cannot “save” invertibility with other pixels.
+\(\det W=0\) fails everywhere; LU parameterization must keep \(s_i\neq 0\).
 
 **Putting it together.**  
-Invertible iff \(\det W\neq 0\), inverse \(W^{-1}\) pointwise; \(\log|\det J|=HW\log|\det W|\).
+Invertible iff \(\det W\neq 0\); \(\log|\det J|=HW\log|\det W|\).
 
 ---
 
 ### 5.2. LU Parameterization
 
 *What is this asking?*  
-Glow writes \(W=PL(U+\mathrm{diag}(s))\). Prove the log-det collapses to a sum over \(s\), then multiply by \(HW\).
+Glow sets \(W=PL(U+\mathrm{diag}(s))\). Prove \(\log|\det W|=\sum\log|s_i|\), then multiply by \(HW\).
 
 **Warm-up.**  
-Determinants multiply: \(\det(ABC)=\det A\det B\det C\). Triangular matrices have determinant equal to the product of diagonal entries. Permutation matrices have \(\det=\pm 1\).
+\(\det(ABC)=\det A\det B\det C\); triangular \(\det\) = product of diagonal; \(\det P=\pm 1\).
+
+**\(C=2\) example.**  
+\(W=\mathrm{diag}(3,-0.5)\) has \(\log|\det W|=\log 3+\log 0.5=\sum\log|s_i|\).
 
 **Steps.**
 
-1. Write \(W=P\,L\,(U+\mathrm{diag}(s))\) with \(P\) fixed permutation, \(L\) unit lower-triangular, \(U\) strictly upper-triangular, \(s_i\neq 0\).
+1. \(W=PL(U+\mathrm{diag}(s))\), \(\det W=\det P\cdot\det L\cdot\prod_i s_i\).
 
-2. \(\det P=\pm 1\Rightarrow\log|\det P|=0\).  
-   \(\det L=1\) (ones on the diagonal).  
-   \(U+\mathrm{diag}(s)\) is triangular with diagonal \(s\), so \(\det(U+\mathrm{diag}(s))=\prod_i s_i\).
+2. \(\log|\det P|=0\), \(\det L=1\), so \(\log|\det W|=\sum_{i=1}^C\log|s_i|\).
 
-3. Hence \(\det W=\det P\cdot\prod_i s_i\) and
-\[
-\log\lvert\det W\rvert=\sum_{i=1}^C\log\lvert s_i\rvert.
-\]
-*Why: absolute value eats the sign of \(\det P\) and of each \(s_i\). Do **not** drop the absolutes — \(s_i\) may be negative.*
-
-4. Combine with 5.1(b):
-\[
-\log\lvert\det J\rvert=HW\sum_{i=1}^C\log\lvert s_i\rvert.
-\]
+3. \(\log|\det J|=HW\sum_i\log|s_i|\).
 
 **Corner / numeric check.**  
-For \(C=4\), \(s=(1.5,-0.5,2.0,0.8)\), \(\sum\log|s_i|\approx 0.1823215567939546\). Building a random \(W=PL(U+\mathrm{diag}(s))\) and calling a stable `slogdet` matched this to \(\sim 10^{-16}\). With \(H=4\), \(W_{\mathrm{spatial}}=5\), full log-det \(\approx 3.64643\).
+\(s=(1.5,-0.5,2.0,0.8)\): \(\sum\log|s_i|\approx 0.1823\); \(H=4\), width \(5\Rightarrow \log|\det J|\approx 3.64643\).
 
 **Putting it together.**  
-\(\log|\det W|=\sum_i\log|s_i|\) and \(\log|\det J|=HW\sum_i\log|s_i|\).
+\(\log|\det W|=\sum\log|s_i|\); \(\log|\det J|=HW\sum\log|s_i|\).
 
 ---
 
