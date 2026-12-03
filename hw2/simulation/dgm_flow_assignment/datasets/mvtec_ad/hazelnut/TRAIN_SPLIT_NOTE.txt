@@ -3,3 +3,8 @@ Local repair (2026-12-03): moved 30 formerly test/good images into train/good so
 Flow Part I MVTec pipeline can fit on ≥20 normals. Remaining test/good images are
 held out for evaluation together with defect folders. This is NOT the official
 MVTec train split — documented in Flow.ipynb I.7.
+
+Follow-up (2026-12-03 evening): official restore still blocked from this host —
+huggingface.co / hf-mirror.com (XET CDN) / mydrive.ch / Kaggle API all failed or
+hung. Keep using the repaired split until a working download path is available;
+then replace this folder with official train/good=391 and re-run Flow I.7.
