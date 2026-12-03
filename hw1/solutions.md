@@ -2,7 +2,7 @@
 
 > **Canonical walkthrough:** prefer [`theory-solutions.html`](theory-solutions.html) and [`theory/hw1-theory-qa.pdf`](theory/hw1-theory-qa.pdf) (student walkthrough style). This file is the **terse archive**; a copy also lives at [`theory/solutions-archive.md`](theory/solutions-archive.md).
 
-Solutions for Problems 1, 2, 3, and 6, then the extra Problems 4 and 5.
+Solutions for Problems 1–6 (the homework statement treats Problems 3–5 as ordinary theory parts, not extras).
 Notation follows the PDF. \(\log\) in entropy and KL is the same base throughout a given identity; where the problem asks for nats, the base is \(e\). Differential entropy is \(h(p)=-\int p\log p\). A Gaussian law is defined by its moment generating function, including singular covariances. Jointly Gaussian random vectors are independent if and only if they are uncorrelated.
 
 Figure 1 (read off the arrowheads, and consistent with the edges \(E\to G\) and \(C\to F\) named in 3.3(b)):
@@ -810,7 +810,7 @@ On \(\{B,E,G\}\) the constraints are \(B\) before \(E\), \(B\) before \(G\), and
 
 On \(\{A,C,D,F\}\) the constraints are \(A\) before \(C\) and \(D\), and both \(C\) and \(D\) before \(F\). So \(A\) is first, \(F\) is last, and \(\{C,D\}\) is free: \(2\) orders.
 
-Interleaving a block of \(3\) with a block of \(4\) can be done in \(\binom{7}{3}\) ways. Total:
+Interleaving a block of \(3\) with a block of \(4\) can be in \(\binom{7}{3}\) ways. Total:
 
 $$
 \binom{7}{3}\cdot 1\cdot 2=70.

@@ -14,6 +14,8 @@ The expanded Master's-student walkthrough lives in this package:
 
 Problems **1–6**, all subparts (63 Q/A pairs): Gaussians; Monte Carlo / KL / JS; Markov & Figure 1; FVSBN / NADE / MADE; RealNADE; generative vs discriminative classifiers.
 
+**Labeling note:** Problems 3–5 are ordinary theory parts in the homework PDF (not “extra”). An older archive line that called P4–P5 “extra” was wrong relative to the statement; the walkthrough/HTML/PDF treat all six problems uniformly.
+
 ## PDF self-references (resolved)
 
 - **1.4** “apply it to (b)” → closed-form Gaussian KL on $(g,q)$.

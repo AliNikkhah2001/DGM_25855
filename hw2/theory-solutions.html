@@ -100,7 +100,7 @@
         </div>
         <div class="example">
           Discrete toy: $p(x,0\mid u)=0.3$, $p(x,1\mid u)=0.1$ so $p(x\mid u)=0.4$, and $q=(1/2,1/2)$.
-          Then $\mathbb{E}_q[p/q]=0.4$, while $\mathbb{E}_q[\log(p/q)]\approx -1.05 &lt; \log 0.4\approx -0.916$. Jensen gap already shows up.
+          Then $\mathbb{E}_q[p/q]=0.4$, while $\mathbb{E}_q[\log(p/q)]=0.5\log 0.6+0.5\log 0.2\approx -1.06 &lt; \log 0.4\approx -0.916$. Jensen gap already shows up.
         </div>
         <div class="step">
           <span class="step-title">Proof A — Jensen</span>
@@ -142,21 +142,24 @@
           <p>Reconstruction fits the decoder under samples from $q$; regularization pulls $q$ toward the conditional prior.</p>
         </div>
         <div class="step">
-          <span class="step-title">Matched $q=p(z\mid u)$</span>
-          <p>KL vanishes and the gap becomes the Jensen gap
-          $\log\mathbb{E}[p(x\mid z,u)]-\mathbb{E}[\log p(x\mid z,u)]$, strict unless the decoder is a.s. constant in $z$.</p>
+          <span class="step-title">Matched $q=p(z\mid u)$ — strict Jensen</span>
+          <p>KL vanishes and the gap becomes
+          $\log\mathbb{E}[p(x\mid z,u)]-\mathbb{E}[\log p(x\mid z,u)]$.
+          Because $\log$ is <em>strictly</em> concave, equality holds iff the decoder is a.s. constant in $z$; otherwise the gap is strictly positive.</p>
           <span class="why">Strict concavity of $\log$.</span>
         </div>
         <div class="step">
-          <span class="step-title">Decoder ignores $z$</span>
-          <p>If $p(x\mid z,u)=p(x\mid u)$, Bayes gives $p(z\mid x,u)=p(z\mid u)$. Matching $q$ zeros both KL and gap: posterior collapse.</p>
+          <span class="step-title">Decoder ignores $z$ — Bayes step</span>
+          <p>If $p(x\mid z,u)=p(x\mid u)$, then
+          $p(z\mid x,u)=p(x\mid z,u)p(z\mid u)/p(x\mid u)=p(z\mid u)$.
+          Matching $q$ zeros both KL and gap: posterior collapse.</p>
         </div>
         <div class="corner">
           Toy: $z\sim\mathcal{N}(0,1)$, $p(0\mid z)=\mathcal{N}(0;z,1)$ gives gap $\approx 0.153&gt;0$.
           Pitfall: zero regularization KL alone is <em>not</em> collapse — collapse needs the true posterior to equal the prior too.
         </div>
         <div class="final">
-          Decomposition above; matched-prior gap is Jensen; collapse when decoder ignores $z$ and $q$ matches the prior.
+          $L=\mathbb{E}_q[\log p(x\mid z,u)]-\mathrm{KL}(q\|p(z\mid u))$. Matched prior $\Rightarrow$ strict Jensen gap unless decoder a.s. constant in $z$. Decoder ignores $z$ $\Rightarrow$ $p(z\mid x,u)=p(z\mid u)$; matching $q$ collapses the latent.
         </div>
       </div>
     </details>
@@ -166,8 +169,12 @@
       <div class="qa-body">
         <div class="think">Derive $\mathrm{KL}(q\|p)$ for diagonal Gaussians from expectations / product structure.</div>
         <div class="example">
-          1D: $\mathrm{KL}=\log(\sigma_p/\sigma_q)+(\sigma_q^2+(\mu_q-\mu_p)^2)/(2\sigma_p^2)-1/2$,
-          using $\mathbb{E}_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$.
+          1D numbers: $q=\mathcal{N}(0.5,1.2^2)$, $p=\mathcal{N}(0,1)$ gives $\mathrm{KL}\approx 0.223$.
+        </div>
+        <div class="step">
+          <span class="step-title">Full 1-D derivation</span>
+          <p>$\mathrm{KL}(q\|p)=\mathbb{E}_q[\log q-\log p]$. Expand the Gaussians and use $\mathbb{E}_q[(z-\mu_q)^2]=\sigma_q^2$, $\mathbb{E}_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2$:</p>
+          <div class="formula">$$\mathrm{KL}=\log\frac{\sigma_p}{\sigma_q}+\frac{\sigma_q^2+(\mu_q-\mu_p)^2}{2\sigma_p^2}-\frac12.$$</div>
         </div>
         <div class="step">
           <span class="step-title">Sum over coordinates</span>
@@ -180,7 +187,7 @@
         <div class="corner">
           $\mu_q=(0.5,-1)$, $\sigma_q=(1.2,0.8)$, $\mu_p=(0,0.2)$, $\sigma_p=(1,1.5)$ $\Rightarrow$ $\mathrm{KL}\approx 0.7535$ (MC agrees). Standard prior: $\approx 0.7058$.
         </div>
-        <div class="final">General diagonal sum above; standard-prior specialization with $\mu_p=0$, $\sigma_p=1$.</div>
+        <div class="final">1D formula as above; diagonal = coordinate sum; standard prior $\tfrac12\sum_i(\mu_{q,i}^2+\sigma_{q,i}^2-1-\log\sigma_{q,i}^2)$.</div>
       </div>
     </details>
 
@@ -194,16 +201,18 @@
           1D: $z=\mu+\sigma\varepsilon$, $\varepsilon\sim\mathcal{N}(0,1)$ $\Rightarrow$ $z\sim\mathcal{N}(\mu,\sigma^2)$. Differentiate $\mu,\sigma$; treat $\varepsilon$ as independent noise.
         </div>
         <div class="step">
-          <span class="step-title">Map and gradient</span>
+          <span class="step-title">Map, estimator, chain rule</span>
           <div class="formula">$$z=g_\phi(\varepsilon;x,u)=\mu_q+\sigma_q\odot\varepsilon,\qquad\varepsilon\sim\mathcal{N}(0,I).$$</div>
           <span class="why">Affine image of a standard Gaussian is Gaussian with that mean and diagonal covariance.</span>
-          <div class="formula">$$\widehat{L}_{\mathrm{rec}}=\log p_\theta(x\mid g_\phi,u),\quad
-          \nabla_\phi\widehat{L}_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi.$$</div>
+          <p>Explicit estimator: $\widehat{L}_{\mathrm{rec}}=K^{-1}\sum_k\log p_\theta(x\mid g_\phi(\varepsilon^{(k)}),u)$.</p>
+          <p>Chain rule: $\nabla_\phi z=\nabla_\phi\mu_q+(\nabla_\phi\sigma_q)\odot\varepsilon$ (treat $\varepsilon$ as constant).</p>
+          <div class="formula">$$\nabla_\phi\widehat{L}_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi.$$</div>
+          <span class="why">$\nabla$ and $\mathbb{E}_\varepsilon$ commute because $\varepsilon$ does not depend on $\phi$ (pathwise differentiable reparameterization).</span>
         </div>
         <div class="corner">
           As $\sigma_q\to 0$, MC variance vanishes but $q$ becomes a spike. Differentiate the KL analytically, not with the same Monte Carlo.
         </div>
-        <div class="final">$z=\mu_q+\sigma_q\odot\varepsilon$; noise objective and chain-rule gradient as above.</div>
+        <div class="final">$z=\mu_q+\sigma_q\odot\varepsilon$; estimator as above; $\nabla_\phi\widehat{L}=(\partial_z\log p)\cdot\nabla_\phi g$ with $\nabla$ and $\mathbb{E}_\varepsilon$ commuting.</div>
       </div>
     </details>
   </section>
@@ -405,7 +414,7 @@
           <div class="formula">$$J_f(u)=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\qquad\det J_f=1.$$</div>
           <span class="why">Triangular determinant is the product of diagonal entries; here always $1$.</span>
           <p>If $q_\phi(z\mid x)=\mathcal{N}(0,I_2)$ (diagonal Gaussian in $z$), then</p>
-          <div class="formula">$$r(u\mid x)\propto \exp\Big(-\tfrac12\big(u_1^2+(u_2+u_1^2)^2\big)\Big).$$</div>
+          <div class="formula">$$r(u\mid x)=(2\pi)^{-1}\exp\Big(-\tfrac12\big(u_1^2+(u_2+u_1^2)^2\big)\Big).$$</div>
           <p>Expand the exponent: $(u_2+u_1^2)^2=u_2^2+2u_1^2 u_2+u_1^4$.
           The terms $u_1^4$ and $u_2 u_1^2$ mean $r$ is <em>not</em> a Gaussian density (a Gaussian in $(u_1,u_2)$ would be quadratic only).
           So the set of diagonal Gaussians in $u$ cannot represent this $r$ even though $q$ was diagonal in $z$.</p>
@@ -493,13 +502,15 @@
         <div class="think">Show coupling is a cheap bijection: identity on $A$, affine on $B$ given $A$.</div>
         <div class="example">2D: $y_1=h_1$, $y_2=h_2 e^{s(h_1)}+t(h_1)$. Know $y_1\Rightarrow h_1$; peel $t$ and divide by $e^s$.</div>
         <div class="step">
-          <span class="step-title">Inverse and triangular Jacobian</span>
+          <span class="step-title">Inverse and Jacobian block matrix</span>
           <div class="formula">$$h_A=y_A,\qquad h_B=(y_B-t(y_A))\odot\exp(-s(y_A)).$$</div>
+          <p>Order coordinates $(A,B)$. Forward Jacobian is block lower-triangular:</p>
+          <div class="formula">$$J_f=\begin{pmatrix}I_A &amp; 0\\ \ast &amp; \mathrm{diag}(e^{s(y_A)})\end{pmatrix},\qquad\log|\det J_f|=\sum_j s_j(y_A).$$</div>
           <div class="formula">$$\log p_\theta(y)=\log p_0(f^{-1}(y))-\sum_{j=1}^{d_B}s_{\theta,j}(y_A).$$</div>
-          <span class="why">Block-triangular Jacobian $\Rightarrow$ $\log|\det J|=\sum s_j(y_A)$. Det never needs dense Jacobians of the nets.</span>
+          <span class="why">Triangular det = product of diagonal $\exp(s_j)$; the $A$-block contributes $1$.</span>
         </div>
         <div class="corner">$s=(0.3,-0.5,0.1)$: $\sum s_j=-0.1$; density correction is $-\sum s=+0.1$. Sign flip trains the wrong volume.</div>
-        <div class="final">Inverse and log-density as stated; $\log|\det J|=\sum s_j(y_A)$.</div>
+        <div class="final">Inverse as stated; block-triangular $J_f$ gives $\log|\det J|=\sum s_j(y_A)$.</div>
       </div>
     </details>
 
@@ -510,12 +521,12 @@
         <div class="example">1D, $x=3$: mass is $\int_3^4 p=\int_0^1 p(3+u)\,du$.</div>
         <div class="step">
           <span class="step-title">Bin integral is a pmf</span>
-          <div class="formula">$$P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du.$$</div>
-          <span class="why">Bins $B_x=x+[0,1)^D$ cover almost all of $\mathbb{R}^D$; $\sum_x P(x)=\int p=1$.</span>
+          <div class="formula">$$P(\lfloor y\rfloor=x)=\int_{B_x}p_\theta(y)\,dy=\int_{[0,1)^D}p_\theta(x+u)\,du.$$</div>
+          <span class="why">Bins $B_x=x+[0,1)^D$ partition $\mathbb{R}^D$; by countable additivity / Tonelli, $\sum_x P(x)=\int p=1$.</span>
           <p>Density $p(x)$ is probability-per-volume at a point; mass $P(x)$ integrates the cube. In general $P(x)\ne p(x)$.</p>
         </div>
         <div class="corner">A peak near $x+0.9$ can make $P(x)$ large even if $p(x)$ at the corner is tiny.</div>
-        <div class="final">$P(x)=\int_{[0,1)^D}p(x+u)\,du$ valid pmf; density $\neq$ mass.</div>
+        <div class="final">$P(\lfloor y\rfloor=x)=\int_{B_x}p$ is a valid pmf by countable additivity; density $\neq$ mass.</div>
       </div>
     </details>
 
@@ -541,10 +552,10 @@
         <div class="think">Exact gap as a KL; specialize to uniform; write objective when $q$ is itself a conditional flow.</div>
         <div class="example">Ideal $r_\theta(u\mid x)\propto p_\theta(x+u)$ on the bin — bound tight when $q=r$.</div>
         <div class="step">
-          <span class="step-title">Gap identity and uniform</span>
-          <div class="formula">$$\log P-L_{\mathrm{DQ}}=\mathrm{KL}(q\|r_\theta),\qquad
-          L_U=\int_{[0,1)^D}\log p_\theta(x+u)\,du.$$</div>
-          <span class="why">Uniform density $1$ on the unit cube has $H=0$. Tight iff $p$ constant a.e. on the bin.</span>
+          <span class="step-title">Two-line KL expansion</span>
+          <p>With $r(u\mid x)=p(x+u)/P(x)$ on the bin:</p>
+          <div class="formula">$$\mathrm{KL}(q\|r)=\mathbb{E}_q[\log q-\log p+\log P]=\log P-L_{\mathrm{DQ}}.$$</div>
+          <p>Tight iff $q=r$. For uniform $q_U\equiv 1$: $H=0$, so $L_U=\int\log p$. Both directions: $q_U=r$ iff $p$ is constant a.e. on the bin (so $r\equiv 1$), and conversely constant $p$ makes the bound tight.</p>
         </div>
         <div class="step">
           <span class="step-title">Flow-based $q$</span>
@@ -552,7 +563,7 @@
           <span class="why">Change of variables for $\log q$. Learned $q$ can match $r$ and close the gap.</span>
         </div>
         <div class="corner">Uniform is tight only for flat density on the bin — almost never for images.</div>
-        <div class="final">Gap $=\mathrm{KL}(q\|r)$; $L_U=\int\log p$; flow objective as displayed.</div>
+        <div class="final">Gap $=\mathrm{KL}(q\|r)$; tight iff $q=r$. Uniform $L_U=\int\log p$, tight iff $p$ constant a.e. (both directions). Flow form as displayed.</div>
       </div>
     </details>
   </section>
@@ -594,11 +605,11 @@
           Hence $\log|\det J|=6\log 6\approx 6\cdot 1.7918\approx 10.75$.
         </div>
         <div class="step">
-          <span class="step-title">(a) Global invertibility and inverse map</span>
+          <span class="step-title">(a) Both directions</span>
           <p>At each site $(i,j)$, $Y_{:,i,j}=W X_{:,i,j}$.
-          The map is a block-diagonal linear operator on the vectorized tensor; each block is $W$.
-          Therefore the full transformation is invertible if and only if $\det W\neq 0$, and the inverse applies $W^{-1}$ site-wise:</p>
-          <div class="formula">$$X_{:,i,j}=W^{-1}Y_{:,i,j}\quad\text{for all }(i,j).$$</div>
+          If $\det W\neq 0$, inverse $X_{:,i,j}=W^{-1}Y_{:,i,j}$ recovers every site.
+          Conversely, if $\det W=0$, take $v\neq 0$ in $\ker W$; the constant channel field $X_{:,i,j}=v$ maps to $0$, so the layer is not injective.</p>
+          <div class="formula">$$X_{:,i,j}=W^{-1}Y_{:,i,j}\quad\text{for all }(i,j)\quad(\text{when }\det W\neq 0).$$</div>
           <span class="why">Non-invertible $W$ makes one site’s channel mixture irreversible, and the whole layer cannot be inverted — spatial independence does not help.</span>
         </div>
         <div class="step">
@@ -692,7 +703,7 @@
           If $HW=0$ (degenerate empty map) the formula gives $\log|\det J|=0$ vacuously — not an issue for real images.
           Parameterization of $W$ (LU in 5.2) must keep every $s_i\neq 0$ so $\det W\neq 0$ stays true during training.
         </div>
-        <div class="final">Invertible iff $\det W\neq 0$, with inverse $W^{-1}$ applied per spatial site; $\log|\det J|=HW\log|\det W|$ for the full $1\times 1$ convolution layer.</div>
+        <div class="final">Invertible iff $\det W\neq 0$ (both directions: kernel vector if $\det W=0$). Channels-first vectorization $\Rightarrow$ $\log|\det J|=HW\log|\det W|$.</div>
       </div>
     </details>
 

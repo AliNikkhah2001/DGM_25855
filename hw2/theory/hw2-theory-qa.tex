@@ -37,7 +37,7 @@ Using Jensen, prove \(\log p_\theta(x\mid u)\ge L(\theta,\phi;x,u)\). Independen
 We need a usable lower bound on the conditional log-likelihood. Two proofs of the same bound: Jensen on an importance-weighted expectation, and a KL expansion against the true posterior.
 \end{thinkbox}
 \begin{exbox}
-Discrete toy: \(p(x,0\mid u)=0.3\), \(p(x,1\mid u)=0.1\) so \(p(x\mid u)=0.4\), and \(q=(1/2,1/2)\). Then \(\E_q[p/q]=0.4\), while \(\E_q[\log(p/q)]\approx-1.05<\log 0.4\approx-0.916\). Jensen gap already visible.
+Discrete toy: \(p(x,0\mid u)=0.3\), \(p(x,1\mid u)=0.1\) so \(p(x\mid u)=0.4\), and \(q=(1/2,1/2)\). Then \(\E_q[p/q]=0.4\), while \(\E_q[\log(p/q)]=0.5\log 0.6+0.5\log 0.2\approx-1.06<\log 0.4\approx-0.916\). Jensen gap already visible.
 \end{exbox}
 
 \stephead{Proof A --- Jensen}
@@ -95,15 +95,20 @@ KL vanishes, \(L=\E_{p(z\mid u)}[\log p(x\mid z,u)]\), and
 \[
 \log p(x\mid u)-L=\log\E[p(x\mid z,u)]-\E[\log p(x\mid z,u)].
 \]
-\why{Jensen gap for concave \(\log\); strict unless decoder is a.s.\ constant in \(z\).}
+This is \emph{strict} Jensen: because \(\log\) is strictly concave, equality holds if and only if \(p(x\mid z,u)\) is a.s.\ constant in \(z\) under the prior. Otherwise the gap is strictly positive.
 
-\stephead{Decoder ignores \(z\)}
-If \(p(x\mid z,u)=p(x\mid u)\), Bayes yields \(p(z\mid x,u)=p(z\mid u)\). Matching \(q\) zeros both KL and gap: posterior collapse.
+\stephead{Decoder ignores \(z\) --- Bayes step}
+If \(p(x\mid z,u)=p(x\mid u)\), Bayes gives
+\[
+p(z\mid x,u)=\frac{p(x\mid z,u)\,p(z\mid u)}{p(x\mid u)}=\frac{p(x\mid u)\,p(z\mid u)}{p(x\mid u)}=p(z\mid u).
+\]
+\why{Likelihood cancels with the marginal because it does not depend on \(z\).}
+Matching \(q\) to that prior zeros both the KL and the ELBO gap: posterior collapse.
 
 \begin{cornerbox}
 Toy: \(z\sim\N(0,1)\), \(p(0\mid z)=\N(0;z,1)\) gives gap \(\approx 0.153>0\). Pitfall: zero regularization KL alone is \emph{not} collapse --- collapse needs the true posterior to equal the prior too.
 \end{cornerbox}
-\finalans{Decomposition above; matched-prior gap is Jensen; collapse when decoder ignores \(z\) and \(q\) matches the prior.}
+\finalans{\(L=\E_q[\log p(x\mid z,u)]-\KL(q\|p(z\mid u))\). Matched prior \(\Rightarrow\) strict Jensen gap unless decoder a.s.\ constant in \(z\). Decoder ignores \(z\) \(\Rightarrow\) \(p(z\mid x,u)=p(z\mid u)\); then matching \(q\) collapses the latent.}
 \end{hwsolbox}
 
 \subsection{1.3 Closed-form KL}
@@ -115,13 +120,30 @@ Diagonal Gaussians \(q=\N(\mu_q,\diag(\sigma_q^2))\), \(p=\N(\mu_p,\diag(\sigma_
 Derive \(\KL(q\|p)\) from expectations, using that diagonal Gaussians factor across coordinates.
 \end{thinkbox}
 \begin{exbox}
-1D formula: \(\KL=\log(\sigma_p/\sigma_q)+(\sigma_q^2+(\mu_q-\mu_p)^2)/(2\sigma_p^2)-1/2\), from \(\E_q[\log q-\log p]\) and \(\E_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2\).
+1D numbers: \(q=\N(0.5,1.2^2)\), \(p=\N(0,1)\) gives \(\KL=\log(1/1.2)+(1.44+0.25)/2-1/2\approx 0.223\).
 \end{exbox}
-Because densities factor, \(\KL(q\|p)=\sum_i\KL(q_i\|p_i)\). Summing the 1D formula:
+
+\stephead{Full 1-D derivation}
+Write \(\KL(q\|p)=\E_q[\log q-\log p]\). For \(q=\N(\mu_q,\sigma_q^2)\), \(p=\N(\mu_p,\sigma_p^2)\),
+\[
+\log q=-\tfrac12\log(2\pi\sigma_q^2)-\frac{(z-\mu_q)^2}{2\sigma_q^2},\qquad
+\log p=-\tfrac12\log(2\pi\sigma_p^2)-\frac{(z-\mu_p)^2}{2\sigma_p^2}.
+\]
+Taking \(\E_q\): \(\E_q[(z-\mu_q)^2]=\sigma_q^2\), and
+\[
+\E_q[(z-\mu_p)^2]=\sigma_q^2+(\mu_q-\mu_p)^2.
+\]
+\why{Expand \((z-\mu_q+\mu_q-\mu_p)^2\) and use \(\E_q[z-\mu_q]=0\).}
+Hence
+\[
+\KL=\log\frac{\sigma_p}{\sigma_q}+\frac{\sigma_q^2+(\mu_q-\mu_p)^2}{2\sigma_p^2}-\frac12.
+\]
+
+\stephead{Diagonal \(d\)-D}
+Densities factor, so \(\KL(q\|p)=\sum_i\KL(q_i\|p_i)\). Summing the 1D formula:
 \[
 \KL(q\|p)=\frac12\sum_{i=1}^d\Big(\log\frac{\sigma_{p,i}^2}{\sigma_{q,i}^2}+\frac{\sigma_{q,i}^2+(\mu_{q,i}-\mu_{p,i})^2}{\sigma_{p,i}^2}-1\Big).
 \]
-\why{Product measures: \(\log(q/p)=\sum_i\log(q_i/p_i)\).}
 For \(p=\N(0,I)\):
 \[
 \KL(q\|\N(0,I))=\frac12\sum_i\big(\mu_{q,i}^2+\sigma_{q,i}^2-1-\log\sigma_{q,i}^2\big).
@@ -129,7 +151,7 @@ For \(p=\N(0,I)\):
 \begin{cornerbox}
 Numeric: \(\mu_q=(0.5,-1)\), \(\sigma_q=(1.2,0.8)\), \(\mu_p=(0,0.2)\), \(\sigma_p=(1,1.5)\) \(\Rightarrow\) \(\KL\approx 0.7535\) (MC agrees). Standard prior: \(\approx 0.7058\).
 \end{cornerbox}
-\finalans{General diagonal sum above; standard-prior specialization with \(\mu_p=0\), \(\sigma_p=1\).}
+\finalans{1D: \(\KL=\log(\sigma_p/\sigma_q)+(\sigma_q^2+(\mu_q-\mu_p)^2)/(2\sigma_p^2)-1/2\). Diagonal: sum over coordinates. Standard prior: \(\tfrac12\sum_i(\mu_{q,i}^2+\sigma_{q,i}^2-1-\log\sigma_{q,i}^2)\).}
 \end{hwsolbox}
 
 \subsection{1.4 Reparameterization}
@@ -143,14 +165,39 @@ KL is closed form; reconstruction still needs samples. Push randomness into \(\v
 \begin{exbox}
 1D: \(z=\mu+\sigma\varepsilon\), \(\varepsilon\sim\N(0,1)\) \(\Rightarrow\) \(z\sim\N(\mu,\sigma^2)\). Differentiate \(\mu,\sigma\); treat \(\varepsilon\) as an independent input.
 \end{exbox}
-Set \(z=g_\phi(\varepsilon;x,u)=\mu_q+\sigma_q\odot\varepsilon\). Affine image of a standard Gaussian \(\Rightarrow\) \(z\sim q_\phi\).
+
+\stephead{Reparameterization map}
+Set \(z=g_\phi(\varepsilon;x,u)=\mu_q(x,u)+\sigma_q(x,u)\odot\varepsilon\) with \(\varepsilon\sim\N(0,I)\) independent of \(\phi\). Affine image of a standard Gaussian \(\Rightarrow\) \(z\sim q_\phi\).
 \why{Linear transforms of Gaussians stay Gaussian; apply coordinatewise for diagonal covariance.}
-\(\widehat L_{\mathrm{rec}}=\log p_\theta(x\mid g_\phi,u)\), and
-\(\nabla_\phi\widehat L_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi\).
+
+\stephead{Explicit Monte Carlo estimator}
+With \(\varepsilon^{(k)}\sim\N(0,I)\) i.i.d.,
+\[
+\widehat L_{\mathrm{rec}}=\frac1K\sum_{k=1}^K\log p_\theta\bigl(x\mid g_\phi(\varepsilon^{(k)};x,u),u\bigr)
+\]
+estimates \(\E_{q_\phi}[\log p_\theta(x\mid z,u)]\).
+
+\stephead{Chain rule for \(\nabla_\phi z\)}
+Write \(z=g_\phi(\varepsilon)\). Then
+\[
+\nabla_\phi z=\nabla_\phi\mu_q+(\nabla_\phi\sigma_q)\odot\varepsilon
+\]
+(coordinatewise), treating \(\varepsilon\) as constant w.r.t.\ \(\phi\).
+
+\stephead{Why \(\nabla\) and \(\E\) commute}
+Because \(\varepsilon\) does not depend on \(\phi\),
+\[
+\nabla_\phi\E_\varepsilon\bigl[\log p_\theta(x\mid g_\phi(\varepsilon),u)\bigr]
+=\E_\varepsilon\bigl[\nabla_\phi\log p_\theta(x\mid g_\phi(\varepsilon),u)\bigr]
+=\E_\varepsilon\bigl[(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi\bigr],
+\]
+assuming dominated convergence / finite moments so differentiation under the integral is legal.
+\why{Pushing randomness into \(\varepsilon\) makes the map \(\phi\mapsto\log p(x\mid g_\phi)\) differentiable pathwise; no score-function \(\nabla\log q\) term appears.}
+
 \begin{cornerbox}
 As \(\sigma_q\to 0\), MC variance vanishes but \(q\) becomes a spike (often a bad approximate posterior). Differentiate the KL analytically, not with the same MC.
 \end{cornerbox}
-\finalans{\(z=\mu_q+\sigma_q\odot\varepsilon\); \(\widehat L_{\mathrm{rec}}=\log p(x\mid z,u)\); chain rule as above.}
+\finalans{\(z=\mu_q+\sigma_q\odot\varepsilon\); estimator \(\widehat L_{\mathrm{rec}}=K^{-1}\sum_k\log p(x\mid g_\phi(\varepsilon^{(k)}),u)\); \(\nabla_\phi\widehat L=(\partial_z\log p)\cdot\nabla_\phi g\) with \(\nabla\) and \(\E_\varepsilon\) commuting because \(\varepsilon\perp\phi\).}
 \end{hwsolbox}
 
 \section{Problem 2. Hierarchical VAEs}
@@ -167,22 +214,35 @@ Same KL-gap as 1.1 with latent pair \((z_1,z_2)\); unpack into reconstruction mi
 \begin{exbox}
 Think of \(z_2\) as a hyper-latent talking to \(x\) only through \(z_1\). No \(z_2\) \(\Rightarrow\) ordinary one-layer ELBO on \(z_1\).
 \end{exbox}
-Bayes rearrange:
+\stephead{KL gap identity}
+Bayes rearrange (same as 1.1 with \(z\leftarrow(z_1,z_2)\)):
 \[
 \log p(x)=L_H+\KL\big(q(z_1,z_2\mid x)\|p(z_1,z_2\mid x)\big),\quad
-L_H=\E_q\Big[\log\frac{p(x,z_1,z_2)}{q}\Big].
+L_H=\E_q\Big[\log\frac{p(x,z_1,z_2)}{q(z_1,z_2\mid x)}\Big].
 \]
-\why{Identical to Proof B in 1.1 with \(z\leftarrow(z_1,z_2)\).}
-Expand using \(p(x\mid z_1,z_2)=p(x\mid z_1)\):
+
+\stephead{Three-term \(L_H\) via the tower property}
+Factor \(p(x,z_1,z_2)=p(x\mid z_1)p(z_1\mid z_2)p(z_2)\) and \(q=q(z_2\mid x)q(z_1\mid z_2,x)\). Then
+\begin{align*}
+L_H
+&=\E_q[\log p(x\mid z_1)]+\E_q[\log p(z_2)-\log q(z_2\mid x)]\\
+&\qquad+\E_q[\log p(z_1\mid z_2)-\log q(z_1\mid z_2,x)].
+\end{align*}
+The middle term is \(-\KL(q(z_2\mid x)\|p(z_2))\). For the last term, condition on \(z_2\) first (tower property):
+\[
+\E_q[\log p(z_1\mid z_2)-\log q(z_1\mid z_2,x)]
+=-\E_{q(z_2\mid x)}\big[\KL(q(z_1\mid z_2,x)\|p(z_1\mid z_2))\big].
+\]
+\why{Inner expectation is a KL in \(z_1\) for fixed \(z_2\); the outer average is under the variational marginal \(q(z_2\mid x)\).}
+Hence
 \[
 L_H=\E_q[\log p(x\mid z_1)]-\KL(q(z_2\mid x)\|p(z_2))
 -\E_{q(z_2\mid x)}\big[\KL(q(z_1\mid z_2,x)\|p(z_1\mid z_2))\big].
 \]
-\why{Condition on \(z_2\) first: inner KL in \(z_1\), then average under variational marginal \(q(z_2\mid x)\).}
 \begin{cornerbox}
 If \(q(z_1\mid z_2,x)=p(z_1\mid z_2)\) on the support of \(q(z_2\mid x)\), the nested KL vanishes.
 \end{cornerbox}
-\finalans{Identity and three-term \(L_H\) as displayed; gap is the joint posterior KL.}
+\finalans{\(\log p=L_H+\KL(q\|p(\cdot\mid x))\) with the three-term \(L_H\) above (tower property averages the inner KL under \(q(z_2\mid x)\)).}
 \end{hwsolbox}
 
 \subsection{2.2 Marginal priors}
@@ -196,22 +256,38 @@ Relate hierarchical ELBO to a one-layer ELBO on \(z_1\), then give a variational
 \begin{exbox}
 Rewrite the same joint \(q\) as \(q(z_1\mid x)q(z_2\mid z_1,x)\) --- same joint, other bookkeeping.
 \end{exbox}
-With \(L_M=\E_{q(z_1)}[\log p(x\mid z_1)]-\KL(q(z_1\mid x)\|p(z_1))\), expand \(L_H\) using \(p(z_1,z_2)=p(z_1)p(z_2\mid z_1)\):
-\[
-L_H=L_M-\E_{q(z_1\mid x)}\big[\KL(q(z_2\mid z_1,x)\|p(z_2\mid z_1))\big]\le L_M.
-\]
-\why{Leftover after matching reconstruction and the \(z_1\) KL is a conditional KL in \(z_2\).}
-Equality iff \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) \(q(z_1)\)-a.e.; that conditional maximizes \(L_H\) for fixed \(q(z_1\mid x)\).
 
-For auxiliary \(r(z_2\mid z_1)\), expand \(\KL(r\|p(z_2\mid z_1))\) and rearrange:
+\stephead{Define the variational factors}
+Write \(q(z_1,z_2\mid x)=q(z_1\mid x)\,q(z_2\mid z_1,x)\). Define the one-layer ELBO on \(z_1\) by
+\[
+L_M=\E_{q(z_1\mid x)}[\log p(x\mid z_1)]-\KL\big(q(z_1\mid x)\|p(z_1)\big).
+\]
+
+\stephead{Algebra \(L_H=L_M-\E[\KL]\)}
+Expand \(L_H=\E_q[\log p(x\mid z_1)+\log p(z_1,z_2)-\log q(z_1,z_2\mid x)]\) with \(p(z_1,z_2)=p(z_1)p(z_2\mid z_1)\):
+\begin{align*}
+L_H
+&=\E_{q(z_1)}[\log p(x\mid z_1)]-\KL(q(z_1\mid x)\|p(z_1))\\
+&\qquad-\E_{q(z_1\mid x)}\big[\KL(q(z_2\mid z_1,x)\|p(z_2\mid z_1))\big]\\
+&=L_M-\E_{q(z_1\mid x)}\big[\KL(q(z_2\mid z_1,x)\|p(z_2\mid z_1))\big].
+\end{align*}
+\why{Leftover after matching reconstruction and the \(z_1\) KL is a conditional KL in \(z_2\).}
+Since that KL is \(\ge 0\), \(L_H\le L_M\), with equality iff \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\) \(q(z_1)\)-a.e. For fixed \(q(z_1\mid x)\), that conditional maximizes \(L_H\).
+
+\stephead{Variational \(\log p(z_1)\) (sup argument)}
+For auxiliary \(r(z_2\mid z_1)\), expand \(\KL(r\|p(z_2\mid z_1))\):
 \[
 \log p(z_1)=\E_r[\log p(z_1\mid z_2)]-\KL(r\|p(z_2))+\KL(r\|p(z_2\mid z_1)).
 \]
-Drop the nonnegative leftover: \(\log p(z_1)=\sup_r\{\E_r[\log p(z_1\mid z_2)]-\KL(r\|p(z_2))\}\), attained at \(r=p(z_2\mid z_1)\).
+Drop the nonnegative leftover:
+\[
+\log p(z_1)=\sup_r\bigl\{\E_r[\log p(z_1\mid z_2)]-\KL(r\|p(z_2))\bigr\},
+\]
+attained at \(r=p(z_2\mid z_1)\).
 \begin{cornerbox}
 A bad auxiliary \(r\) underestimates \(\log p(z_1)\) --- same energy as a loose ELBO.
 \end{cornerbox}
-\finalans{\(L_H=L_M-\E[\KL]\le L_M\); variational \(\log p(z_1)\) as the displayed supremum.}
+\finalans{With \(q=q(z_1\mid x)q(z_2\mid z_1,x)\): \(L_H=L_M-\E_{q(z_1)}[\KL(q(z_2\mid z_1,x)\|p(z_2\mid z_1))]\le L_M\); \(\log p(z_1)=\sup_r\{\E_r[\log p(z_1\mid z_2)]-\KL(r\|p(z_2))\}\).}
 \end{hwsolbox}
 
 \section{Problem 3. Flow-based priors}
@@ -227,7 +303,7 @@ A \textbf{normalizing flow} is a bijection with tractable Jacobian; we sample \(
 Substitute the change-of-variables formula for \(\log p_\psi\) into \(\KL(q\|p_\psi)\).
 \end{thinkbox}
 \begin{exbox}
-\textbf{1D numbers:} \(p_0=\mathcal{N}(0,1)\), \(f(u)=2u\), so \(|f'|=2\) and \(\log p_\psi(z)=\log p_0(z/2)-\log 2\) at \(z=2f(u)\).
+\textbf{1D numbers:} \(p_0=\mathcal{N}(0,1)\), \(z=f(u)=2u\), so \(|f'|=2\) and \(\log p_\psi(z)=\log p_0(z/2)-\log 2\).
 \textbf{2D:} \(f(u_1,u_2)=(2u_1,u_2)\) has \(J_f=\mathrm{diag}(2,1)\), so an extra \(-\log 2\) in \(\log p_\psi\) vs.\ \(\log p_0\) on the first coordinate direction.
 \end{exbox}
 Flows make \(p_\psi\) expressive while \(p_0\) stays easy to sample --- the KL regularizer now trains \(\psi\) to reshape prior volume.
@@ -261,21 +337,34 @@ Variational KL matches after pushing \(q\) to \(u\)-space --- but restricted fam
 \begin{exbox}
 \textbf{1D KL invariance:} for \(f(u)=2u\), pushforward densities \(\tilde q,\tilde p\) satisfy \(\KL(\tilde q\|\tilde p)=\KL(q\|p)\) because Jacobians cancel in \(\log(\tilde q/\tilde p)\).
 \end{exbox}
+\stephead{Equivalent generative model}
 \(\tilde p(x\mid u)=p(x\mid f(u))\) gives \(\int \tilde p\,p_0\,du=\int p(x\mid z)p_\psi(z)\,dz\).
 \why{Substitute \(z=f(u)\); \(p_0\,du=p_\psi\,dz\).}
-\(r(u\mid x)=q(f(u)\mid x)\,|\det J_f(u)|\) and \(\KL(q\|p_\psi)=\KL(r\|p_0)\);
-\why{Same cancellation as the 1D warm-up in \(d\)D; \(\log p(x\mid z)=\log \tilde p(x\mid u)\) along \(z=f(u)\).}
 
-Counterexample: \(f(u_1,u_2)=(u_1,u_2+u_1^2)\),
+\stephead{Derive \(r(u\mid x)\)}
+Push \(q(z\mid x)\) through \(z=f(u)\):
+\[
+r(u\mid x)=q\bigl(f(u)\mid x\bigr)\,|\det J_f(u)|.
+\]
+\why{Change of variables for densities: multiply by the absolute Jacobian.}
+
+\stephead{Equal KL and reconstruction}
+Along \(z=f(u)\), \(\log p(x\mid z)=\log\tilde p(x\mid u)\). The Jacobians cancel in \(\log(q/p_\psi)\) vs.\ \(\log(r/p_0)\), so \(\KL(q\|p_\psi)=\KL(r\|p_0)\). Hence the two ELBOs match for unrestricted variational families.
+
+\stephead{Counterexample (exact density, not ``\(\propto\)'')}
+Take \(f(u_1,u_2)=(u_1,u_2+u_1^2)\),
 \[
 J_f=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\quad\det J_f=1.
 \]
-With \(q=\mathcal{N}(0,I_2)\), \(r(u)\propto\exp(-\tfrac12(u_1^2+(u_2+u_1^2)^2))\).
+With \(q=\mathcal{N}(0,I_2)\),
+\[
+r(u)=(2\pi)^{-1}\exp\bigl(-\tfrac12\bigl(u_1^2+(u_2+u_1^2)^2\bigr)\bigr).
+\]
 Expand \((u_2+u_1^2)^2\): terms \(u_1^4, u_2 u_1^2\) \(\Rightarrow\) not Gaussian, hence not diagonal Gaussian in \(u\).
 \begin{cornerbox}
 Same \(p(x)\) and ELBO for unrestricted \(q\); ``best diagonal \(q\) in \(z\)-space'' \(\neq\) ``best diagonal \(q\) in \(u\)-space.'' Support must stay inside the bijective region of \(f\).
 \end{cornerbox}
-\finalans{Same \(p(x)\); \(\KL(q\|p_\psi)=\KL(r\|p_0)\); \(f(u_1,u_2)=(u_1,u_2+u_1^2)\) breaks diagonal-Gaussian equivalence.}
+\finalans{Same \(p(x)\); \(r(u\mid x)=q(f(u)\mid x)|\det J_f(u)|\); \(\KL(q\|p_\psi)=\KL(r\|p_0)\) and reconstructions match; \(r(u)=(2\pi)^{-1}\exp(-\tfrac12(u_1^2+(u_2+u_1^2)^2))\) is not diagonal Gaussian.}
 \end{hwsolbox}
 
 \section{Problem 4. Normalizing flows}
@@ -292,13 +381,20 @@ Show coupling is a cheap bijection: identity on \(A\), affine on \(B\) given \(A
 2D: \(y_1=h_1\), \(y_2=h_2 e^{s(h_1)}+t(h_1)\). Know \(y_1\Rightarrow h_1\); peel \(t\) and divide by \(e^s\).
 \end{exbox}
 Inverse: \(h_A=y_A\), \(h_B=(y_B-t(y_A))\odot\exp(-s(y_A))\).
-Jacobian block-triangular \(\Rightarrow\) \(\log|\det J|=\sum_j s_j(y_A)\).
-\why{Triangular det = product of diagonal \(\exp(s_j)\).}
+
+\stephead{Jacobian block matrix}
+Order coordinates as \((A,B)\). The forward map \(h\mapsto y\) has Jacobian
+\[
+J_f=\begin{pmatrix}I_A & 0\\ \partial_A(e^{s}\odot h_B+t) & \diag(e^{s(y_A)})\end{pmatrix},
+\]
+block lower-triangular. Hence \(\det J_f=\prod_j e^{s_j(y_A)}\) and \(\log|\det J_f|=\sum_j s_j(y_A)\).
+\why{Triangular det = product of diagonal blocks; the \(A\)-block contributes \(1\).}
+
 Hence \(\log p_\theta(y)=\log p_0(f^{-1}(y))-\sum_j s_j(y_A)\). Det never needs dense Jacobians of the nets --- only the diagonal scale.
 \begin{cornerbox}
 \(s=(0.3,-0.5,0.1)\): \(\sum s_j=-0.1\); density correction is \(-\sum s=+0.1\). Sign flip trains wrong volume.
 \end{cornerbox}
-\finalans{Inverse and log-density as stated; \(\log|\det J|=\sum s_j(y_A)\).}
+\finalans{Inverse as stated; block-triangular \(J_f\) gives \(\log|\det J|=\sum s_j(y_A)\); \(\log p_\theta(y)=\log p_0(f^{-1})-\sum s_j\).}
 \end{hwsolbox}
 
 \subsection{4.2 Continuous to discrete}
@@ -312,13 +408,20 @@ Pixels are integers; integrate the continuous density over each unit-cube quanti
 \begin{exbox}
 1D, \(x=3\): mass is \(\int_3^4 p=\int_0^1 p(3+u)\,du\).
 \end{exbox}
-Bins \(B_x=x+[0,1)^D\) partition \(\R^D\) (up to null boundaries). Flooring \(y\) gives the displayed integral. Nonnegativity from \(p\ge 0\); \(\sum_x P(x)=\int p=1\).
-\why{Bins cover almost all of \(\R^D\).}
+Bins \(B_x=x+[0,1)^D\) partition \(\R^D\) (up to null boundaries). Flooring \(y\) gives
+\[
+P\bigl(\lfloor y\rfloor=x\bigr)=\int_{B_x}p_\theta(y)\,dy=\int_{[0,1)^D}p_\theta(x+u)\,du.
+\]
+Nonnegativity from \(p\ge 0\). Countable additivity / partition of \(\R^D\):
+\[
+\sum_{x\in\Z^D}P(x)=\sum_x\int_{B_x}p=\int_{\R^D}p=1.
+\]
+\why{Bins cover almost all of \(\R^D\); interchange sum and integral by nonnegativity (Tonelli).}
 Density \(p(x)\) is probability-per-volume at a point; mass \(P(x)\) integrates the cube. In general \(P(x)\ne p(x)\).
 \begin{cornerbox}
 A peak near \(x+0.9\) can make \(P(x)\) large even if \(p(x)\) at the corner is tiny.
 \end{cornerbox}
-\finalans{\(P(x)=\int_{[0,1)^D}p(x+u)\,du\) valid pmf; density \(\neq\) mass.}
+\finalans{\(P(\lfloor y\rfloor=x)=\int_{B_x}p=\int_{[0,1)^D}p(x+u)\,du\) is a valid pmf by countable additivity; density \(\neq\) mass.}
 \end{hwsolbox}
 
 \subsection{4.3 Variational dequantization}
@@ -352,8 +455,19 @@ Exact gap as a KL; specialize to uniform; write objective when \(q\) is itself a
 \begin{exbox}
 Ideal \(r_\theta(u\mid x)\propto p_\theta(x+u)\) on the bin --- bound tight when \(q=r\).
 \end{exbox}
-Expand \(\KL(q\|r)=\log P-L_{\mathrm{DQ}}\). Tight iff \(q=r\).
-Uniform \(q_U\equiv 1\): \(H=0\), so \(L_U=\int_{[0,1)^D}\log p(x+u)\,du\); tight iff \(p\) constant a.e.\ on the bin.
+\stephead{Two-line KL expansion}
+With \(r(u\mid x)=p(x+u)/P(x)\) on the bin,
+\begin{align*}
+\KL(q\|r)
+&=\E_q[\log q-\log p(x+u)+\log P]
+=\log P-\E_q[\log(p/q)]
+=\log P-L_{\mathrm{DQ}}.
+\end{align*}
+
+\stephead{Tight iff (both directions)}
+\(\KL(q\|r)=0\) iff \(q=r\) a.e.\ on the bin. For uniform \(q_U\equiv 1\): \(H=0\), so \(L_U=\int_{[0,1)^D}\log p(x+u)\,du\). Then \(q_U=r\) iff \(p(x+u)\) is constant a.e.\ on the bin (so \(r\equiv 1\)). Conversely, if \(p\) is constant a.e.\ on the bin then \(r=q_U\) and the bound is tight.
+
+\stephead{Flow dequantization}
 Flow \(u=g_\phi(\varepsilon;x)\):
 \[
 L_{\mathrm{DQ}}=\E_{\varepsilon\sim p_0}\big[\log p(x+g)+\log|\det J_g|-\log p_0(\varepsilon)\big].
@@ -363,7 +477,7 @@ Learned \(q\) can match \(r\) and close the gap; uniform generally cannot.
 \begin{cornerbox}
 Uniform tight only for flat density on the bin --- almost never for images.
 \end{cornerbox}
-\finalans{Gap \(=\KL(q\|r)\); \(L_U=\int\log p\); flow objective as displayed.}
+\finalans{\(\log P-L_{\mathrm{DQ}}=\KL(q\|r)\); tight iff \(q=r\). Uniform: \(L_U=\int\log p\), tight iff \(p\) constant a.e.\ on the bin (both directions). Flow form as displayed.}
 \end{hwsolbox}
 
 \section{Problem 5. Glow \(1\times 1\) convolutions}
@@ -381,16 +495,19 @@ Pixels are independent; only \(C\)-vectors at each \((i,j)\) transform as \(y=Wx
 At one site, invertible iff \(\det W\neq 0\).
 \textbf{Numeric:} \(W=\begin{pmatrix}2&1\\0&3\end{pmatrix}\), \(\det W=6\), \(HW=6\) sites \(\Rightarrow\log|\det J|=6\log 6\approx 10.75\).
 \end{exbox}
-(a) Global map invertible iff \(\det W\neq 0\); inverse \(X_{:,i,j}=W^{-1}Y_{:,i,j}\).
-\why{One bad \(W\) breaks every site simultaneously.}
-(b) Vectorized Jacobian \(J=\mathrm{diag}(W,\ldots,W)\) with \(HW\) blocks:
-\(\det J=(\det W)^{HW}\), \(\log|\det J|=HW\log|\det W|\).
-\why{Block-diagonal determinant is product of block dets.}
+\stephead{(a) Both directions}
+If \(\det W\neq 0\), then \(W^{-1}\) exists and \(X_{:,i,j}=W^{-1}Y_{:,i,j}\) recovers every site. Conversely, if \(\det W=0\), take \(v\neq 0\) in \(\ker W\); the constant channel field \(X_{:,i,j}=v\) for all sites maps to \(0\), so the layer is not injective (hence not invertible). One bad \(W\) breaks every site simultaneously.
+
+\stephead{(b) Vectorization convention}
+Stack channels-first spatial sites into a vector of length \(CHW\). Under that convention the Jacobian is block-diagonal \(J=\mathrm{diag}(W,\ldots,W)\) with \(HW\) copies of \(W\):
+\[
+\det J=(\det W)^{HW},\qquad\log|\det J|=HW\log|\det W|.
+\]
+\why{Block-diagonal determinant is the product of block dets.}
 \begin{cornerbox}
-\(\det W=0\) makes the layer non-invertible everywhere.
 LU training (5.2) must keep every \(s_i\neq 0\) so \(\det W\neq 0\).
 \end{cornerbox}
-\finalans{Iff \(\det W\neq 0\); \(\log|\det J|=HW\log|\det W|\).}
+\finalans{Invertible iff \(\det W\neq 0\) (both directions: kernel vector if \(\det W=0\)). With channels-first vectorization, \(\log|\det J|=HW\log|\det W|\).}
 \end{hwsolbox}
 
 \subsection{5.2 LU parameterization}

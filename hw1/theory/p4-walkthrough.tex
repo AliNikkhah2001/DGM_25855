@@ -115,7 +115,7 @@ Imagine $D=2$. To \emph{sample} $x_2$ I need $p(x_2\given x_1)$, so I must draw 
 \end{exbox}
 
 \stephead{Step 1 (sampling is a chain).}
-Autoregressive sampling draws $x_1$, then $x_2\sim p(\cdot\given x_1)$, then $x_3\sim p(\cdot\given x_1,x_2)$, and so on. The hidden input $a_d$ depends on $x_{<d}$, which are random outcomes not known ahead of time.
+Autoregressive sampling draws $x_1$, then $x_2\sim p(\cdot\given x_1)$, then $x_3\sim p(\cdot\given x_1,x_2)$, and so on. The reason sampling cannot parallelize: the draw $\hat x_d$ waits for $\hat x_{d-1}$ (and the rest of the realized past)---the conditional $p(x_d\mid x_{<d})$ is undefined until those values exist. The hidden input $a_d$ depends on $x_{<d}$, which are random outcomes not known ahead of time.
 \why{Parallel RNG would need future bits before their distribution is defined---that violates the factorization.}
 
 \stephead{Step 2 (recursion saves work, not order).}
@@ -130,7 +130,7 @@ Parallel density evaluation assumes a fixed complete vector. If coordinates are 
 \end{cornerbox}
 
 \finalans{
-Sampling stays sequential because each draw $x_d$ needs the realized past $x_{<d}$; the recursive $a_d$ update only reduces redundant multiplications, not that dependence. For a fixed $x$, all $x_k$ are known, so all conditionals (and $\log p(x)$ terms) can be evaluated in parallel across coordinates.
+Sampling stays sequential because $\hat x_d$ waits for $\hat x_{d-1}$ (and $x_{<d}$); the recursive $a_d$ update only reduces redundant multiplications, not that dependence. For a fixed $x$, all $x_k$ are known, so all conditionals (and $\log p(x)$ terms) can be evaluated in parallel across coordinates.
 }
 
 \end{hwsolbox}
@@ -208,20 +208,24 @@ With a Gaussian prior $\theta\sim\N(0,\tau^2 I)$ on all weights, the negative lo
 \[
 J(\theta)=\sum_{n=1}^N L(x^{(n)};\theta)+\frac{1}{2\tau^2}\lVert\theta\rVert^2.
 \]
-Its gradient adds $\theta/\tau^2$ to the data gradient---L2 weight decay with coefficient $1/\tau^2$.
+Its gradient adds $\theta/\tau^2$ to the summed data gradient. If one instead optimizes the \emph{average} NLL $N^{-1}\sum_n L_n$, the same prior contributes weight decay with coefficient
+\[
+\gamma=\frac{1}{\tau^2 N}.
+\]
+\why{Divide the MAP objective by $N$: the quadratic prior term becomes $\gamma\|\theta\|^2/2$ with $\gamma=1/(\tau^2 N)$.}
 
 \stephead{Step 3 (sign flips for odd $\tanh$).}
-$\tanh$ is odd: $\tanh(-u)=-\tanh(u)$. Flip $c_j\leftarrow\varepsilon_j c_j$, row $W_{j,:}\leftarrow\varepsilon_j W_{j,:}$, and every $(v_d)_j\leftarrow\varepsilon_j(v_d)_j$ with $\varepsilon_j=\pm 1$. Then $a_{d,j}$ and $h_{d,j}$ flip sign together, so each product $(v_d)_j h_{d,j}$ is unchanged, hence every logit and $p_\theta$ is unchanged.
+$\tanh$ is odd: $\tanh(-u)=-\tanh(u)$. Flip $c_j\leftarrow\varepsilon_j c_j$, row $W_{j,:}\leftarrow\varepsilon_j W_{j,:}$, and every $(v_d)_j\leftarrow\varepsilon_j(v_d)_j$ with $\varepsilon_j=\pm 1$. Then $a_{d,j}$ and $h_{d,j}$ flip sign together, so each product $(v_d)_j h_{d,j}$ is unchanged, hence every logit and $p_\theta$ is unchanged. There are $2^{D_h}$ independent sign patterns.
 
 \stephead{Step 4 (permutations and count).}
-Permuting hidden units jointly permutes coordinates of $c$, rows of $W$, and coordinates of every $v_d$; again every $v_d^\top h_d$ is unchanged. With independent sign choices per unit, the group has order $2^{D_h}$; with permutations, order $D_h!\,2^{D_h}$. For generic $\theta$ (no zero rows, no duplicate rows up to sign) these are distinct parameter vectors in the same likelihood fiber. $\tanh$ has no continuous scale symmetry: scaling $a$ does \emph{not} pass through $\tanh$ like it does through ReLU.
+Permuting hidden units jointly permutes coordinates of $c$, rows of $W$, and coordinates of every $v_d$; again every $v_d^\top h_d$ is unchanged. There are $D_h!$ permutations. Combining with signs, the symmetry group has order $D_h!\,2^{D_h}$. For generic $\theta$ (no zero rows, no duplicate rows up to sign) these are distinct parameter vectors in the same likelihood fiber. $\tanh$ has no continuous scale symmetry: scaling $a$ does \emph{not} pass through $\tanh$ like it does through ReLU.
 
 \begin{cornerbox}
 Dead hidden units ($W_{j,:}=0$) make some sign flips invisible---the ``fiber size'' bound is really about generic parameters, not every checkpoint you might train.
 \end{cornerbox}
 
 \finalans{
-Define $S_k=\sum_{d>k}g_d$ via the backward recurrence; then $\partial L/\partial W_{:,k}=x_k S_k$ in $O(DD_h)$. MAP adds $\theta/\tau^2$ to the gradient. Independent per-unit sign flips and permutations of hidden units leave $p_\theta$ fixed, giving (at least) $D_h!\,2^{D_h}$ equivalent parameters generically.
+Define $S_k=\sum_{d>k}g_d$ via the backward recurrence; then $\partial L/\partial W_{:,k}=x_k S_k$ in $O(DD_h)$. MAP / average-NLL weight decay uses $\gamma=1/(\tau^2 N)$. Sign flips ($2^{D_h}$) and permutations ($D_h!$) leave $p_\theta$ fixed, giving $D_h!\,2^{D_h}$ equivalent parameters generically.
 }
 
 \end{hwsolbox}

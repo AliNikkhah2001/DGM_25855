@@ -236,14 +236,14 @@ Summing over $k$ gives $\alpha=N_i(c)$, hence $q_k=N_i(c,k)/N_i(c)$.
 \why{This is the unique interior maximizer because the log is strictly concave in $q$ on the simplex.}
 
 \stephead{Connection to 3.2}
-Let $\hat p$ be the empirical distribution on sequences. Minimizing $\KL(\hat p\|q)$ over the model class picks the same conditionals by the projection formula of 3.2 applied to $\hat p$. Contexts never seen have no data constraint---they stay unidentified.
+Let $\hat p$ be the empirical distribution on sequences. Minimizing $\KL(\hat p\|q)$ over the model class picks the same conditionals by the projection formula of 3.2 applied to $\hat p$. Contexts never seen have no data constraint---they stay unidentified: for $N_i(c)=0$, every row on the simplex is an MLE (the data likelihood does not depend on that row). Those unseen-context rows are therefore arbitrary.
 
 \begin{cornerbox}
-If $N_i(c)=0$, the MLE of that row is undefined (any probability vector is equally good on the support of the data).
+If $N_i(c)=0$, the MLE of that row is undefined as a unique value---any probability vector is equally good on the support of the data.
 \end{cornerbox}
 
 \finalans{
-$\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$ for every observed $(i,c)$; this is the MLE and equals the KL projection of $\hat p$ onto $Q_m^{\mathrm{nh}}$.
+$\hat q_i(k\mid c)=N_i(c,k)/N_i(c)$ for every observed $(i,c)$; this is the MLE and equals the KL projection of $\hat p$ onto $Q_m^{\mathrm{nh}}$. For unseen contexts ($N_i(c)=0$), the corresponding rows are arbitrary (any simplex vector is MLE).
 }
 \end{hwsolbox}
 
@@ -473,16 +473,16 @@ Z=\sum_{x_1,x_2}q(x_1,x_2)=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1).
 
 \why{Cross-terms $(\theta_0-\theta_1)(\varphi_0-\varphi_1)$ measure mismatch between how each variable ``wants'' to follow the other.}
 
-So $Z\equiv 1$ for all parameters iff $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$---at least one conditional ignores its parent.
+So $Z=1$ for all parameters iff $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$---at least one conditional ignores its parent. Equivalently: $Z=1$ precisely when the product of the two cyclic tables already sums to one without an extra normalizer.
 
 \stephead{MLE issue}
 The true likelihood is $q(x)/Z(\theta)$. Dropping $Z$ and maximizing $\sum\log q(x)$ is a different objective: the gradient misses $-\nabla\log Z$, so critical points need not balance observed counts. Parameters stay tied through $Z$ in a way a DAG factorization would have separated into independent tables.
 
 \begin{cornerbox}
-If $\theta_0=\theta_1$, the cycle degenerates to $x_1$ independent of $x_2$ given the table---one direction becomes Markov in name only.
+If $\theta_0=\theta_1$, the cycle degenerates to $x_1$ independent of $x_2$ given the table---one direction becomes Markov in name only. That is exactly when $Z=1$ for every $\varphi$.
 \end{cornerbox}
 
 \finalans{
-$Z=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1)$; proper pmf only if $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$. Otherwise MLE must include $\log Z$; omitting it yields the wrong score and coupled parameters.
+$Z=1+(\theta_0-\theta_1)(\varphi_0-\varphi_1)$. We have $Z=1$ (proper pmf without renormalization) iff $\theta_0=\theta_1$ or $\varphi_0=\varphi_1$. Otherwise MLE must include $\log Z$; omitting it yields the wrong score and coupled parameters.
 }
 \end{hwsolbox}

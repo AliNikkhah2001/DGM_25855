@@ -607,15 +607,31 @@ def receptive_field_ok(model, device, row=14, col=14):
 def visualize_receptive_field(model, device):
     ok, grad, leak, past = receptive_field_ok(model, device)
     path = os.path.join(OUT_DIR, "receptive_field.png")
+    row = col = 14
+    future = torch.zeros_like(grad, dtype=torch.bool)
+    future[row + 1 :, :] = True
+    future[row, col:] = True
+    past_mask = ~future
+    active_past = int((grad[past_mask] > 1e-12).sum().item())
+    past_count = int(past_mask.sum().item())
     plt.figure(figsize=(4, 4))
     plt.imshow(grad.numpy(), cmap="magma")
     plt.scatter([14], [14], c="cyan", s=12)
-    plt.title("receptive field at (14, 14)" + (" OK" if ok else " LEAK"))
+    plt.title(f"RF (14,14) {active_past}/{past_count} past" + (" OK" if ok else " LEAK"))
     plt.colorbar()
     plt.tight_layout()
     plt.savefig(path, dpi=140)
     plt.close()
-    return {"ok": ok, "max_future_grad": leak, "past_grad_sum": past, "path": path, "grad": grad}
+    return {
+        "ok": ok,
+        "max_future_grad": leak,
+        "past_grad_sum": past,
+        "path": path,
+        "grad": grad,
+        "active_past": active_past,
+        "past_count": past_count,
+        "inactive_past": past_count - active_past,
+    }
 
 
 @torch.no_grad()

@@ -1,6 +1,6 @@
 # Homework 2 — theory walkthrough (canonical index)
 
-Deep-teaching exports for HW2 theory (Problems 1–5). Problem 3 and 5 subparts were expanded to ≥400 stripped Latin words per subpart (Dec 2025 pass).
+Deep-teaching exports for HW2 theory (Problems 1–5). Prove spots expanded per TA feedback (toy −1.06, strict Jensen + Bayes, full 1-D KL, reparameterization estimator, tower-property ELBO, exact pushforward density, Jacobian blocks, dequantization KL both directions, Glow kernel argument).
 
 | Deliverable | Path |
 |---|---|

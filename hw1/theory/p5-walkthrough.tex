@@ -508,11 +508,16 @@ Think of $L(\mu_1,\mu_2)=-\log(e^{-\mu_1^2/2}+e^{-\mu_2^2/2})$ with $C=2$, $x=0$
 \end{exbox}
 
 \stephead{Step 1 (non-convex example).}
-$C=2$, one observation $x=0$, $\pi=(1/2,1/2)$, $s_1=s_2=0$, free means. Up to a constant,
+$C=2$, one observation $x=0$, $\pi=(1/2,1/2)$, $s_1=s_2=0$, free means. The true mixture NLL is
+\[
+L_{\mathrm{true}}(\mu_1,\mu_2)=-\log\Bigl(\tfrac12\cdot\tfrac{1}{\sqrt{2\pi}}\bigl(e^{-\mu_1^2/2}+e^{-\mu_2^2/2}\bigr)\Bigr)
+=\log\bigl(2\sqrt{2\pi}\bigr)-\log\bigl(e^{-\mu_1^2/2}+e^{-\mu_2^2/2}\bigr).
+\]
+Working up to the additive constant $\log(2\sqrt{2\pi})\approx 1.612$, one studies
 \[
 L(\mu_1,\mu_2)=-\log\bigl(e^{-\mu_1^2/2}+e^{-\mu_2^2/2}\bigr).
 \]
-At $(0,3)$ and $(3,0)$, $L=-\log(1+e^{-4.5})\approx -0.0111$. At midpoint $(1.5,1.5)$, $L=-\log(2e^{-1.125})\approx 0.4319$, which exceeds the average of the endpoints. The graph lies above the chord $\Rightarrow$ not convex.
+At $(0,3)$ and $(3,0)$, the reduced $L\approx -0.0111$, so $L_{\mathrm{true}}\approx 1.601$. At midpoint $(1.5,1.5)$, reduced $L\approx 0.4319$, so $L_{\mathrm{true}}\approx 2.044$. The midpoint exceeds the average of the endpoints. The graph lies above the chord $\Rightarrow$ not convex. Caveat: the reduced numbers $-0.011$ and $0.432$ are right only up to that additive constant; the true NLL values are $\approx 1.601$ and $2.044$.
 
 \stephead{Step 2 (label switching).}
 The mixture density $\sum_c\pi_c\mathcal N(x\mid\mu_c,e^{s_c})$ is symmetric under permuting labels $(\pi_c,\mu_c,s_c,\text{heads})$. With $C$ components, there are $C!$ equivalent parameter assignments related by relabeling (generically distinct if means differ). In the example, swapping $(\mu_1,\mu_2)$ leaves $L$ unchanged.
@@ -523,7 +528,7 @@ EM can jump between equivalent modes during training; constraints (ties, ordered
 \end{cornerbox}
 
 \finalans{
-Explicit $(\mu_1,\mu_2)$ midpoint violates convexity. Mixture has label-switching symmetry: any permutation of the $C$ components leaves the density (and NLL) unchanged, an equivalence class of order $C!$ on generic parameters.
+Explicit $(\mu_1,\mu_2)$ midpoint violates convexity: true NLL $\approx 1.601$ at $(0,3)$ vs.\ $\approx 2.044$ at $(1.5,1.5)$ (reduced $L$ differs by the additive constant $\log(2\sqrt{2\pi})$). Label-switching symmetry: $C!$ equivalent parameters generically.
 }
 
 \end{hwsolbox}

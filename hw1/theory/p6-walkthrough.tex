@@ -216,7 +216,11 @@ Imputation uses conditional precision $S_{V\mid M}^{-1}$ and corrects $\Delta_V$
 \end{cornerbox}
 
 \finalans{
-Imputed logit uses $w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M)$ on $(x_V-\bar\mu_V)$. Bayes on $V$ uses $\Sigma_{VV}^{-1}\Delta_V$. They agree iff $\Sigma_{VM}\Sigma_{MM}^{-1}(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V)=0$ (includes $\Sigma_{VM}=0$).
+Imputed logit uses $w_V^{\mathrm{plug}}=S_{V\mid M}^{-1}(\Delta_V-\Sigma_{VM}\Sigma_{MM}^{-1}\Delta_M)$ on $(x_V-\bar\mu_V)$. Bayes on $V$ uses $\Sigma_{VV}^{-1}\Delta_V$. Exact agreement condition:
+\[
+\Sigma_{VM}\Sigma_{MM}^{-1}\bigl(\Delta_M-\Sigma_{MV}\Sigma_{VV}^{-1}\Delta_V\bigr)=0
+\]
+(not merely $\Sigma_{VM}=0$, which is only a special case).
 }
 \end{hwsolbox}
 
@@ -310,7 +314,7 @@ Convex plus ``loss approaches $0$ but never equals $0$'' is the standard separab
 \end{cornerbox}
 
 \finalans{
-$L$ is convex (Hessian $\sum_n\sigma(1-\sigma)\varphi_n\varphi_n^\top\succeq 0$). Perfect separation $\Rightarrow$ $L\downarrow 0$ along $t(w_0,b_0)$ but $L>0$ always at finite parameters $\Rightarrow$ no minimizer. Generative Gaussian MLE from 6.3 remains unique with finite $(w,b)$ when $\hat\Sigma\succ 0$.
+$L$ is convex. Under linear separation the infimum $0$ is \emph{not attained}: minimizing sequences $(w_t,b_t)=t(w_0,b_0)$ with $t\to\infty$ drive $L\to 0$, but every finite $(w,b)$ has $L>0$, so there is no MLE. Generative Gaussian MLE from 6.3 remains unique and finite when $\hat\Sigma\succ 0$.
 }
 \end{hwsolbox}
 

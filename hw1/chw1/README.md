@@ -1,29 +1,25 @@
 # CHW-1 — MADE and gated PixelCNN
 
-Coding half of Homework 1. Run the notebook or `chw1_impl.py` from this directory. The first run downloads MNIST into `data/`.
+Coding half of Homework 1. Run the notebook or `chw1_impl.py` from this directory. The first run downloads MNIST into `data/` (keep MNIST out of any submission zip).
 
 ```bash
 python3 chw1_impl.py
 ```
 
-The notebook imports the same module. Training uses fused AdamW on MPS when that device is available. Progress bars use `tqdm.notebook` inside Jupyter and a text bar otherwise. Loss curves are written to `outputs/` after every epoch. TensorBoard logs go to `runs/` (created locally, not committed).
-
 ## What was trained
 
-Splits are the real MNIST split: 60,000 train and 10,000 test. Test batches do not update weights.
+Splits are the real MNIST split: 60,000 train and 10,000 test.
 
-**MADE.** Two hidden layers of 512, 10 epochs, masks redrawn every batch. Final test negative log-likelihood is 0.304 bits/dim. A uniform Bernoulli pixel is 1 bit/dim. Train ended at 0.306.
+**MADE.** Two hidden layers of 512, 10 epochs, masks redrawn every batch. Final test NLL ≈ 0.304 bits/dim (uniform Bernoulli = 1). The notebook prints the recorded epoch log from `outputs/made.pt` even when it does not retrain.
 
-**Inpainting.** Observed pixels are held fixed. A hole that removes the ink has nothing to copy; a smaller hole with the border kept is filled from that border.
+**Inpainting.** Observed pixels stay fixed. A hole that removes the ink has nothing useful to copy; a smaller hole with border context fills from that border.
 
-**FGSM.** Epsilon 0.3 drops the supplied CNN from 97.6% to 10.2% accuracy. After the 0.5 threshold the binary images barely move, so the MADE likelihood does not rise. It is not a detector for this attack.
+**FGSM / MADE detector.** ε=0.3 drops the supplied CNN from ~97.6% to ~10% on continuous grayscale. MADE is scored only after the same 0.5 binarization used in training, so those NLLs are Bernoulli likelihoods — not grayscale likelihoods. After thresholding, very few pixels flip, so MADE does not separate clean vs adversarial.
 
-**PixelCNN.** Five gated layers, 48 channels, 7×7 stacks, so the center pixel can see the whole past canvas. Six epochs of cross-entropy, then four more with ink pixels weighted twice as much as background. Causality was checked before training: the gradient at a pixel does not reach that pixel or anything below or to the right of it.
+**PixelCNN (reported).** Five gated layers, 48 channels, 7×7 stacks, **pure cross-entropy for 6 epochs** (`outputs/pixelcnn_e6.pt`). Test NLL ≈ **0.170** bits/dim (uniform 4-level = 2.0). An ink-weighted fine-tune (`outputs/pixelcnn.pt`) is only an ablation.
 
-| | bits/dim |
-|---|---|
-| After 6 epochs, test | 0.170 |
-| After the ink-weighted fine-tune, test | 0.172 |
-| Uniform 4-level pixel | 2.0 |
+Receptive field on an untrained net at (14,14): future leak = 0, past coverage **384/406** (22 past pixels sit outside the depth-limited cone). I do not claim full past-canvas coverage.
 
-The fine-tune spends a little likelihood on the background and cleans the strokes. On a fresh 10×10 grid, one row per class, the supplied CNN reads 91 of the 100 samples as the requested digit. The grid is `outputs/conditional_samples.png`. The earlier 6-epoch weights are `outputs/pixelcnn_e6.pt`.
+Conditional 10×10 grid from the pure-CE checkpoint (seed 7): target CNN reads **87/100** labels correctly (`outputs/conditional_samples.png`).
+
+Optional `class_to_logits` is a zero-initialized direct class→logit bias on top of the usual gated embedding conditioning; checkpoints were trained with it enabled.

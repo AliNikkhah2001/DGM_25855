@@ -25,7 +25,7 @@ Forget images for a second. Let \(z\in\{0,1\}\) be discrete with two values, fix
 and  
 \[
 \mathbb E_q\Big[\log\frac{p(x,z\mid u)}{q}\Big]
-=0.5\log(0.6)+0.5\log(0.2)\approx -1.05 < \log 0.4\approx -0.916.
+=0.5\log(0.6)+0.5\log(0.2)\approx -1.06 < \log 0.4\approx -0.916.
 \]  
 So Jensen already shows up as a gap even in a two-point toy.
 
@@ -130,7 +130,7 @@ Assume \(q_\phi(z\mid x,u)=p_\theta(z\mid u)\). Then the KL is zero, so \(L=\mat
 =\log\mathbb E_{p(z\mid u)}[p(x\mid z,u)]
 -\mathbb E_{p(z\mid u)}[\log p(x\mid z,u)].
 \]
-*Why: this is exactly Jensen’s gap for \(\log\) applied to the random variable \(p(x\mid z,u)\) under the prior. Strict concavity of \(\log\) \(\Rightarrow\) the gap is \(>0\) whenever \(p(x\mid z,u)\) is not a.s. constant in \(z\).*
+*Why: this is exactly Jensen’s gap for \(\log\) applied to the random variable \(p(x\mid z,u)\) under the prior. Strict concavity of \(\log\) \(\Rightarrow\) equality iff the decoder is a.s. constant in \(z\); otherwise the gap is strictly positive.*
 
 **Toy numeric check (from critique).**  
 Take \(z\sim\mathcal N(0,1)\), \(p(x\mid z)=\mathcal N(x;z,1)\), observe \(x=0\). Then \(\log\mathbb E_z[p(0\mid z)]=-\tfrac12\log(4\pi)\) and \(\mathbb E_z[\log p(0\mid z)]=-\tfrac12\log(2\pi)-\tfrac12\), gap \(\approx 0.153>0\).
@@ -430,7 +430,7 @@ For \(f(u)=2u\), pushforward densities satisfy \(\mathrm{KL}(\tilde q\|\tilde p)
 J_f=\begin{pmatrix}1&0\\2u_1&1\end{pmatrix},\quad\det J_f=1,
 \]
 \[
-r(u)\propto\exp\Big(-\tfrac12(u_1^2+(u_2+u_1^2)^2)\Big).
+r(u)=(2\pi)^{-1}\exp\Big(-\tfrac12(u_1^2+(u_2+u_1^2)^2)\Big).
 \]
 Expanding \((u_2+u_1^2)^2\) gives \(u_1^4\) and cross terms \(\Rightarrow\) not Gaussian / not diagonal Gaussian in \(u\).
 

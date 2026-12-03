@@ -167,14 +167,14 @@ Nearest multiple of $50$ is $950$.
 \why{These inequalities follow from the exact mgf, so they remain valid bounds, not approximations.}
 
 \begin{cornerbox}
-\textbf{Guaranteed:} Chebyshev ($N\ge 2560$) and Chernoff ($N\ge 950$).
-\textbf{Not guaranteed:} CLT / normal quantile ($N\ge 492$).
-Chebyshev is loose because it ignores everything beyond the variance; Chernoff is tighter because it uses the whole mgf; the CLT is optimistic because it replaces a skewed law by a symmetric normal tail.
+Why the three $N$ values differ: Chebyshev ($N\ge 2560$) only knows $\Var(f)=32$, so it is safe but loose.
+Chernoff ($N=950$) uses the full $\chi^2$ mgf and the correct large-deviation rate, still a theorem for finite $N$.
+The CLT / $1.96$ quantile ($N\ge 492$) pretends $f_N$ is already Gaussian; that is only asymptotic, so it is \emph{not} a finite-sample guarantee (and $\chi^2_N$ is skewed for moderate $N$).
 \end{cornerbox}
 
 \finalans{
 $\E[f]=4$, $\Var(f)=32$, and $f_N=(4/N)\chi^2_N$.
-For $\Prob(|f_N-4|\ge 1/2)\le 0.05$: Chebyshev gives $N\ge 2560$ (guaranteed); CLT with $1.96$ gives $N\ge 492$ (not guaranteed); two-sided Chernoff at $t=1/8$ gives $N=950$ (guaranteed, nearest $50$).
+For $\Prob(|f_N-4|\ge 1/2)\le 0.05$: Chebyshev $N\ge 2560$ (guaranteed, variance-only); CLT $N\ge 492$ (not guaranteed); Chernoff $N=950$ (guaranteed, mgf). The three numbers differ because they use different information (variance / asymptotic shape / full mgf).
 }
 \end{hwsolbox}
 
@@ -386,12 +386,14 @@ Multiply by $\mathrm{PPL}$:
 so $c=\Var(\ell)/2$.
 
 \begin{cornerbox}
-The coefficient $c$ depends only on the variance of the per-example loss $\ell$, not on higher moments beyond what is needed to control the remainder.
+Moment assumption: we used $\E|\ell|^3<\infty$ to push the remainder to $o(1/N)$.
+Without a third-moment bound the $1/N$ expansion need not hold even if $\Var(\ell)<\infty$.
+The coefficient $c=\Var(\ell)/2$ itself only needs the second moment; the third moment polices the error term.
 Part 2.2(b) checks $c$ in a Gaussian model where $\Var(\ell)$ is explicit.
 \end{cornerbox}
 
 \finalans{
-$\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\,(1+c/N+o(1/N))$ with $c=\Var(\ell)/2$.
+Under the moment assumption $\E|\ell|^3<\infty$: $\E[\widehat{\mathrm{PPL}}_N]=\mathrm{PPL}\,(1+c/N+o(1/N))$ with $c=\Var(\ell)/2$.
 }
 \end{hwsolbox}
 
@@ -465,8 +467,9 @@ The factor $e^{-r/2}$ cancels $\mathrm{PPL}$, leaving
 so $c=r^2/4$.
 Independently, $\Var(x^2)=2s^4$ under data and $\Var(\ell)=r^2/2$, hence $c=\Var(\ell)/2=r^2/4$, matching part~(a).
 
-\stephead{Interpretation when $r>1$.}
+\stephead{Interpretation when $r>1$ (heavy tail).}
 Then $\sigma^2<s^2$: the model is \emph{narrower} than the data.
+Under the data law, $\ell(x)=-\ln p_\theta(x)$ has heavier tails than under the model (rare large $|x|$ cost a huge $-\log p_\theta$), so $\E[e^{\bar\ell_N}]$ fails to exist until $N>r$.
 Small $N\le r$ already yields infinite expected perplexity.
 Even when $N>r$, the asymptotic bias coefficient $r^2/4$ is large.
 Jensen still says $\E[\widehat{\mathrm{PPL}}_N]\ge\mathrm{PPL}$, extended to $\infty>\mathrm{PPL}$ when the mean is infinite.
@@ -554,8 +557,8 @@ Part~2.3(a) unpacks both statements.
 \end{cornerbox}
 
 \finalans{
-$\JS(p\|q)=H(m)-\tfrac12 H(p)-\tfrac12 H(q)=I(Z;X)$ for the fair mixture construction.
-Range: $0\le\JS\le\log 2$ (nats), with $\JS=0$ iff $p=q$ and $\JS=\log 2$ iff $p,q$ are mutually singular on the alphabet.
+Define $Z\sim\mathrm{Ber}(1/2)$ and $X\mid Z$ as $p$ or $q$. Then $\JS(p\|q)=H(m)-\tfrac12 H(p)-\tfrac12 H(q)=I(Z;X)$.
+Range: $\JS=0$ iff $p=q$; $\JS=\ln 2$ (nats) iff $p,q$ are mutually singular; in general $0\le\JS\le\ln 2$.
 }
 \end{hwsolbox}
 
