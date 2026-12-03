@@ -1,0 +1,35 @@
+{
+  "flow": {
+    "source": "/home/ali/Documents/university/courses/DGM_25855/hw2/simulation/dgm_flow_assignment/mvtec_results.csv",
+    "rows": [
+      {
+        "category": "tile",
+        "train_images": "230",
+        "test_images": "117",
+        "shallow pixel AUROC": "0.839834792418748",
+        "deep pixel AUROC": "0.7664548188917478",
+        "fused pixel AUROC": "0.8485207380987465",
+        "fused pixel AUPRC": "0.3054592945636479",
+        "baseline pixel AUROC": "0.6479756932405532",
+        "image AUROC": "0.8921356421356422"
+      },
+      {
+        "category": "hazelnut",
+        "train_images": "30",
+        "test_images": "81",
+        "shallow pixel AUROC": "0.9728575071836122",
+        "deep pixel AUROC": "0.9565029810008651",
+        "fused pixel AUROC": "0.9758700605656955",
+        "fused pixel AUPRC": "0.5097981097136368",
+        "baseline pixel AUROC": "0.9539460245595022",
+        "image AUROC": "0.9935064935064934"
+      }
+    ]
+  },
+  "vae": {
+    "test_bce": 221.499419140625,
+    "test_kl": 15.38240717010498,
+    "ckpt": "/home/ali/Documents/university/courses/DGM_25855/hw2/simulation/vae_homework_2026_fashion/fashion_vae_checkpoint.pt",
+    "device": "cuda"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "test_bce": 221.499419140625,
+  "test_kl": 15.38240717010498,
+  "ckpt": "/home/ali/Documents/university/courses/DGM_25855/hw2/simulation/vae_homework_2026_fashion/fashion_vae_checkpoint.pt",
+  "device": "cuda"
+}

@@ -1,0 +1,21 @@
+Flow CSV synced into fixed notebook stdout
+device: cuda | GPU: NVIDIA GeForce RTX 4050 Laptop GPU
+output folder: vae_homework_2026_fashion
+Data source: IDX files in /home/ali/.cache/fashion_mnist_vae
+Train / validation / test: 54000 6000 10000
+Label input to model: none
+<string>:4: UserWarning: FigureCanvasAgg is non-interactive, and thus cannot be shown
+PASS — I.2: reparameterization and Gaussian KL
+PASS — model forward interface
+Parameters: 1700609
+Shape/loss sanity check PASSED
+PASS — loss scaling (nats per image)
+No checkpoint — training from epoch 1
+{
+  "test_bce": 221.499419140625,
+  "test_kl": 15.38240717010498,
+  "ckpt": "/home/ali/Documents/university/courses/DGM_25855/hw2/simulation/vae_homework_2026_fashion/fashion_vae_checkpoint.pt",
+  "device": "cuda"
+}
+patched fixed VAE notebook with held-out test line
+DONE /home/ali/Documents/university/courses/DGM_25855/hw2/fixed/overnight/summary.json
