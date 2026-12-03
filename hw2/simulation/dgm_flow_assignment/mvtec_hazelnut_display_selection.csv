@@ -1,0 +1,3 @@
+path,shallow image AUPRC,fused image AUPRC
+dgm_flow_assignment/datasets/mvtec_ad/hazelnut/test/hole/007.png,0.9274331685381594,0.9678439079036232
+dgm_flow_assignment/datasets/mvtec_ad/hazelnut/test/hole/015.png,0.7622616423215057,0.954335910222791
