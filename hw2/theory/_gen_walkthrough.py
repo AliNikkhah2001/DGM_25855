@@ -3,6 +3,8 @@
 
 Run:  python3 _gen_walkthrough.py   (then latexmk -pdf hw2-theory-qa.tex)
 The PDF figures in figures/ are conversions of the SVG figures used by the HTML page.
+Math in the HTML is typeset at build time (inline SVG, no JavaScript needed): run `npm install` once in this
+folder (mathjax-full, see package.json); without node the page falls back to runtime MathJax.
 """
 from __future__ import annotations
 
