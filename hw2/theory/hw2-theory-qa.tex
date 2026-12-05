@@ -5,7 +5,7 @@
 \date{Fall 2026 -- due Aban 27}
 \begin{document}
 \maketitle
-\noindent Solutions for Problems 1--5 (all subparts). Each part states what is asked, works a small example, derives the result step by step with the reason for each step, checks a corner case, and ends with the conclusion.
+\noindent Solutions for Problems 1--5 (all subparts). Each part states what is asked; gives a notation hint and an italic watch-the-notation box; paraphrases the idea in words; sometimes adds a picture or real-world analogy; works a small example; derives the result step by step with the reason for each step; checks a corner case; and ends with the conclusion.
 
 \tableofcontents
 
@@ -25,6 +25,18 @@ Using Jensen's inequality, prove $\log p_\theta(x\mid u)\ge\mathcal{L}(\theta,\p
 \begin{thinkbox}
 Two routes to the same inequality. Route 1 writes the marginal likelihood as an expectation under $q$ and moves the logarithm inside with Jensen. Route 2 is an exact identity: the gap between $\log p_\theta(x\mid u)$ and $\mathcal{L}$ is a KL divergence, so the inequality and its equality case both reduce to Gibbs' inequality, which is proved here as well.
 \end{thinkbox}
+\begin{notationbox}
+$x$ is the observed data (e.g.\ an image), $u$ is the conditioning input that is always observed at train and test time (e.g.\ a class label or a text prompt), and $z$ is the latent code we invent for modelling. The joint $p_\theta(x,z\mid u)=p_\theta(x\mid z,u)\,p_\theta(z\mid u)$ is the generative model conditioned on $u$. The encoder $q_\phi(z\mid x,u)$ is a variational posterior that may use both $x$ and $u$. The conditional ELBO is $\mathcal{L}(\theta,\phi;x,u)=\mathbb{E}_{q_\phi(z\mid x,u)}[\log p_\theta(x,z\mid u)-\log q_\phi(z\mid x,u)]$. The KL divergence $\mathrm{KL}(q\|p)=\mathbb{E}_q[\log(q/p)]$ is always $\ge 0$, with equality iff $q=p$ almost everywhere.
+\end{notationbox}
+\begin{watchbox}
+Everything is conditioned on $u$: do not drop ``$\mid u$'' from the ELBO or from $p(z\mid u)$. The variational family is $q_\phi(z\mid x,u)$, not $q_\phi(z\mid x)$ --- the encoder is allowed to see the condition. $\mathcal{L}$ is a lower bound on $\log p_\theta(x\mid u)$, not on the joint $\log p_\theta(x,z\mid u)$. Jensen applies to $\log\mathbb{E}[Y]\ge\mathbb{E}[\log Y]$, never the other way.
+\end{watchbox}
+\begin{inwordsbox}
+In words: you want the probability of the data given the condition, $\log p(x\mid u)$, but that requires integrating out $z$. Instead of doing the integral, pick a cheap proposal $q(z\mid x,u)$, rewrite the marginal as an expectation under $q$, and pull the log inside with Jensen. The price of that pull is a nonnegative KL gap to the true posterior. Route 2 of the proof just names that gap explicitly: $\log p(x\mid u)=\mathcal{L}+\mathrm{KL}(q\|p(z\mid x,u))$, so maximizing $\mathcal{L}$ is equivalent to minimizing that KL while staying close to the data likelihood.
+\end{inwordsbox}
+\begin{visualbox}
+Picture a captioned image generator: $u=$``a red bicycle'', $x=$ the pixels, $z=$ a style/pose code. The CVAE plate (figure above) has arrows $u\to z$, $u\to x$, $z\to x$: the caption shapes both the latent prior and the decoder. Training never sees the true posterior $p(z\mid x,u)$; the encoder $q$ is a stand-in that must learn to put probability mass where the decoder actually needs it.
+\end{visualbox}
 \begin{exbox}
 Let $z\in\{0,1\}$, $p(z\mid u)=\tfrac12$ for both values, and for the observed $x$ let $p(x\mid z=0,u)=0.8$, $p(x\mid z=1,u)=0.2$. Then $p(x\mid u)=\tfrac12(0.8+0.2)=0.5$, $\log p(x\mid u)=-0.6931$, and the posterior is $(0.8,0.2)$. For $q=(0.7,0.3)$: $\mathcal{L}=0.7\log\frac{0.4}{0.7}+0.3\log\frac{0.1}{0.3}=-0.7213$, and $\mathrm{KL}(q\,\|\,p(z\mid x,u))=0.7\log\frac{0.7}{0.8}+0.3\log\frac{0.3}{0.2}=0.0282$. Indeed $-0.7213+0.0282=-0.6931$.
 \end{exbox}
@@ -53,6 +65,15 @@ Prove $\mathcal{L}=\mathbb{E}_{q_\phi(z\mid x,u)}[\log p_\theta(x\mid z,u)]-\mat
 \begin{thinkbox}
 The decomposition is one line of algebra on the logarithm. The matched-prior gap is the Jensen gap of the logarithm, so its strict positivity is strict Jensen, proved below. The last part shows that when the decoder ignores $z$, encoder equal to prior is optimal: that is posterior collapse.
 \end{thinkbox}
+\begin{notationbox}
+The reconstruction term is $\mathbb{E}_{q_\phi(z\mid x,u)}[\log p_\theta(x\mid z,u)]$ --- how well the decoder explains $x$ when $z$ is drawn from the encoder. The regularizer is $\mathrm{KL}(q_\phi(z\mid x,u)\,\|\,p_\theta(z\mid u))$ --- how far the encoder's code distribution sits from the conditional prior. Together $\mathcal{L}=\text{reconstruction}-\mathrm{KL}$. When $q_\phi(z\mid x,u)=p_\theta(z\mid u)$ (encoder ignores $x$), the KL vanishes and $\mathcal{L}$ collapses to $\mathbb{E}_{p(z\mid u)}[\log p(x\mid z,u)]$, which is typically a much weaker bound.
+\end{notationbox}
+\begin{watchbox}
+The KL is $q$ versus the prior $p(z\mid u)$, not versus the posterior $p(z\mid x,u)$. Swapping those two is the most common algebra slip in this part. The minus sign in front of the KL is load-bearing: a large KL shrinks the ELBO. ``Matched prior'' here means $q=p(z\mid u)$, which is different from ``matched posterior'' $q=p(z\mid x,u)$ from 1.1.
+\end{watchbox}
+\begin{inwordsbox}
+In words: split the ELBO into ``how good is the reconstruction under sampled codes'' minus ``how weird are those codes relative to the prior.'' The first term wants informative latents that help decode $x$; the second term pulls the encoder toward the prior so that at test time you can sample $z\sim p(z\mid u)$ without an encoder. If you force the encoder to equal the prior, you throw away the information in $x$, and the bound becomes a simple prior-average of the decoder --- usually much looser.
+\end{inwordsbox}
 \begin{exbox}
 Same discrete example as in 1.1, with $q=p(z\mid u)=(0.5,0.5)$. The gap is $\log 0.5-\tfrac12(\log 0.8+\log 0.2)=-0.6931+0.9163=0.2231>0$, because $p(x\mid z,u)$ takes two different values $0.8\neq 0.2$. If instead $p(x\mid z,u)=0.5$ for both $z$, the gap is $\log 0.5-\log 0.5=0$.
 \end{exbox}
@@ -87,6 +108,18 @@ With $q_\phi(z\mid x,u)=\mathcal{N}(\mu_q,\mathrm{diag}(\sigma_q^2))$ and $p_\th
 \begin{thinkbox}
 Diagonal Gaussians are products of independent one-dimensional Gaussians, and KL divergence between product densities is the sum of the coordinate KLs. So the work is one one-dimensional computation, which only needs the first two moments of $q$.
 \end{thinkbox}
+\begin{notationbox}
+Both Gaussians are diagonal: $q=\mathcal{N}(\mu_q,\mathrm{diag}(\sigma_q^2))$ and $p=\mathcal{N}(\mu_p,\mathrm{diag}(\sigma_p^2))$ on $\mathbb{R}^d$. Component $i$ has means $\mu_{q,i},\mu_{p,i}$ and standard deviations $\sigma_{q,i},\sigma_{p,i}>0$ (or variances $\sigma_{q,i}^2,\sigma_{p,i}^2$). Because a diagonal Gaussian factors as $\prod_{i=1}^d\mathcal{N}(\mu_i,\sigma_i^2)$, the KL also factors: $\mathrm{KL}(q\|p)=\sum_{i=1}^d\mathrm{KL}(q_i\|p_i)$. The 1-D formula is $\mathrm{KL}=\log(\sigma_p/\sigma_q)+\bigl(\sigma_q^2+(\mu_q-\mu_p)^2\bigr)/(2\sigma_p^2)-1/2$.
+\end{notationbox}
+\begin{watchbox}
+$\sigma$ is a standard deviation, $\sigma^2$ a variance --- mixing them inside the formula is a classic bug. The log term is $\log(\sigma_p/\sigma_q)$, not $\log(\sigma_q/\sigma_p)$. When $\sigma_p=1$ and $\mu_p=0$ (standard normal prior) the formula collapses to $\tfrac12\sum_i(\mu_{q,i}^2+\sigma_{q,i}^2-\log\sigma_{q,i}^2-1)$, which is the usual VAE textbook case. Diagonal does not mean isotropic: each coordinate may have its own $\sigma_i$.
+\end{watchbox}
+\begin{inwordsbox}
+In words: with independent coordinates you never need a matrix determinant. Compute the KL for one scalar Gaussian against another (complete the square in the log-density ratio, or quote the known 1-D formula), then sum over dimensions. That closed form is why people stick to diagonal Gaussians in the encoder: the KL regularizer becomes a cheap elementwise expression with no Monte Carlo noise.
+\end{inwordsbox}
+\begin{visualbox}
+Imagine $d$ separate 1-D ``sliders.'' Each slider compares how wide and how centered the encoder's Gaussian is against the prior's Gaussian on that axis. The total KL is just the sum of the slider penalties --- there is no cross-talk between axes when both covariances are diagonal.
+\end{visualbox}
 \begin{exbox}
 For $d=1$, $q=\mathcal{N}(0.5,1.2^2)$ and $p=\mathcal{N}(0,1)$: $\mathrm{KL}=\log\frac{1}{1.2}+\frac{1.2^2+0.5^2}{2}-\frac12=-0.1823+0.8450-0.5=0.1627$.
 \end{exbox}
@@ -115,6 +148,18 @@ Construct a Monte Carlo estimator of the gradient of the reconstruction term wit
 \begin{thinkbox}
 The expectation $\mathbb{E}_{q_\phi}[\log p_\theta(x\mid z,u)]$ depends on $\phi$ through the sampling distribution, which blocks differentiating inside. Writing $z$ as a deterministic, differentiable function of $\phi$ and parameter-free noise moves $\phi$ into the integrand; then the gradient is an expectation of an ordinary chain-rule derivative, which can be estimated by sampling.
 \end{thinkbox}
+\begin{notationbox}
+Reparameterization writes $z=g_\phi(\epsilon;x,u)$ with $\epsilon\sim\mathcal{N}(0,I)$ independent of $\phi$. For a diagonal Gaussian encoder, $z=\mu_q(x,u)+\sigma_q(x,u)\odot\epsilon$ (elementwise scale-and-shift). The reconstruction term becomes $\mathbb{E}_{\epsilon\sim\mathcal{N}(0,I)}[\log p_\theta(x\mid g_\phi(\epsilon;x,u),u)]$, so gradients w.r.t.\ $\phi$ pass through $g_\phi$ by ordinary backprop. A one-sample Monte Carlo estimator is $\nabla_\phi\log p_\theta(x\mid z,u)$ with $z=\mu_q+\sigma_q\odot\epsilon$ for a fresh $\epsilon$.
+\end{notationbox}
+\begin{watchbox}
+$\epsilon$ does not depend on $\phi$ --- that is the whole point. Do not try to differentiate through a sampling node of $q_\phi$ itself (score-function / REINFORCE); reparameterization moves the $\phi$-dependence into a deterministic path. $\odot$ is elementwise multiply, not a matrix product. The estimator is unbiased for the gradient of the reconstruction expectation, not for the KL term (the KL usually has a closed form from 1.3 and needs no samples).
+\end{watchbox}
+\begin{inwordsbox}
+In words: sampling $z\sim q_\phi$ looks like a nondifferentiable coin flip. Trick: sample a fixed noise $\epsilon$ from a $\phi$-free distribution, then stretch and shift it with $\mu_q(\phi)$ and $\sigma_q(\phi)$. Now $z$ is a smooth function of the encoder parameters, so autodiff just works. At training time you draw $\epsilon$, build $z$, decode, and backprop into both decoder and encoder.
+\end{inwordsbox}
+\begin{visualbox}
+Think of a baking recipe: $\epsilon$ is a random ``shake of the wrist,'' while $\mu_q$ and $\sigma_q$ are the learned mean location and spread of the batter. Changing the recipe ($\phi$) smoothly changes the loaf ($z$) for the same shake, so you can taste the loaf and adjust the recipe by gradient descent.
+\end{visualbox}
 \begin{exbox}
 For $d=1$, $q=\mathcal{N}(\mu,\sigma^2)$ and integrand $z^2$: $\mathbb{E}[z^2]=\mu^2+\sigma^2$, so the exact gradients are $2\mu$ and $2\sigma$. With $z=\mu+\sigma\epsilon$: $\mathbb{E}[\partial_\mu(\mu+\sigma\epsilon)^2]=\mathbb{E}[2(\mu+\sigma\epsilon)]=2\mu$ and $\mathbb{E}[\partial_\sigma(\mu+\sigma\epsilon)^2]=\mathbb{E}[2(\mu+\sigma\epsilon)\epsilon]=2\sigma$, using $\mathbb{E}\epsilon=0$, $\mathbb{E}\epsilon^2=1$.
 \end{exbox}
@@ -155,6 +200,18 @@ Starting from $\mathrm{KL}(q_\phi(z_1,z_2\mid x)\,\|\,p_\theta(z_1,z_2\mid x))$,
 \begin{thinkbox}
 The identity is 1.1 with the pair $(z_1,z_2)$ playing the role of $z$. The decomposition comes from splitting the log-ratio along both factorizations and then taking expectations with the tower property, integrating out $z_1$ first.
 \end{thinkbox}
+\begin{notationbox}
+Two latents: $z_2$ is higher-level, $z_1$ is lower-level, with generative factorization $p_\theta(x,z_1,z_2)=p_\theta(z_2)\,p_\theta(z_1\mid z_2)\,p_\theta(x\mid z_1)$. Conditional independence $x\perp\!\!\!\perp z_2\mid z_1$ means that once $z_1$ is known, $z_2$ adds no extra information about $x$ in the generative model. The encoder factorizes as $q_\phi(z_1,z_2\mid x)=q_\phi(z_2\mid x)\,q_\phi(z_1\mid z_2,x)$ (top-down inference matching the generative order). The hierarchical ELBO is $L_H(x)=\mathbb{E}_{q(z_1,z_2\mid x)}[\log p(x,z_1,z_2)-\log q(z_1,z_2\mid x)]$.
+\end{notationbox}
+\begin{watchbox}
+Do not confuse the generative order ($z_2\to z_1\to x$) with the inference order written in $q$. The KL in the identity is the joint KL $\mathrm{KL}(q(z_1,z_2\mid x)\|p(z_1,z_2\mid x))$, not a sum of two unrelated 1-D KLs until you expand it. $x\perp\!\!\!\perp z_2\mid z_1$ is a property of $p$, not automatically of $q$.
+\end{watchbox}
+\begin{inwordsbox}
+In words: treat the pair $(z_1,z_2)$ exactly like the single $z$ from Problem 1. The same ELBO identity says $\log p(x)=L_H+\mathrm{KL}(q\|p(\cdot\mid x))$. Expanding the joint log-density with the hierarchical factorization gives a reconstruction term that only needs $z_1$, plus KL pieces that compare the encoder's $z_2$ and $z_1\mid z_2$ against the generative prior chain.
+\end{inwordsbox}
+\begin{visualbox}
+Think of $z_2$ as a coarse sketch (``landscape, dusk'') and $z_1$ as a detailed layout that already includes that sketch. The pixels $x$ are painted only from $z_1$; $z_2$ influences $x$ only by shaping $z_1$. That is what $x\perp z_2\mid z_1$ looks like in a drawing pipeline.
+\end{visualbox}
 \begin{exbox}
 If $z_2$ is dropped (a one-layer model with $p(z_1)$ fixed), the formula reduces to the usual $\mathbb{E}_q[\log p(x\mid z_1)]-\mathrm{KL}(q(z_1\mid x)\,\|\,p(z_1))$. The hierarchical version splits the single KL into a top-layer KL and an averaged bottom-layer KL.
 \end{exbox}
@@ -186,6 +243,15 @@ Prove $L_H(x)=L_M(x)-\mathbb{E}_{q_\phi(z_1\mid x)}\bigl[\mathrm{KL}(q_\phi(z_2\
 \begin{thinkbox}
 The joint $q_\phi(z_1,z_2\mid x)$ can be factorized the other way round, as the marginal of $z_1$ times the conditional of $z_2$ given $z_1$; the model joint $p_\theta(z_1,z_2)$ can also be factorized the other way round. Splitting the log-ratio along these reversed factorizations gives $L_H$ as $L_M$ minus an averaged KL. Everything else follows from KL $\ge 0$ and its equality case.
 \end{thinkbox}
+\begin{notationbox}
+The marginal ELBO $L_M(x)$ treats only $z_1$ as latent, with prior $p_\theta(z_1)=\int p_\theta(z_1\mid z_2)p_\theta(z_2)\,dz_2$ and encoder $q_\phi(z_1\mid x)$. The identity to prove is $L_H(x)=L_M(x)-\mathbb{E}_{q(z_1\mid x)}[\mathrm{KL}(q(z_2\mid z_1,x)\|p(z_2\mid z_1))]$. Here $p(z_2\mid z_1)$ is the true generative reverse conditional from Bayes on the prior chain, and $q(z_2\mid z_1,x)$ is the encoder's conditional when $q$ is rewritten as $q(z_1\mid x)\,q(z_2\mid z_1,x)$.
+\end{notationbox}
+\begin{watchbox}
+$L_H$ and $L_M$ are two different bounds on the same $\log p(x)$. The correction term is a KL that is $\ge 0$, so $L_H\le L_M$ --- the hierarchical ELBO is never better than the marginal one for a fixed $q(z_1\mid x)$, and is strictly worse unless $q(z_2\mid z_1,x)=p(z_2\mid z_1)$. Do not mix $p(z_2\mid z_1)$ (prior reverse) with $p(z_2\mid z_1,x)$ (full posterior).
+\end{watchbox}
+\begin{inwordsbox}
+In words: if you only care about $z_1$, the tightest ELBO uses the marginal prior of $z_1$. Introducing an extra latent $z_2$ inside the variational family can only add a nonnegative KL penalty on top. That penalty vanishes precisely when the encoder's $z_2\mid z_1,x$ matches the prior reverse $p(z_2\mid z_1)$ --- i.e.\ when $x$ gives no extra information about $z_2$ once $z_1$ is known, matching the generative conditional independence.
+\end{inwordsbox}
 \begin{exbox}
 Take $z_2\sim\mathcal{N}(0,1)$ and $z_1\mid z_2\sim\mathcal{N}(z_2,1)$. Then $p(z_1)=\mathcal{N}(0,2)$ and $p(z_2\mid z_1)=\mathcal{N}(z_1/2,1/2)$. The representation says that, among all $r(z_2\mid z_1)$, the bound $\mathbb{E}_r[\log p(z_1\mid z_2)]-\mathrm{KL}(r\,\|\,\mathcal{N}(0,1))$ reaches $\log p(z_1)=\log\mathcal{N}(z_1;0,2)$ exactly at $r=\mathcal{N}(z_1/2,1/2)$.
 \end{exbox}
@@ -225,6 +291,18 @@ Using change of variables, derive the ELBO for the flow prior and show $L_{\thet
 \begin{thinkbox}
 Two ingredients: the density of $z=f_\psi(u)$ from the change-of-variables formula, and the ELBO of 1.1 and 1.2 with prior $p_\psi$. Substituting the first into the KL term of the second gives the formula.
 \end{thinkbox}
+\begin{notationbox}
+Base density $p_0(u)=\mathcal{N}(u;0,I_d)$. Invertible flow $z=f_\psi(u)$ with inverse $u=f_\psi^{-1}(z)$ and Jacobian $J_f(u)=\partial f_\psi(u)/\partial u$. Change of variables: $p_\psi(z)=p_0(f_\psi^{-1}(z))\,|\det\partial f_\psi^{-1}(z)/\partial z|$. Equivalently $p_\psi(z)=p_0(u)\,|\det J_f(u)|^{-1}$ at $u=f_\psi^{-1}(z)$. The ELBO with this prior is $L_{\theta,\psi}(x)=\mathbb{E}_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)]-\mathrm{KL}(q_\phi(z\mid x)\|p_\psi(z))$.
+\end{notationbox}
+\begin{watchbox}
+The flow parameters $\psi$ live in the prior, not in the decoder, in this part. $|\det|$ is the absolute value of the determinant --- a missing absolute value flips signs of oriented volumes. Change-of-variables uses the inverse Jacobian when expressing the density in $z$-coordinates; mixing $f$ and $f^{-1}$ is the usual trap. $p_\psi(z)$ is still a density on the same $\mathbb{R}^d$ as $z$.
+\end{watchbox}
+\begin{inwordsbox}
+In words: a plain Gaussian prior is often too rigid for the codes the encoder wants to use. Push a simple Gaussian $u$ through a flexible invertible map $f_\psi$ to get a warped prior $p_\psi(z)$. Because $f_\psi$ is invertible, you still have an exact density via the change-of-variables formula, so the KL term in the ELBO remains well-defined (and, with a careful architecture, still tractable).
+\end{inwordsbox}
+\begin{visualbox}
+Imagine pouring sand ($u\sim\mathcal{N}(0,I)$) onto a rubber sheet and then stretching the sheet with $f_\psi$. The sand piles into a fancy shape in $z$-space, but because you know exactly how the sheet stretched ($|\det J|$), you still know the height of the pile everywhere.
+\end{visualbox}
 \begin{exbox}
 For $d=1$ and $f(u)=au+b$ with $a\neq 0$: $f^{-1}(z)=(z-b)/a$ and $J_f=a$, so the formula gives $p_\psi(z)=\mathcal{N}((z-b)/a;0,1)/|a|=\mathcal{N}(z;b,a^2)$, the familiar density of $au+b$.
 \end{exbox}
@@ -250,6 +328,15 @@ With prior $p_0(u)$ and decoder $\tilde p_{\theta,\psi}(x\mid u)=p_\theta(x\mid 
 \begin{thinkbox}
 The flow can be placed either in the prior ($z$-space) or in the decoder ($u$-space). The change of variables $z=f_\psi(u)$ maps every object of one representation to the matching object of the other, and KL divergence is invariant under a common bijection. Restricting the variational family breaks the symmetry, because the bijection does not map diagonal Gaussians to diagonal Gaussians.
 \end{thinkbox}
+\begin{notationbox}
+Equivalent model: keep prior $p_0(u)$ and define a warped decoder $\tilde p_{\theta,\psi}(x\mid u)=p_\theta(x\mid f_\psi(u))$. Marginal likelihood $p_{\theta,\psi}(x)=\int p_\theta(x\mid f_\psi(u))\,p_0(u)\,du$. Pushforward of the encoder: if $z\sim q_\phi(z\mid x)$ and $u=f_\psi^{-1}(z)$, then $u$ has density $q_\phi(f_\psi(u)\mid x)\,|\det J_f(u)|$. The claim is that the two parameterizations induce the same family of marginals $p(x)$.
+\end{notationbox}
+\begin{watchbox}
+``Equivalent'' means same marginal $p(x)$, not same ELBO numerical value for a fixed $q$ without adjusting the encoder. When you move the flow from the prior into the decoder, the variational distribution must be pushed through $f_\psi^{-1}$ as well, or the KL comparison is in the wrong space. $u$ and $z$ are two coordinate systems for the same latent degree of freedom.
+\end{watchbox}
+\begin{inwordsbox}
+In words: putting the flow in the prior ($z$-space) or folding it into the decoder ($u$-space) is a change of bookkeeping. Integrating $p(x\mid f(u))p_0(u)$ is exactly the same calculation as integrating $p(x\mid z)p_\psi(z)$ after the substitution $z=f(u)$. So expressivity is unchanged; what changes is where you implement the Jacobian correction in code.
+\end{inwordsbox}
 \begin{exbox}
 For $d=1$, $f(u)=2u$ and $q=\mathcal{N}(0,1)$: $r(u)=q(2u)\cdot 2=\mathcal{N}(u;0,1/4)$, and $p_\psi=\mathcal{N}(0,4)$. Both $\mathrm{KL}(\mathcal{N}(0,1)\,\|\,\mathcal{N}(0,4))$ and $\mathrm{KL}(\mathcal{N}(0,\tfrac14)\,\|\,\mathcal{N}(0,1))$ equal $\log 2+\tfrac18-\tfrac12=0.3181$ by the formula of 1.3.
 \end{exbox}
@@ -296,6 +383,18 @@ For $h=(h_A,h_B)$ with $d_A+d_B=D$, $f_\theta$ is $y_A=h_A$, $y_B=h_B\odot\exp(s
 \begin{thinkbox}
 Because $y_A=h_A$, the block $h_A$ is read off directly from $y$, and then $h_B$ solves an elementwise affine equation whose coefficients are known. The Jacobian is block lower-triangular with a diagonal block, so its determinant is a product of exponentials and never involves the Jacobians of the networks.
 \end{thinkbox}
+\begin{notationbox}
+Split $h=(h_A,h_B)$ with dimensions $d_A+d_B=D$. Affine coupling: $y_A=h_A$ (identity) and $y_B=h_B\odot\exp(s_\theta(h_A))+t_\theta(h_A)$ with scale net $s_\theta$ and shift net $t_\theta$. Inverse: $h_A=y_A$, $h_B=(y_B-t_\theta(y_A))\odot\exp(-s_\theta(y_A))$. The Jacobian of $f_\theta$ is triangular in a suitable ordering, so $\log|\det J|=\sum_{j=1}^{d_B}s_\theta(h_A)_j$ (sum of the scales).
+\end{notationbox}
+\begin{watchbox}
+$s_\theta$ outputs log-scales, not raw multipliers --- that is why you see $\exp(s_\theta)$. The identity half $y_A=h_A$ is what makes the map trivially invertible and the Jacobian triangular. Do not apply $s_\theta,t_\theta$ to $h_B$; they may only look at $h_A$. Stacking couplings with alternating partitions is needed so every coordinate eventually gets transformed.
+\end{watchbox}
+\begin{inwordsbox}
+In words: change half of the coordinates with an affine transform whose slope and intercept are neural nets of the other half. Because the first half is copied unchanged, you can undo the map by reading $h_A$ off $y_A$ and subtracting/dividing on $h_B$. The volume change collapses to the sum of the log-slopes --- cheap, exact, and GPU-friendly. That is why RealNVP/Glow-style couplings are popular.
+\end{inwordsbox}
+\begin{visualbox}
+Look at the affine-coupling figure: the $A$ wires pass straight through; the $B$ wires get a learned stretch-and-shift controlled by $A$. Invertibility is ``read $A$, then undo the stretch on $B$.'' No iterative solver, no approximate inverse.
+\end{visualbox}
 \begin{exbox}
 For $D=2$, $d_A=d_B=1$, $s(a)=a$, $t(a)=0$: $y=(h_1,\,h_2e^{h_1})$, inverse $h=(y_1,\,y_2e^{-y_1})$, Jacobian $\begin{pmatrix}1&0\\h_2e^{h_1}&e^{h_1}\end{pmatrix}$ with determinant $e^{h_1}=e^{y_1}$, so $\log p_\theta(y)=\log p_0(y_1,y_2e^{-y_1})-y_1$.
 \end{exbox}
@@ -324,6 +423,18 @@ With $y\sim p_\theta$ and $x=\lfloor y\rfloor$ elementwise, prove $P_\theta(x)=\
 \begin{thinkbox}
 The event $\lfloor y\rfloor=x$ is exactly $y\in B_x$, so the mass is the integral of the density over the bin, and a translation moves the bin to the unit cube. The bins partition space, which gives total mass $1$.
 \end{thinkbox}
+\begin{notationbox}
+Discrete observation $x\in\mathbb{Z}^D$ (e.g.\ integer pixel intensities). Continuous density $p_\theta$ on $\mathbb{R}^D$. Dequantization bin $B_x=[0,1)^D+x=\{y:x\le y<x+1\text{ coordinatewise}\}$. The discrete probability is $P_\theta(x)=\int_{B_x}p_\theta(y)\,dy=\int_{[0,1)^D}p_\theta(x+u)\,du$. A pmf on $\mathbb{Z}^D$ must satisfy $P_\theta(x)\ge 0$ and $\sum_{x\in\mathbb{Z}^D}P_\theta(x)=1$.
+\end{notationbox}
+\begin{watchbox}
+$P_\theta$ (capital) is a probability mass function; $p_\theta$ (lowercase) is a continuous density --- different objects. The bin is half-open $[0,1)^D$, matching $\lfloor y\rfloor$. $\lfloor\cdot\rfloor$ is elementwise. Summing $P_\theta(x)$ over all integer $x$ recovers $\int_{\mathbb{R}^D}p_\theta=1$ by partitioning $\mathbb{R}^D$ into unit cubes.
+\end{watchbox}
+\begin{inwordsbox}
+In words: images are discrete (0--255 integers), but normalizing flows give continuous densities. The honest link is: pretend each integer pixel $x_i$ stands for a continuous value smeared uniformly across the unit interval $[x_i,x_i+1)$. The probability of the discrete image is the integral of the continuous density over that little cube. That integral is automatically a valid pmf because the cubes tile space.
+\end{inwordsbox}
+\begin{visualbox}
+Picture a histogram: each integer bin has width 1. A continuous density $p_\theta$ is a smooth curve; $P_\theta(x)$ is the area under the curve inside bin $x$. Training a flow on raw integers without this step would put Dirac spikes on a lattice --- which a smooth invertible map from a Gaussian cannot represent.
+\end{visualbox}
 \begin{exbox}
 For $D=1$ and $p_\theta$ uniform on $[0,\tfrac12)$, i.e. $p_\theta=2$ there: $P_\theta(0)=\int_0^1p_\theta(u)\,du=1$, while $p_\theta(0)=2>1$. A density value is not a probability.
 \end{exbox}
@@ -352,6 +463,15 @@ With $q_\phi(u\mid x)$ supported on $[0,1)^D$, positive a.e. there, prove by imp
 \begin{thinkbox}
 This is an ELBO with the offset $u$ in the bin as the latent variable: $P_\theta(x)$ is an integral over $u$, which is rewritten as an expectation under $q_\phi$ and bounded by Jensen.
 \end{thinkbox}
+\begin{notationbox}
+Variational dequantization: introduce a density $q_\phi(u\mid x)$ supported on the unit cube $[0,1)^D$. Importance-sampling identity: $P_\theta(x)=\mathbb{E}_{q_\phi(u\mid x)}[p_\theta(x+u)/q_\phi(u\mid x)]$. Jensen then yields the dequantization ELBO $\log P_\theta(x)\ge L_{DQ}(\theta,\phi;x)=\mathbb{E}_{q_\phi(u\mid x)}[\log p_\theta(x+u)-\log q_\phi(u\mid x)]$.
+\end{notationbox}
+\begin{watchbox}
+$u$ lives in $[0,1)^D$, not in $\mathbb{R}^D$. The expectation is over $q_\phi(u\mid x)$, not over a uniform unless you choose uniform. $L_{DQ}$ lower-bounds $\log P_\theta(x)$, the discrete log-likelihood --- the training objective for discrete data. Do not drop the $-\log q_\phi$ term; that is the entropy of the dequantizer.
+\end{watchbox}
+\begin{inwordsbox}
+In words: the bin integral $\int_{[0,1)^D}p_\theta(x+u)\,du$ is itself an intractable expectation. Treat the offset $u$ like a VAE latent: pick a variational density $q(u\mid x)$ on the cube, rewrite the integral as an importance-weighted expectation, and apply Jensen. Maximizing $L_{DQ}$ pushes $p_\theta$ to put mass inside the right bins while letting $q$ learn where inside each bin the mass should sit.
+\end{inwordsbox}
 \begin{exbox}
 For $D=1$ and uniform $q=1$ on $[0,1)$: $H(q)=0$ and $L_{DQ}=\int_0^1\log p_\theta(x+u)\,du$. If $p_\theta(x+u)=2u$ on the bin, then $P_\theta(x)=1$, $\log P_\theta(x)=0$, and $L_{DQ}=\int_0^1\log(2u)\,du=\log 2-1=-0.3069<0$.
 \end{exbox}
@@ -380,6 +500,18 @@ With $r_\theta(u\mid x)=p_\theta(x+u)/P_\theta(x)$ on $[0,1)^D$ ($P_\theta(x)>0$
 \begin{thinkbox}
 $r_\theta$ is the exact posterior of the offset $u$ given $x$, so the gap is the usual KL to the posterior (as in 1.1). Uniform dequantization is the special case $q=1$, and a flow-based $q$ is handled by the change of variables of 3.1 followed by the law of the unconscious statistician.
 \end{thinkbox}
+\begin{notationbox}
+True posterior of the offset: $r_\theta(u\mid x)=p_\theta(x+u)/P_\theta(x)$ on $[0,1)^D$ (assuming $P_\theta(x)>0$). Gap identity: $\log P_\theta(x)-L_{DQ}=\mathrm{KL}(q_\phi(u\mid x)\|r_\theta(u\mid x))$. Uniform dequantization is $q(u\mid x)=\mathbf{1}_{[0,1)^D}(u)$, which is optimal iff $r_\theta$ is uniform on the cube. Flow dequantization lets $q_\phi$ be a flexible conditional flow on the cube so it can match non-uniform $r_\theta$.
+\end{notationbox}
+\begin{watchbox}
+$r_\theta$ depends on $\theta$ --- it is not a fixed target independent of the model. Uniform dequantization is free but can leave a large KL gap when $p_\theta$ is highly nonuniform inside bins. Equality $L_{DQ}=\log P_\theta$ holds iff $q=r_\theta$, same as any ELBO. The indicator $\mathbf{1}_{[0,1)^D}$ is a density equal to 1 on the cube (volume 1), not a Dirac.
+\end{watchbox}
+\begin{inwordsbox}
+In words: the missing piece between the discrete log-likelihood and $L_{DQ}$ is exactly how wrong your dequantizer is relative to the true distribution of offsets inside the bin. If the model density is flat on each bin, uniform noise is perfect. If the model piles up near bin edges, you need a learned $q_\phi$ (Flow++ style) to close the gap.
+\end{inwordsbox}
+\begin{visualbox}
+Uniform dequantization is like saying ``I have no idea where inside the pixel bin the continuous value sits, so sprinkle noise evenly.'' Flow dequantization is like learning a preferred landing zone inside each bin --- useful when neighboring discrete levels have very different continuous densities.
+\end{visualbox}
 \begin{exbox}
 Continue the example of 4.3: $p_\theta(x+u)=2u$ on $[0,1)$, so $P_\theta(x)=1$ and $r_\theta(u)=2u$. Then $\mathrm{KL}(q_U\,\|\,r_\theta)=\int_0^1\log\frac{1}{2u}\,du=1-\log 2=0.3069$, which matches the gap $0-(\log 2-1)$ found in 4.3. The choice $q=r_\theta$ closes the gap.
 \end{exbox}
@@ -417,6 +549,18 @@ For $X\in\mathbb{R}^{C\times H\times W}$, the map is $Y_{:,i,j}=W X_{:,i,j}$ wit
 \begin{thinkbox}
 The map acts independently on the $HW$ channel vectors with the same matrix. Invertibility is therefore a property of $W$, and the full Jacobian is block diagonal with $HW$ copies of $W$ once the coordinates are ordered pixel by pixel. Any other ordering is a permutation of coordinates, which does not change $|\det J|$.
 \end{thinkbox}
+\begin{notationbox}
+Activation tensor $X\in\mathbb{R}^{C\times H\times W}$ with $C$ channels and spatial size $H\times W$. At every spatial site $(i,j)$, the channel vector $X_{:,i,j}\in\mathbb{R}^C$ is multiplied by the same matrix $W\in\mathbb{R}^{C\times C}$: $Y_{:,i,j}=W X_{:,i,j}$. The full map $\mathbb{R}^{C\cdot H\cdot W}\to\mathbb{R}^{C\cdot H\cdot W}$ has Jacobian $J$. Because the sites do not mix, $J$ is block-diagonal with $HW$ copies of $W$, so $\det J=(\det W)^{HW}$ and $\log|\det J|=HW\log|\det W|$. Invertibility of the map $\Leftrightarrow\det W\neq 0$, with inverse $X_{:,i,j}=W^{-1}Y_{:,i,j}$.
+\end{notationbox}
+\begin{watchbox}
+This is a $1\times 1$ convolution: no spatial neighborhood, only channel mixing. $W$ is shared across all spatial locations --- one matrix, not a different $W_{i,j}$ per pixel. The exponent on $\det W$ is $HW$, not $C$. $\log|\det J|$ needs the absolute value. Invertibility fails exactly when $W$ is singular, even if $W$ is nonzero.
+\end{watchbox}
+\begin{inwordsbox}
+In words: Glow mixes channels at each pixel with a learned invertible linear map, the same map everywhere. Because pixels do not talk to each other in this layer, the big Jacobian determinant factors into one tiny $\det W$ repeated once per pixel. That makes the flow volume term $HW\log|\det W|$ --- cheap once you can compute $\det W$.
+\end{inwordsbox}
+\begin{visualbox}
+See the Glow figure: every spatial site sends its $C$-vector through the same mixer $W$. Picture a stack of $C$ feature maps; the $1\times 1$ conv recolors the stack by a linear remix, identically at every $(i,j)$. Spatial structure is untouched; only the channel basis rotates/scales.
+\end{visualbox}
 \begin{exbox}
 $C=1$: $W=(w)$ is a scalar, $Y=wX$ elementwise on $HW$ entries, $J=wI_{HW}$, and $\det J=w^{HW}$, so $\log|\det J|=HW\log|w|$.
 \end{exbox}
@@ -448,6 +592,15 @@ With $W=PL(U+\mathrm{diag}(s))$, $P$ a fixed permutation, $L$ unit lower triangu
 \begin{thinkbox}
 The determinant is multiplicative, so $\det W$ is the product of three determinants. A permutation matrix has determinant $\pm 1$, and a triangular matrix has determinant equal to the product of its diagonal entries.
 \end{thinkbox}
+\begin{notationbox}
+LU parameterization: $W=PL(U+\mathrm{diag}(s))$ with fixed permutation $P$, unit lower-triangular $L$ (ones on the diagonal, free entries below), strictly upper-triangular $U$ (zeros on and below the diagonal), and free diagonal $s\in\mathbb{R}^C$ with nonzero entries. Then $\det W=\det(P)\,\det(L)\,\det(U+\mathrm{diag}(s))$. One has $\det(P)=\pm 1$, $\det(L)=1$, and $\det(U+\mathrm{diag}(s))=\prod_{c=1}^C s_c$, hence $\log|\det W|=\sum_{c=1}^C\log|s_c|$.
+\end{notationbox}
+\begin{watchbox}
+$U$ is strictly upper triangular --- its diagonal is zero; the diagonal lives entirely in $s$. $L$ is unit lower triangular --- its diagonal is fixed to 1 and is not learned. $P$ is fixed (not optimized) so that $\mathrm{sign}(\det P)$ is a constant. You must keep every $s_c\neq 0$ for invertibility; in practice people optimize $\log|s_c|$ directly. Do not write $\log|\det W|=\log|\prod s_c|$ and then drop the absolute values on individual $s_c$ when some are negative.
+\end{watchbox}
+\begin{inwordsbox}
+In words: computing $\det W$ for a dense $C\times C$ matrix every training step is annoying, and naively parameterizing $W$ can wander into singular matrices. Factor $W$ into permutation $\times$ unit-lower $\times$ (upper + explicit diagonal). The determinant collapses to the product of the explicit diagonal entries $s_c$, so the flow's $\log|\det|$ term is just $\sum\log|s_c|$ --- and keeping $s_c\neq 0$ keeps $W$ invertible by construction.
+\end{inwordsbox}
 \begin{exbox}
 $C=2$, $P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $L=\begin{pmatrix}1&0\\0.5&1\end{pmatrix}$, $U=\begin{pmatrix}0&2\\0&0\end{pmatrix}$, $s=(1.2,-1)$. Then $U+\mathrm{diag}(s)=\begin{pmatrix}1.2&2\\0&-1\end{pmatrix}$ and $W=\begin{pmatrix}0.6&0\\1.2&2\end{pmatrix}$, so $\det W=1.2$. The formula gives $\log|1.2|+\log|-1|=0.182322=\log 1.2$. For $H\times W=4\times 5$, $\log|\det J|=20\times 0.182322=3.6464$.
 \end{exbox}

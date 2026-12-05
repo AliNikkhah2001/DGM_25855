@@ -220,6 +220,26 @@ PREAMBLE = r"""% Self-contained preamble for the theory walkthrough PDFs.
 \newtcolorbox{exbox}[1][]{breakable,enhanced,colback=exsoft,colframe=intuit,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={Warm-up},fonttitle=\bfseries\small,coltitle=white,#1}
+\definecolor{notesoft}{HTML}{F7F4EE}
+\definecolor{notecol}{HTML}{6A5430}
+\definecolor{wordsoft}{HTML}{EEF6F4}
+\definecolor{wordcol}{HTML}{2F5E52}
+\definecolor{watchsoft}{HTML}{FAF6F0}
+\definecolor{watchcol}{HTML}{8A5A12}
+\definecolor{vissoft}{HTML}{F0F3F8}
+\definecolor{viscol}{HTML}{3E4A59}
+\newtcolorbox{notationbox}[1][]{breakable,enhanced,colback=notesoft,colframe=notecol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Notation hint},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{watchbox}[1][]{breakable,enhanced,colback=watchsoft,colframe=watchcol,
+  boxrule=0.5pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small\itshape,title={Watch the notation},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{inwordsbox}[1][]{breakable,enhanced,colback=wordsoft,colframe=wordcol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={In words},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{visualbox}[1][]{breakable,enhanced,colback=vissoft,colframe=viscol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Picture / real-world},fonttitle=\bfseries\small,coltitle=white,#1}
 \newtcolorbox{cornerbox}[1][]{breakable,enhanced,colback=cornersoft,colframe=cornercol,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={Corner case},fonttitle=\bfseries\small,coltitle=white,#1}
@@ -243,13 +263,52 @@ PREAMBLE = r"""% Self-contained preamble for the theory walkthrough PDFs.
 
 
 # ---------------------------------------------------------------------------
-# Renderer for the {id,title,points,prompt,parts:[{n,q,think,example,steps,
-# corner,final}]} schema (SPML HW1, DGM HW2).
+# Renderer for the {id,title,points,prompt,parts:[{n,q,think,notation?,watch?,
+# in_words?,visual?,example,steps,corner,final}]} schema (SPML HW1, DGM HW2).
 # ---------------------------------------------------------------------------
 
 def _paras_html(s: str) -> str:
     parts = [p.strip() for p in re.split(r"\n\s*\n", s) if p.strip()]
     return "".join(f"<p>{html_text(p)}</p>" for p in parts)
+
+
+def _part_hint_blocks_md(part: dict) -> list:
+    L = []
+    if part.get("notation"):
+        L += [f"**Notation hint.** {part['notation']}", ""]
+    if part.get("watch"):
+        L += [f"*Watch the notation.* {part['watch']}", ""]
+    if part.get("in_words"):
+        L += [f"**In words.** {part['in_words']}", ""]
+    if part.get("visual"):
+        L += [f"**Picture / real-world.** {part['visual']}", ""]
+    return L
+
+
+def _part_hint_blocks_tex(part: dict) -> list:
+    L = []
+    if part.get("notation"):
+        L += [r"\begin{notationbox}", tex_text(part["notation"]), r"\end{notationbox}"]
+    if part.get("watch"):
+        L += [r"\begin{watchbox}", tex_text(part["watch"]), r"\end{watchbox}"]
+    if part.get("in_words"):
+        L += [r"\begin{inwordsbox}", tex_text(part["in_words"]), r"\end{inwordsbox}"]
+    if part.get("visual"):
+        L += [r"\begin{visualbox}", tex_text(part["visual"]), r"\end{visualbox}"]
+    return L
+
+
+def _part_hint_blocks_html(part: dict) -> list:
+    L = []
+    if part.get("notation"):
+        L.append(f'<div class="notation">{_paras_html(part["notation"])}</div>\n')
+    if part.get("watch"):
+        L.append(f'<div class="watch">{_paras_html(part["watch"])}</div>\n')
+    if part.get("in_words"):
+        L.append(f'<div class="inwords">{_paras_html(part["in_words"])}</div>\n')
+    if part.get("visual"):
+        L.append(f'<div class="visual">{_paras_html(part["visual"])}</div>\n')
+    return L
 
 
 def render_markdown(cfg: dict, problems: list) -> str:
@@ -260,8 +319,9 @@ def render_markdown(cfg: dict, problems: list) -> str:
         for part in prob["parts"]:
             L += [f"### {part.get('label', 'Part (' + part['n'] + ')')}", "",
                   f"**Question.** {part['q']}", "",
-                  f"*What is being asked.* {part['think']}", "",
-                  f"**Warm-up.** {part['example']}", "", "**Derivation.**", ""]
+                  f"*What is being asked.* {part['think']}", ""]
+            L += _part_hint_blocks_md(part)
+            L += [f"**Warm-up.** {part['example']}", "", "**Derivation.**", ""]
             for i, step in enumerate(part["steps"], 1):
                 L += [f"{i}. **{step['title']}.** {step['body']}", ""]
                 if step.get("why"):
@@ -291,8 +351,9 @@ def render_tex(cfg: dict, problems: list) -> str:
             label = part.get("label", "Part (" + part["n"] + ")")
             L.append(rf"\subsection*{{{tex_text(label)}}}\addcontentsline{{toc}}{{subsection}}{{{tex_text(label)}}}")
             L += [r"\begin{hwqbox}", tex_text(part["q"]), r"\end{hwqbox}"]
-            L += [r"\begin{hwsolbox}", r"\begin{thinkbox}", tex_text(part["think"]), r"\end{thinkbox}",
-                  r"\begin{exbox}", tex_text(part["example"]), r"\end{exbox}"]
+            L += [r"\begin{hwsolbox}", r"\begin{thinkbox}", tex_text(part["think"]), r"\end{thinkbox}"]
+            L += _part_hint_blocks_tex(part)
+            L += [r"\begin{exbox}", tex_text(part["example"]), r"\end{exbox}"]
             for i, step in enumerate(part["steps"], 1):
                 L.append(rf"\stephead{{{i}. {tex_text(step['title'])}}}")
                 L.append(tex_text(step["body"]))
@@ -360,6 +421,7 @@ def render_html(cfg: dict, problems: list) -> str:
                      f'<span class="summary-title">{html_text(label)}</span></summary>\n<div class="qa-body">\n')
             o.append(f'<div class="qpart"><p><strong>Question.</strong> {html_text(part["q"])}</p></div>\n')
             o.append(f'<div class="think">{_paras_html(part["think"])}</div>\n')
+            o.extend(_part_hint_blocks_html(part))
             o.append(f'<div class="example">{_paras_html(part["example"])}</div>\n')
             for i, step in enumerate(part["steps"], 1):
                 o.append(f'<div class="step">\n<span class="step-title">{i}. {html_text(step["title"])}</span>\n'

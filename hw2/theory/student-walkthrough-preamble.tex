@@ -35,6 +35,26 @@
 \newtcolorbox{exbox}[1][]{breakable,enhanced,colback=exsoft,colframe=intuit,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={Warm-up},fonttitle=\bfseries\small,coltitle=white,#1}
+\definecolor{notesoft}{HTML}{F7F4EE}
+\definecolor{notecol}{HTML}{6A5430}
+\definecolor{wordsoft}{HTML}{EEF6F4}
+\definecolor{wordcol}{HTML}{2F5E52}
+\definecolor{watchsoft}{HTML}{FAF6F0}
+\definecolor{watchcol}{HTML}{8A5A12}
+\definecolor{vissoft}{HTML}{F0F3F8}
+\definecolor{viscol}{HTML}{3E4A59}
+\newtcolorbox{notationbox}[1][]{breakable,enhanced,colback=notesoft,colframe=notecol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Notation hint},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{watchbox}[1][]{breakable,enhanced,colback=watchsoft,colframe=watchcol,
+  boxrule=0.5pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small\itshape,title={Watch the notation},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{inwordsbox}[1][]{breakable,enhanced,colback=wordsoft,colframe=wordcol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={In words},fonttitle=\bfseries\small,coltitle=white,#1}
+\newtcolorbox{visualbox}[1][]{breakable,enhanced,colback=vissoft,colframe=viscol,
+  boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  fontupper=\small,title={Picture / real-world},fonttitle=\bfseries\small,coltitle=white,#1}
 \newtcolorbox{cornerbox}[1][]{breakable,enhanced,colback=cornersoft,colframe=cornercol,
   boxrule=0.4pt,arc=1pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
   fontupper=\small,title={Corner case},fonttitle=\bfseries\small,coltitle=white,#1}
