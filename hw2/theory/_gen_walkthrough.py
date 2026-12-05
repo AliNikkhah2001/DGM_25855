@@ -40,13 +40,16 @@ CFG = {
     "css": "../assets/student-theory.css",
     "mathjax_local": "../assets/vendor/mathjax/es5/tex-chtml.js",
     "nav": [("../index.html", "Course", False), ("../homeworks/index.html", "Homeworks", False),
-            ("./index.html", "Homework 2", False), ("./theory-solutions.html", "Theory solutions", True)],
+            ("./index.html", "Homework 2", False), ("./theory-solutions.html", "Theory solutions", True),
+            ("./theory-solutions-handwrite.html", "Handwriting sheet", False)],
     "crumb": "Homework 2 · theoretical solutions · due Aban 27",
     "h1": "Homework 2 — Theoretical solutions",
     "lede_html": (INTRO + " "
                   'PDF: <a href="theory/hw2-theory-qa.pdf">hw2-theory-qa.pdf</a> · '
                   'LaTeX: <a href="theory/hw2-theory-qa.tex">hw2-theory-qa.tex</a> · '
-                  'Markdown: <a href="theory/solutions-walkthrough.md">solutions-walkthrough.md</a>.'),
+                  'Markdown: <a href="theory/solutions-walkthrough.md">solutions-walkthrough.md</a> · '
+                  'Handwriting: <a href="theory-solutions-handwrite.html">HTML</a> · '
+                  '<a href="theory/hw2-theory-handwrite.pdf">PDF</a>.'),
     "meta_html": ["DGM 25732-1 / 25855 · Fall 2026",
                   'Handout: <a href="theory/DGM-HW2.pdf">DGM-HW2.pdf</a>',
                   "VAEs · hierarchical latents · flows · Glow"],
