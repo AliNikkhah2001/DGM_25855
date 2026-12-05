@@ -1,6 +1,6 @@
 # DGM HW2 — TA final audit (ordered)
 
-Scope: theory + VAE + Flow. **Live tree left intact.** Regenerated fixes under `fixed/`.
+Scope: theory + VAE + Flow. **Live tree was subsequently fixed** (CUDA re-eval + theory deepen). Historical flaw list kept for traceability; see `courses/_shared/hw-fix-campaign/FIXLIST.md` for status.
 Audit date: 2026-12-04.
 
 Canonical Flow metrics (live CSV, 2026-12-03):

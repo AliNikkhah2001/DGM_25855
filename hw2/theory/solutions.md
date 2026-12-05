@@ -96,6 +96,8 @@ If \(q_\phi\) is already the true posterior, both proofs say \(L=\log p(x\mid u)
 \]  
 with \(L=\mathbb E_{q_\phi}[\log(p_\theta(x,z\mid u)/q_\phi)]\), equality iff \(q_\phi=p_\theta(\cdot\mid x,u)\) a.e.
 
+**Further.** Kingma & Welling, *An Introduction to VAEs* (ELBO via KL identity, not only Jensen); CMU 07380 Recitation 9 solutions; ETH Machine Perception Ex5.
+
 ---
 
 ### 1.2. Decomposing the ELBO
@@ -154,6 +156,8 @@ L=\mathbb E_q[\log p(x\mid z,u)]-\mathrm{KL}(q(z\mid x,u)\|p(z\mid u)).
 \]  
 Matched \(q=p(z\mid u)\) \(\Rightarrow\) gap \(=\log\mathbb E[p]-\mathbb E[\log p]\). Decoder ignores \(z\) and \(q\) matches prior \(\Rightarrow\) both KL and gap vanish (collapse).
 
+**Further.** Same Kingma & Welling intro — reconstruction vs KL-to-prior decomposition; posterior-collapse discussion in the VAE literature.
+
 ---
 
 ### 1.3. Closed-Form KL Divergence
@@ -195,6 +199,8 @@ With \(\mu_q=(0.5,-1)\), \(\sigma_q=(1.2,0.8)\), \(\mu_p=(0,0.2)\), \(\sigma_p=(
 **Putting it together.**  
 General diagonal formula above; standard prior is the specialization with \(\mu_p=0\), \(\sigma_p=1\).
 
+**Further.** Closed-form Gaussian KL: Kingma & Welling 2014 Appx.; ETH MP Ex5 algebraic form.
+
 ---
 
 ### 1.4. Reparameterization Trick
@@ -232,6 +238,8 @@ If \(\sigma_q\to 0\), \(g_\phi\) becomes deterministic and the Monte Carlo varia
 
 **Putting it together.**  
 \(z=\mu_q+\sigma_q\odot\varepsilon\), \(\widehat L_{\mathrm{rec}}=\log p_\theta(x\mid z,u)\), \(\nabla_\phi\widehat L_{\mathrm{rec}}=(\partial_z\log p_\theta)\cdot\nabla_\phi g_\phi\).
+
+**Further.** Reparameterization trick: Kingma & Welling 2014; Rezende et al. 2014. Check with `verify_theory.py` Gaussian KL MC.
 
 ---
 
@@ -298,6 +306,8 @@ If \(q(z_1\mid z_2,x)=p(z_1\mid z_2)\) for every \(z_2\) in the support of \(q(z
 **Putting it together.**  
 \(\log p=L_H+\mathrm{KL}(q\|p(\cdot\mid x))\) with the three-term decomposition above.
 
+**Further.** Hierarchical ELBO / ladder VAEs: Sønderby et al.; Kingma & Welling intro Ch. on hierarchical models.
+
 ---
 
 ### 2.2. Marginal Priors
@@ -355,6 +365,8 @@ If you pick a terrible \(r\) far from \(p(z_2\mid z_1)\), the variational object
 **Putting it together.**  
 \(L_H=L_M-\mathbb E_{q(z_1)}[\mathrm{KL}(q(z_2\mid z_1,x)\|p(z_2\mid z_1))]\le L_M\); equality at \(q(z_2\mid z_1,x)=p(z_2\mid z_1)\). And \(\log p(z_1)\) is the displayed supremum over auxiliary \(r\).
 
+**Further.** Marginal priors via tower property — standard measure-theoretic probability; cf. hierarchical VAE notes.
+
 ---
 
 ## Problem 3. Flow-Based Priors in VAEs
@@ -407,6 +419,8 @@ L_{\theta,\psi}(x)
 **Putting it together.**  
 \(L_{\theta,\psi}=\mathbb E_q[\log p(x\mid z)]-\mathrm{KL}(q\|p_\psi)\) with the KL expansion above.
 
+**Further.** Flow priors in VAEs: Kingma *et al.* IAF; Papamakarios et al. normalizing-flow survey.
+
 ---
 
 ### 3.2. Equivalent Models
@@ -439,6 +453,8 @@ Same \(p(x)\) and ELBO for unrestricted \(q\); generative equivalence does not i
 
 **Putting it together.**  
 Same \(p(x)\); \(\mathrm{KL}(q\|p_\psi)=\mathrm{KL}(r\|p_0)\); \(f(u_1,u_2)=(u_1,u_2+u_1^2)\) breaks diagonal-Gaussian equivalence.
+
+**Further.** Equivalent models under pushforward — change-of-variables identity (same survey).
 
 ---
 
@@ -490,6 +506,8 @@ For \(s=(0.3,-0.5,0.1)\), \(\log|\det J_f|=\sum s_j=-0.1\), so the density corre
 **Putting it together.**  
 Inverse as above; \(\log p_\theta(y)=\log p_0(f^{-1}(y))-\sum_j s_{\theta,j}(y_A)\); det stays an \(O(d_B)\) sum.
 
+**Further.** Affine coupling: Dinh et al. RealNVP. Numeric Jacobian check in `verify_theory.py`.
+
 ---
 
 ### 4.2. From Continuous Densities to Discrete Probabilities
@@ -521,6 +539,8 @@ A very peaked density near \(x+0.9\) can make \(P_\theta(x)\) large even if \(p_
 
 **Putting it together.**  
 \(P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du\) is a valid pmf; density \(\neq\) mass.
+
+**Further.** Dequantization / discrete likelihoods: Theis et al.; Flow++ / variational dequantization literature.
 
 ---
 
@@ -561,6 +581,8 @@ If \(q_\phi\) is a Dirac at one point in the bin, \(H=-\infty\) in the different
 
 **Putting it together.**  
 \(\log P\ge L_{\mathrm{DQ}}=\mathbb E_q[\log p(x+u)]+H(q(\cdot\mid x))\).
+
+**Further.** Variational dequantization: Ho et al. Flow++. Depth First Learning VI+flows tutorial.
 
 ---
 
@@ -613,6 +635,8 @@ Uniform is tight on a bin only for flat \(p_\theta\) there — almost never true
 **Putting it together.**  
 \(\log P-L_{\mathrm{DQ}}=\mathrm{KL}(q\|r)\); \(L_U=\int\log p\); flow dequantization objective as displayed; learned \(q\) can be tighter.
 
+**Further.** Uniform dequantization KL both directions — see solutions critique numerics; Papamakarios survey.
+
 ---
 
 ## Problem 5. Invertible \(1\times 1\) Convolutions in Glow
@@ -646,6 +670,8 @@ J=\mathrm{diag}(\underbrace{W,\ldots,W}_{HW\text{ times}}),\qquad
 **Putting it together.**  
 Invertible iff \(\det W\neq 0\); \(\log|\det J|=HW\log|\det W|\).
 
+**Further.** Glow 1×1 conv: Kingma & Dhariwal Glow. Block-diagonal Jacobian argument.
+
 ---
 
 ### 5.2. LU Parameterization
@@ -672,6 +698,8 @@ Glow sets \(W=PL(U+\mathrm{diag}(s))\). Prove \(\log|\det W|=\sum\log|s_i|\), th
 
 **Putting it together.**  
 \(\log|\det W|=\sum\log|s_i|\); \(\log|\det J|=HW\sum\log|s_i|\).
+
+**Further.** LU parameterization log-det: Glow paper; numeric 2×2 check in walkthrough / verify.
 
 ---
 

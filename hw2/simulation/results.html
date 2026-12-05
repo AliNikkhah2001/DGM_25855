@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HW2 simulation results — Deep Generative Models</title>
+<title>HW2 simulation results  — Deep Generative Models</title>
 <link rel="stylesheet" href="../../assets/site.css">
 </head>
 <body>
@@ -13,34 +13,32 @@
   </div>
   <nav class="site" aria-label="Site">
     <a href="../../">Course</a>
-    <a href="../">Homework 2</a>
-    <a href="./results.html" aria-current="page">Simulation results</a>
+    <a href="../../">Homework 2</a>
+    <a href="./results.html" aria-current="page">Simulation results </a>
   </nav>
   <p class="crumb">Homework 2 · simulation · VAE + Flow</p>
-  <h1>Simulation results</h1>
-  <p class="lede">Both notebooks were already complete with CUDA outputs and saved figures. No remaining <code>NotImplementedError</code> blocks. Summary below is taken from those cell outputs.</p>
+  <h1>Simulation results ()</h1>
+  <p class="lede">Synced to <code>mvtec_results.csv</code> (2026-12-03) and notebook markdown. Hazelnut uses a <b>repaired</b> train split (n=30 good), not the full official MVTec train set — see <code>TRAIN_SPLIT_NOTE.txt</code>.</p>
 
   <div class="grid">
     <article class="wide">
       <h2>VAE.ipynb</h2>
       <h3>Part I — Fashion-MNIST</h3>
       <ul>
-        <li>Held-out test: BCE <b>221.50</b> nats/image, KL <b>15.38</b> nats/image (60-epoch checkpoint).</li>
-        <li>ELBO terms behave sanely: reconstruction falls while KL stays moderate (no total collapse).</li>
-        <li>Evidence: <a href="vae_homework_2026_fashion/bce_kl.png">BCE/KL curves</a>, <a href="vae_homework_2026_fashion/prior_samples.png">prior samples</a>, <a href="vae_homework_2026_fashion/test_reconstructions.png">reconstructions</a>, <a href="vae_homework_2026_fashion/generation_progress.gif">generation progress GIF</a>.</li>
+        <li>60-epoch checkpoint replay: val BCE ≈ <b>220.1</b>, KL ≈ <b>15.4</b> nats/image.</li>
+        <li>Held-out test (overnight re-eval): BCE <b>221.50</b>, KL <b>15.38</b> nats/image — confirms prior results sheet; see <code>../fixed/overnight/vae_test_metrics.json</code>.</li>
+        <li>Evidence: <a href="vae_homework_2026_fashion/bce_kl.png">BCE/KL curves</a>, prior samples, reconstructions, generation GIF under <code>vae_homework_2026_fashion/</code>.</li>
       </ul>
       <h3>Part II — Mixture prior (toy)</h3>
       <ul>
         <li>Normal prior final val ≈ 4.69; mixture prior final val ≈ 3.44 after 90 epochs.</li>
-        <li>Mixture prior improves coverage of modes (see <a href="vae_homework_2026_prior/prior_distribution_comparison.png">prior comparison</a>).</li>
       </ul>
-      <h3>Part III — Denoising / restoration</h3>
+      <h3>Part III — Denoising / restoration (β=0.25)</h3>
       <ul>
         <li>Clean VAE held-out CLEAN: BCE 63.83, KL 44.12.</li>
         <li>Denoising VAE held-out CLEAN: BCE 69.20, KL 41.33.</li>
         <li>Masked MSE (dropout sev. 0.50): Clean 0.0334 → Denoising <b>0.0108</b>.</li>
         <li>Masked MSE (square sev. 0.40): Clean 0.1230 → Denoising <b>0.0558</b>.</li>
-        <li>Figures: <a href="vae_homework_2026_restoration/restoration_dropout.png">dropout restore</a>, <a href="vae_homework_2026_restoration/restoration_square.png">square restore</a>, <a href="vae_homework_2026_restoration/missing_pixel_mse.png">MSE curves</a>.</li>
       </ul>
     </article>
 
@@ -48,28 +46,29 @@
       <h2>Flow.ipynb</h2>
       <h3>Part I — Anomaly localization</h3>
       <ul>
-        <li>Synthetic brick pixel AUROC: <b>0.912</b>.</li>
-        <li>MVTec <code>tile</code>: fused pixel AUROC <b>0.836</b>, image AUROC <b>0.887</b> (shallow 0.827, deep 0.759; baseline 0.657). See <a href="dgm_flow_assignment/mvtec_results.csv">mvtec_results.csv</a>.</li>
-        <li>Figures: <a href="dgm_flow_assignment/figures/part1_brick_results.png">brick</a>, <a href="dgm_flow_assignment/figures/part1_tile_examples.png">tile maps</a>.</li>
+        <li>Synthetic brick pixel AUROC: <b>0.91233</b>.</li>
+        <li>MVTec <code>tile</code> (train 230): fused pixel AUROC <b>0.8485</b>, image AUROC <b>0.8921</b> (shallow 0.8398, deep 0.7665; baseline 0.6480; AUPRC 0.3055).</li>
+        <li>MVTec <code>hazelnut</code> (<b>repaired</b> train 30 / test 81): fused pixel AUROC <b>0.9759</b>, image AUROC <b>0.9935</b> (shallow 0.9729, deep 0.9565; baseline 0.9539; AUPRC 0.5098).</li>
+        <li>CSV: live <a href="dgm_flow_assignment/mvtec_results.csv">mvtec_results.csv</a>.</li>
+        <li>Figures: brick, tile maps, hazelnut maps under <code>dgm_flow_assignment/figures/</code>.</li>
       </ul>
       <h3>Part II — STL-10 colorization</h3>
       <ul>
-        <li>Held-out NLL/dim improved to about <b>−3.44</b> by step 3500 (subset train 4500 / valid 500).</li>
-        <li>Diagnostics: out-of-gamut chroma compressed in 2.7% of pixels; sampled chroma is muted vs true (<code>part3_diagnostics.json</code>).</li>
-        <li>Figures: <a href="dgm_flow_assignment/figures/part3_colorization_samples.png">samples</a>, <a href="dgm_flow_assignment/figures/part3_nll_curve.png">NLL curve</a>, <a href="dgm_flow_assignment/figures/part3_temperature_comparison.png">temperature</a>.</li>
+        <li>Held-out NLL/dim ≈ <b>−3.44</b> by step 3500 (subset train 4500 / valid 500).</li>
+        <li>Out-of-gamut chroma compressed in ~2.7% of pixels (<code>part3_diagnostics.json</code>).</li>
       </ul>
       <h3>Part III — Palette transfer</h3>
       <ul>
-        <li>Global 2D MAF transfer: <a href="dgm_flow_assignment/figures/part4_controlled_transfer.png">controlled</a>, <a href="dgm_flow_assignment/figures/part4_cross_palette_transfer.png">cross-palette</a>.</li>
+        <li>Global 2D MAF transfer figures under live flow figures dir.</li>
       </ul>
     </article>
 
     <article class="wide">
       <h2>Sanity critique</h2>
       <ul>
-        <li><b>ELBO.</b> Fashion VAE keeps a non-trivial KL (~15 nats) with improving BCE—no obvious posterior collapse. Denoising VAE trades a bit of clean likelihood for much better missing-pixel MSE, which is the intended tradeoff.</li>
-        <li><b>Anomaly maps on tile.</b> Fused maps beat the intensity baseline, but AUPRC stays low (~0.28): pixel ranking is decent while precision on rare defect pixels remains hard. Deep-only maps are weaker than shallow/fused on this category.</li>
-        <li><b>Colorization caveats.</b> Training used a limited STL-10 split (5k labeled images). Lower held-out NLL does not guarantee vivid or semantically correct chroma; higher temperature increases diversity and also color errors. Clipping RGB to the gamut can slightly disturb luminance.</li>
+        <li><b>ELBO.</b> Fashion VAE keeps non-trivial KL (~15 nats) with improving BCE—no obvious collapse. Part III uses β=0.25 (not β=1).</li>
+        <li><b>Anomaly maps.</b> Fused beats intensity baseline on tile; AUPRC ~0.31 remains hard. Hazelnut numbers are on a <em>repaired</em> 30-image train split — do not treat as full official MVTec.</li>
+        <li><b>Colorization.</b> Limited STL-10 split; lower NLL ≠ vivid chroma.</li>
       </ul>
       <p>Notebooks: <a href="VAE.ipynb">VAE.ipynb</a> · <a href="Flow.ipynb">Flow.ipynb</a></p>
     </article>

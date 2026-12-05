@@ -15,3 +15,8 @@ hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_00
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/unlabeled_X.bin.part_01
 hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/test_X.bin
+
+# local datasets / temp
+hw2/simulation/data/FashionMNIST/
+hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/_hf_tmp/
+hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/hazelnut_repaired_backup/
