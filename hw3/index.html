@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homework 3 — Deep Generative Models</title>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../">Course</a>
+    <a href="../calendar/">Calendar</a>
+    <a href="../lectures/">Lectures</a>
+    <a href="../homeworks/" aria-current="page">Homeworks</a>
+    <a href="../study/">Study map</a>
+    <a href="../study/guide/">Theory guide</a>
+    <a href="../study/slides/">Slides</a>
+  </nav>
+  <p class="crumb">Homework 3 · course 25732-1</p>
+  <h1>Homework 3</h1>
+  <p class="lede">Adversarial training: GANs, f-divergences, conditional/AC-GANs, and Wasserstein distance. Written sheet due Friday, Azar 20, 23:59. Simulation work is the CIFAR-10 GAN notebook.</p>
+  <div class="grid">
+    <article class="wide">
+      <h2>Theoretical assignment</h2>
+      <p>Four written problems: gradient saturation and KL-style GAN objectives, Pearson χ² f-GAN, AC-GAN losses and mode collapse, and why Wasserstein gives a better signal when supports separate.</p>
+      <ol>
+        <li>Optimal discriminator, density ratios, saturating vs non-saturating generator gradients, KL(pθ∥pdata), and comparison with VAE NLL.</li>
+        <li>f-GAN with f(u)=(u−1)²: Pearson χ², Fenchel conjugate, variational objective, optimal T*.</li>
+        <li>Conditional vs joint generator laws; AC-GAN adversarial and classification losses; class coverage vs within-class diversity.</li>
+        <li>KL between tight Gaussians, critic unboundedness, 1-Lipschitz W₁, and generator gradient sign(θ̄−θ₀).</li>
+      </ol>
+      <p>
+        <a href="theory/DGM-HW03.pdf">Read the PDF</a>
+        · <a href="theory-solutions.html">Detailed walkthrough (HTML)</a>
+        · <a href="theory/hw3-theory-qa.pdf">Walkthrough PDF</a>
+        · <a href="theory-solutions-handwrite.html">Handwriting sheet</a>
+        · <a href="theory/hw3-theory-handwrite.pdf">Handwrite PDF</a>
+        · <a href="theory/hw3-theory-qa.tex">LaTeX</a>
+        · <a href="theory/solutions-walkthrough.md">Detailed walkthrough (Markdown)</a>
+      </p>
+    </article>
+    <article class="wide">
+      <h2>Simulation · GAN on CIFAR-10</h2>
+      <p>Practical notebook: implement and train a GAN on CIFAR-10. Fill only the TODO sections; write answers in the notebook.</p>
+      <p><a href="simulation/DGM_CHW3.ipynb">DGM_CHW3.ipynb</a></p>
+    </article>
+  </div>
+</div>
+</body>
+</html>
