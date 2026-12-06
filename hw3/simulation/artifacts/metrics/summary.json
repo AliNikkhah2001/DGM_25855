@@ -1,0 +1,21 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "torch": "2.14.0+cu130",
+  "q1": {
+    "class_id": 0,
+    "class_name": "Airplane",
+    "n_images": 5000,
+    "epochs": 150,
+    "final_G": 1.656617011779394,
+    "final_D": 0.45787452734433687,
+    "seed": 42
+  },
+  "q2": {
+    "epochs": 40,
+    "steps": 18760,
+    "last500_mean_G": 1.0967077322006225,
+    "last500_mean_D": 0.5514813397526741,
+    "seed": 0
+  }
+}

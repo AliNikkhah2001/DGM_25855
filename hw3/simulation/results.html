@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HW3 simulation results — Deep Generative Models</title>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <a class="brand" href="https://alinikkhah2001.github.io/AI_MSc/">AI MSc</a>
+  </div>
+  <nav class="site" aria-label="Site">
+    <a href="../../">Course</a>
+    <a href="../">Homework 3</a>
+    <a href="./results.html" aria-current="page">Simulation results</a>
+  </nav>
+  <p class="crumb">Homework 3 · simulation · GAN + cGAN</p>
+  <h1>Simulation results</h1>
+  <p class="lede">Synced to executed <code>DGM_CHW3.ipynb</code> stdout and
+  <code>artifacts/metrics/*.npz</code> (CUDA run, RTX 4050, 2026-12-06).
+  Q1 uses <b>PyTorch</b> (handout allows TF/Keras or PyTorch). Gates:
+  <a href="GATES.md">GATES.md</a> · files: <a href="ARTIFACTS.md">ARTIFACTS.md</a>.</p>
+
+  <div class="grid">
+    <article class="wide">
+      <h2>Q1 — Unconditional GAN on CIFAR-10 (airplanes)</h2>
+      <ul>
+        <li>Class filter: <b>0 Airplane</b>, <b>5000</b> images; pixels in <b>[-1, 1]</b>; latent 100; Adam lr <b>2e-4</b>; batch 128; seed 42.</li>
+        <li>Train: <b>150</b> epochs on CUDA → final epoch losses <b>G = 1.6566</b>, <b>D = 0.4579</b> (matches notebook print and <code>q1_losses.npz</code>).</li>
+        <li>Checkpoint reload generates final grids (proves <code>q1_gan.pt</code>).</li>
+        <li>Figures:
+          <a href="artifacts/figures/q1_pretrain_grid.png">pre-train 5×5</a>,
+          <a href="artifacts/figures/q1_loss_curves.png">loss curves</a>,
+          <a href="artifacts/figures/q1_final_5.png">final 5</a>,
+          <a href="artifacts/figures/q1_final_grid.png">final 5×5</a>,
+          epoch grids under <code>artifacts/figures/q1_samples_epoch_*.png</code>.
+        </li>
+        <li>Quality note: MLP generator (assignment-suggested) yields soft airplane-tinted samples vs pure noise pre-train — not photo-real; documented in notebook markdown.</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>Q2 — Conditional GAN on MNIST</h2>
+      <ul>
+        <li>Helpers: <code>get_one_hot_labels</code>, <code>combine_vectors</code>, <code>get_input_dimensions</code> — all three unit tests printed <b>Success!</b>.</li>
+        <li>Train: <b>40</b> epochs, batch 128, lr <b>2e-4</b>, <code>z_dim=64</code>, seed 0, device <b>cuda</b>; <b>18760</b> steps.</li>
+        <li>Last-500-step mean losses (from <code>q2_losses.npz</code>): <b>G ≈ 1.097</b>, <b>D ≈ 0.551</b>. Mid-train prints every 2000 steps in notebook.</li>
+        <li>Bonus: fixed-noise class walk 0–9 and fixed-class-7 style variation — digits clearly recognizable.</li>
+        <li>Figures:
+          <a href="artifacts/figures/q2_bonus_fixed_noise_vary_class.png">fixed z / vary class</a>,
+          <a href="artifacts/figures/q2_bonus_fixed_class_vary_noise.png">fixed class / vary z</a>.
+        </li>
+        <li>Checkpoint: <code>artifacts/checkpoints/q2_cgan.pt</code>.</li>
+      </ul>
+    </article>
+
+    <article class="wide">
+      <h2>Reproducibility</h2>
+      <ul>
+        <li>Zero leftover <code>TO DO</code> / stub <code>None</code> in code cells; all code cells executed (24/24).</li>
+        <li>Cold execute via <code>nbclient</code> on this machine produced the artifacts above.</li>
+        <li>Student ID blank in header — fill before course submit.</li>
+      </ul>
+      <p>Notebook: <a href="DGM_CHW3.ipynb">DGM_CHW3.ipynb</a></p>
+    </article>
+  </div>
+</div>
+</body>
+</html>

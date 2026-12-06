@@ -18,5 +18,8 @@ hw2/simulation/dgm_flow_assignment/datasets/stl10_binary/test_X.bin
 
 # local datasets / temp
 hw2/simulation/data/FashionMNIST/
+hw3/simulation/data/
+hw3/simulation/MNIST/
+hw3/simulation/node_modules/
 hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/_hf_tmp/
 hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/hazelnut_repaired_backup/
