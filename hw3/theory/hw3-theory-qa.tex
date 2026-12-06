@@ -642,9 +642,9 @@ With a good Lipschitz critic, the generator always sees a unit push toward the d
 \begin{exbox}
 Warm-up: $L_G=-\mathbb{E}_{p_\theta}[D]=-D(\theta)$ in the Dirac limit for continuous $D$.
 \end{exbox}
-\stephead{1. Fixed optimal critic}
-For current $\bar\theta$, an optimal critic saturating W$_1$ has slope $s=\mathrm{sign}(\bar\theta-\theta_0)$ in the sense that moving $\theta$ along the line changes $D$ at rate $s$. With $L_G=-\mathbb{E}_{p_\theta}[D]$ and frozen $D$, in the point-mass limit $L_G=-D(\theta)$, so $\partial L_G/\partial\theta=-D'(\theta)$. Choosing $D(x)=\mathrm{sign}(\bar\theta-\theta_0)\,x$ (affine shift irrelevant) gives $D'= \mathrm{sign}(\bar\theta-\theta_0)$, hence $\partial L_G/\partial\theta|_{\theta=\bar\theta}= -\mathrm{sign}(\bar\theta-\theta_0)$ wait --- handout asks $=+\mathrm{sign}(\bar\theta-\theta_0)$. Match handout convention: with $L_G=-\mathbb{E}_{p_\theta}[D]$ and optimal $D$ from KR often defined as maximizing $\mathbb{E}_{p_{\mathrm{data}}}D-\mathbb{E}_{p_\theta}D$, optimal $D$ increases toward data. Taking $D^*(x)=-\mathrm{sign}(\bar\theta-\theta_0)\,x$ yields $D^{*\prime}=-\mathrm{sign}(\bar\theta-\theta_0)$ and $\partial L_G/\partial\theta=-D^{*\prime}=\mathrm{sign}(\bar\theta-\theta_0)$.
-\why{Sign of $D$ is chosen to maximize the KR objective; then $L_G=-\mathbb{E}_{p_\theta}D$ inherits that sign.}
+\stephead{1. Kantorovich--Rubinstein sign}
+The Kantorovich--Rubinstein form is $W_1=\sup_{\mathrm{Lip}(D)\le 1}\bigl(\mathbb{E}_{p_{\mathrm{data}}}[D]-\mathbb{E}_{p_\theta}[D]\bigr)$. With generator loss $L_G=-\mathbb{E}_{p_\theta}[D]$ and a frozen optimal critic, in the point-mass limit $L_G=-D(\theta)$. An optimal $1$-Lipschitz critic that saturates $W_1=|\bar\theta-\theta_0|$ is $D^*(x)=-\mathrm{sign}(\bar\theta-\theta_0)\,x$ (affine shift irrelevant): it increases toward the data atom. Then $D^{*\prime}=-\mathrm{sign}(\bar\theta-\theta_0)$, so \[\frac{\partial L_G}{\partial\theta}\Big|_{\theta=\bar\theta}=-D^{*\prime}(\bar\theta)=\mathrm{sign}(\bar\theta-\theta_0).\]
+\why{Flip the critic sign so it increases toward the data atom; then $-D^{*\prime}$ recovers the handout gradient $+\mathrm{sign}(\bar\theta-\theta_0)$.}
 \stephead{2. Gradient descent direction}
 GD on $L_G$ updates $\theta\leftarrow\theta-\eta\,\mathrm{sign}(\bar\theta-\theta_0)$. If $\bar\theta>\theta_0$, the step decreases $\theta$; if $\bar\theta<\theta_0$, it increases $\theta$. So the parameter moves toward $\theta_0$.
 \why{The gradient is a unit-magnitude direction toward the data location.}
