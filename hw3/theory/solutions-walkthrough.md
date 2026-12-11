@@ -320,33 +320,37 @@ Labeled data $(x,c)\sim p_{\mathrm{data}}(x,c)$, $c\in\{1,\ldots,C\}$. Generator
 
 **Question.** Explain why the four losses $L_{\mathrm{adv}}(D)$, $L_{\mathrm{adv}}(G)$, $L_{\mathrm{class}}(D)$, $L_{\mathrm{class}}(G)$ are reasonable. In particular, why does $G$ use $-\log D_{\mathrm{adv}}(G_\theta(z,c))$ rather than $-\log(1-D_{\mathrm{adv}}(G_\theta(z,c)))$?
 
-*What is being asked.* Read each term as BCE / CCE on the natural targets, and reuse the non-saturating lesson from 1.3.
+*What is being asked.* Read each term as binary or categorical cross-entropy against the natural target (real=1, fake=0, true class), and then reuse the saturation computation from 1.3 for the generator.
 
 **Notation hint.** $D_{\mathrm{adv}}$ real/fake head; $D_{\mathrm{class}}$ softmax over labels. $L_{\mathrm{adv}}(G)$ is non-saturating.
 
-*Watch the notation.* Generator uses $-\log D_{\mathrm{adv}}(G)$, not $-\log(1-D_{\mathrm{adv}}(G))$ — same saturation story as 1.3.
+*Watch the notation.* Generator uses $-\log D_{\mathrm{adv}}(G)$, not the minimax term $\log(1-D_{\mathrm{adv}}(G))$ — same saturation story as 1.3. Mind the sign: $G$ *minimizes* $\log(1-D)$ in minimax; literally minimizing $-\log(1-D)$ would help the discriminator.
 
 **In words.** Discriminator learns ``real vs fake'' and ``which class.'' Generator tries to look real and to match the requested class, with the non-saturating real/fake term so gradients do not die early.
 
-**Warm-up.** Warm-up: real images should have $D_{\mathrm{adv}}\to 1$; fakes should have $D_{\mathrm{adv}}\to 0$ for $D$, but $G$ wants $D_{\mathrm{adv}}(\tilde x)\to 1$.
+**Warm-up.** Warm-up with numbers. Let $D_{\mathrm{adv}}(x_{\mathrm{real}})=0.9$ and $D_{\mathrm{adv}}(\tilde x_{\mathrm{fake}})=0.2$. Then the two terms of $L_{\mathrm{adv}}(D)$ are $-\ln 0.9=0.105$ and $-\ln(1-0.2)=0.223$, total $0.329$; a discriminator that is fooled ($0.1$ on the real image, $0.8$ on the fake) pays $2.303+1.609=3.912$. So smaller $L_{\mathrm{adv}}(D)$ means a better detector. For the class head with $C=10$ labels, a clueless uniform guess costs $-\ln(1/10)=2.303$, a $0.9$-confident correct guess costs $0.105$, and a $0.01$-confident one costs $4.605$. For $G$ the target of the real/fake head is flipped: it wants $D_{\mathrm{adv}}(\tilde x)\to 1$.
 
 **Derivation.**
 
-1. **Adversarial BCE.** $L_{\mathrm{adv}}(D)$ is standard GAN discriminator BCE: reward high scores on real $x$ and low scores on fakes $G(z,c)$. $L_{\mathrm{adv}}(G)=-\mathbb{E}[\log D_{\mathrm{adv}}(G)]$ is the non-saturating generator loss: it pushes fakes to be classified as real.
+1. **Adversarial BCE for $D$.** Binary cross-entropy of a prediction $D\in(0,1)$ against a target $y\in\{0,1\}$ is $-y\log D-(1-y)\log(1-D)$. Give real images the target $y=1$ and generated images $y=0$: this is exactly $L_{\mathrm{adv}}(D)=-\mathbb{E}_{p_{\mathrm{data}}}[\log D_{\mathrm{adv}}(x)]-\mathbb{E}[\log(1-D_{\mathrm{adv}}(G_\theta(z,c)))]$, the same loss as $L_D$ in Problem 1 (and by 1.1 its pointwise minimizer is $p_{\mathrm{data}}(x)/(p_{\mathrm{data}}(x)+p_G(x))$ with $p_G(x)=\sum_c p(c)p_G(x\mid c)$, since $D_{\mathrm{adv}}$ does not see $c$). Numerically, $0.329$ for the good $D$ above versus $3.912$ for the fooled one.
 
-   *Same structure as Problem 1's $L_D$ and $L_{\mathrm{NS}}$.*
+   *Cross-entropy is the negative log-likelihood of the correct label under the head's prediction, so minimizing it is maximum-likelihood for the real/fake classifier.*
 
-2. **Why not saturating for $G$.** The alternative $-\log(1-D_{\mathrm{adv}}(G))$ is the minimax generator term; as in 1.3, when $D_{\mathrm{adv}}(G)\approx 0$ its gradient in the logit vanishes. $-\log D_{\mathrm{adv}}(G)$ keeps a useful gradient.
+2. **Adversarial loss for $G$: flip the target.** $G$ wants fakes to be called real, i.e. target $y=1$ on its own samples. BCE with $y=1$ is $-\log D_{\mathrm{adv}}(G_\theta(z,c))=L_{\mathrm{adv}}(G)$. For $D_{\mathrm{adv}}(\tilde x)=0.01$ this costs $-\ln 0.01=4.605$ (large, so $G$ is punished heavily for being caught), and it falls to $0$ as $D_{\mathrm{adv}}\to 1$. Only $G_\theta$ is updated in this step; $D$'s weights are held fixed while the gradient flows through $D$ into $G$.
 
-   *Same comparison as 1.3: $d\ell_{\mathrm{MM}}/dh=-\sigma(h)$ versus $d\ell_{\mathrm{NS}}/dh=-(1-\sigma(h))$.*
+   *Sign check: we minimize $L_{\mathrm{adv}}(G)$, and $-\log D$ decreases when $D$ increases, so $G$ moves toward being judged real.*
 
-3. **Classification CCE.** $L_{\mathrm{class}}(D)$ trains the auxiliary head on true pairs $(x,c)$ from data. $L_{\mathrm{class}}(G)$ asks the same head to predict the intended label $c$ of a generated $G(z,c)$, so $G$ must make class-consistent images.
+3. **Why $-\log D$ and not the "opposite" $\log(1-D)$ term.** Be careful about the sign: literally minimizing $-\log(1-D_{\mathrm{adv}}(G))$ would push $D_{\mathrm{adv}}(G)\to 0$, i.e. help the discriminator. The minimax generator instead *minimizes* $\ell_{\mathrm{MM}}=\log(1-D_{\mathrm{adv}}(G))$ (equivalently maximizes the fake-term $-\log(1-D_{\mathrm{adv}}(G))$ of $L_{\mathrm{adv}}(D)$). Write $D_{\mathrm{adv}}(G)=\sigma(h)$. From 1.3, $d\ell_{\mathrm{MM}}/dh=-\sigma(h)$ and $d\ell_{\mathrm{NS}}/dh=-(1-\sigma(h))$ for $\ell_{\mathrm{NS}}=-\log\sigma(h)$. At the early-training value $D_{\mathrm{adv}}(G)=0.01$ (so $h=\ln(0.01/0.99)=-4.595$): minimax slope $-0.01$, NS slope $-0.99$, a factor $99$. At $D_{\mathrm{adv}}(G)=0.5$ both slopes equal $-0.5$; at $0.9$ the minimax slope is the larger ($-0.9$ vs $-0.1$), but by then $G$ is already winning.
 
-   *Softmax cross-entropy is the standard multi-class log-loss.*
+   *Both losses push $h$ upward (both slopes are negative), so they have the same goal. They differ only in how hard they push when $D$ is confidently rejecting the fakes, which is exactly when a new $G$ needs help.*
 
-**Corner case.** If labels are extremely noisy, a large classification weight can hurt image realism — that tradeoff appears in 3.2(b).
+4. **Classification CCE.** Categorical cross-entropy for a softmax head is $-\log D_{\mathrm{class}}(c\mid x)$, the log-loss on the true class. $L_{\mathrm{class}}(D)$ applies it to real pairs $(x,c)\sim p_{\mathrm{data}}$, which is supervised learning of the label from the image. $L_{\mathrm{class}}(G)$ applies the same loss to a generated image with the label $c$ that was fed to $G$: it is small only when the head recognises $G_\theta(z,c)$ as class $c$. With $C=10$: uniform guess $2.303$, $0.9$ on the right class $0.105$, $0.01$ on it $4.605$.
 
-**Putting it together.** Four losses = BCE real/fake + CCE class for $D$ and non-saturating BCE + CCE for $G$; NS avoids saturation as in 1.3.
+   *The label the head should predict for a generated image is the label we asked $G$ for, so the same softmax head gives $G$ a class-consistency signal for free.*
+
+**Corner case.** What if $D_{\mathrm{adv}}(G)\to 1$ (the generator is winning)? Then the NS slope $-(1-\sigma(h))\to 0$ and the loss itself $\to 0$, which is fine: nothing is left to fix. NS is a heuristic with the same goal as minimax (raise $D_{\mathrm{adv}}(G)$), not the same function; it only changes the gradient size. In $L_{\mathrm{class}}(D)$ the head sees only real images, so it can be confidently wrong on off-manifold fakes: that is the seed of the large-$\lambda$ failure in 3.2(b). If labels are extremely noisy, a large classification weight can also hurt image realism.
+
+**Putting it together.** Four losses = BCE real/fake (target 1 real, 0 fake) + CCE class for $D$; for $G$ the same BCE with flipped target $1$, i.e. $-\log D_{\mathrm{adv}}(G)$, plus CCE on the requested label. $G$ uses $-\log D$ because its slope in the logit is $-(1-\sigma(h))\approx-1$ when $D_{\mathrm{adv}}(G)\approx0$, whereas minimax has slope $-\sigma(h)\approx0$ (saturates), e.g. $-0.99$ vs $-0.01$ at $D=0.01$.
 
 ### 3.2(b) Role of $\lambda$
 

@@ -57,7 +57,7 @@ HINTS = {
     },
     "3.2a": {
         "notation": "$D_{\\mathrm{adv}}$ real/fake head; $D_{\\mathrm{class}}$ softmax over labels. $L_{\\mathrm{adv}}(G)$ is non-saturating.",
-        "watch": "Generator uses $-\\log D_{\\mathrm{adv}}(G)$, not $-\\log(1-D_{\\mathrm{adv}}(G))$ \u2014 same saturation story as 1.3.",
+        "watch": "Generator uses $-\\log D_{\\mathrm{adv}}(G)$, not the minimax term $\\log(1-D_{\\mathrm{adv}}(G))$ \u2014 same saturation story as 1.3. Mind the sign: $G$ *minimizes* $\\log(1-D)$ in minimax; literally minimizing $-\\log(1-D)$ would help the discriminator.",
         "in_words": "Discriminator learns ``real vs fake'' and ``which class.'' Generator tries to look real and to match the requested class, with the non-saturating real/fake term so gradients do not die early.",
     },
     "3.2b": {

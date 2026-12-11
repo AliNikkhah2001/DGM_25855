@@ -105,11 +105,12 @@
 \subsection*{3.2(a) Adversarial and classification losses}
 \noindent\textbf{Q.}\enspace Explain why the four losses $L_{\mathrm{adv}}(D)$, $L_{\mathrm{adv}}(G)$, $L_{\mathrm{class}}(D)$, $L_{\mathrm{class}}(G)$ are reasonable. In particular, why does $G$ use $-\log D_{\mathrm{adv}}(G_\theta(z,c))$ rather than $-\log(1-D_{\mathrm{adv}}(G_\theta(z,c)))$?
 \begin{enumerate}
-\item $L_{\mathrm{adv}}(D)$ is standard GAN discriminator BCE: reward high scores on real $x$ and low scores on fakes $G(z,c)$. $L_{\mathrm{adv}}(G)=-\mathbb{E}[\log D_{\mathrm{adv}}(G)]$ is the non-saturating generator loss: it pushes fakes to be classified as real.
-\item The alternative $-\log(1-D_{\mathrm{adv}}(G))$ is the minimax generator term; as in 1.3, when $D_{\mathrm{adv}}(G)\approx 0$ its gradient in the logit vanishes. $-\log D_{\mathrm{adv}}(G)$ keeps a useful gradient.
-\item $L_{\mathrm{class}}(D)$ trains the auxiliary head on true pairs $(x,c)$ from data. $L_{\mathrm{class}}(G)$ asks the same head to predict the intended label $c$ of a generated $G(z,c)$, so $G$ must make class-consistent images.
+\item $D$ (real/fake): binary cross-entropy $-y\log D-(1-y)\log(1-D)$ with $y=1$ on real $x$ and $y=0$ on fakes $G_\theta(z,c)$ gives exactly $L_{\mathrm{adv}}(D)$. Example: $D(\text{real})=0.9$, $D(\text{fake})=0.2$ costs $-\ln0.9-\ln0.8=0.329$; a fooled $D$ ($0.1$, $0.8$) costs $3.912$.
+\item $G$ (real/fake): it wants fakes called real, so use the same BCE with flipped target $y=1$: $L_{\mathrm{adv}}(G)=-\mathbb{E}[\log D_{\mathrm{adv}}(G_\theta(z,c))]$.
+\item Why not the minimax term: $G$ in minimax minimizes $\log(1-D)$ (literally minimizing $-\log(1-D)$ would help $D$). With $D_{\mathrm{adv}}(G)=\sigma(h)$, from 1.3: $d\ell_{\mathrm{MM}}/dh=-\sigma(h)$, $d\ell_{\mathrm{NS}}/dh=-(1-\sigma(h))$. At $D_{\mathrm{adv}}(G)=0.01$: $-0.01$ vs $-0.99$ (factor $99$), so minimax saturates exactly when $D$ is rejecting the fakes, while $-\log D$ keeps a gradient.
+\item Class head (softmax, categorical cross-entropy $-\log D_{\mathrm{class}}(c\mid x)$): $L_{\mathrm{class}}(D)$ is the log-loss on real labeled pairs $(x,c)$; $L_{\mathrm{class}}(G)$ is the same log-loss on $G_\theta(z,c)$ with the label $c$ that was requested, so it is small only when the generated image is recognised as class $c$. (For $C=10$: uniform guess $2.303$, $0.9$ on the true class $0.105$.)
 \end{enumerate}
-\finalans{Four losses = BCE real/fake + CCE class for $D$ and non-saturating BCE + CCE for $G$; NS avoids saturation as in 1.3.}
+\finalans{Four losses = BCE real/fake ($y=1$ real, $0$ fake) + CCE class for $D$; BCE with flipped target ($-\log D_{\mathrm{adv}}(G)$) + CCE on the requested label for $G$. NS because the logit slope is $-(1-\sigma(h))\approx-1$ at $D\approx0$ versus $-\sigma(h)\approx0$ for minimax (e.g. $-0.99$ vs $-0.01$).}
 
 \subsection*{3.2(b) Role of $\lambda$}
 \noindent\textbf{Q.}\enspace For $L(D)=L_{\mathrm{adv}}(D)+\lambda L_{\mathrm{class}}(D)$ and $L(G)=L_{\mathrm{adv}}(G)+\lambda L_{\mathrm{class}}(G)$, explain $\lambda$ and what happens if it is very small or very large.

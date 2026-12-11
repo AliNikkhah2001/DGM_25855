@@ -150,13 +150,15 @@ Labeled data $(x,c)\sim p_{\mathrm{data}}(x,c)$, $c\in\{1,\ldots,C\}$. Generator
 
 **Write.**
 
-1. $L_{\mathrm{adv}}(D)$ is standard GAN discriminator BCE: reward high scores on real $x$ and low scores on fakes $G(z,c)$. $L_{\mathrm{adv}}(G)=-\mathbb{E}[\log D_{\mathrm{adv}}(G)]$ is the non-saturating generator loss: it pushes fakes to be classified as real.
+1. $D$ (real/fake): binary cross-entropy $-y\log D-(1-y)\log(1-D)$ with $y=1$ on real $x$ and $y=0$ on fakes $G_\theta(z,c)$ gives exactly $L_{\mathrm{adv}}(D)$. Example: $D(\text{real})=0.9$, $D(\text{fake})=0.2$ costs $-\ln0.9-\ln0.8=0.329$; a fooled $D$ ($0.1$, $0.8$) costs $3.912$.
 
-2. The alternative $-\log(1-D_{\mathrm{adv}}(G))$ is the minimax generator term; as in 1.3, when $D_{\mathrm{adv}}(G)\approx 0$ its gradient in the logit vanishes. $-\log D_{\mathrm{adv}}(G)$ keeps a useful gradient.
+2. $G$ (real/fake): it wants fakes called real, so use the same BCE with flipped target $y=1$: $L_{\mathrm{adv}}(G)=-\mathbb{E}[\log D_{\mathrm{adv}}(G_\theta(z,c))]$.
 
-3. $L_{\mathrm{class}}(D)$ trains the auxiliary head on true pairs $(x,c)$ from data. $L_{\mathrm{class}}(G)$ asks the same head to predict the intended label $c$ of a generated $G(z,c)$, so $G$ must make class-consistent images.
+3. Why not the minimax term: $G$ in minimax minimizes $\log(1-D)$ (literally minimizing $-\log(1-D)$ would help $D$). With $D_{\mathrm{adv}}(G)=\sigma(h)$, from 1.3: $d\ell_{\mathrm{MM}}/dh=-\sigma(h)$, $d\ell_{\mathrm{NS}}/dh=-(1-\sigma(h))$. At $D_{\mathrm{adv}}(G)=0.01$: $-0.01$ vs $-0.99$ (factor $99$), so minimax saturates exactly when $D$ is rejecting the fakes, while $-\log D$ keeps a gradient.
 
-**Answer.** Four losses = BCE real/fake + CCE class for $D$ and non-saturating BCE + CCE for $G$; NS avoids saturation as in 1.3.
+4. Class head (softmax, categorical cross-entropy $-\log D_{\mathrm{class}}(c\mid x)$): $L_{\mathrm{class}}(D)$ is the log-loss on real labeled pairs $(x,c)$; $L_{\mathrm{class}}(G)$ is the same log-loss on $G_\theta(z,c)$ with the label $c$ that was requested, so it is small only when the generated image is recognised as class $c$. (For $C=10$: uniform guess $2.303$, $0.9$ on the true class $0.105$.)
+
+**Answer.** Four losses = BCE real/fake ($y=1$ real, $0$ fake) + CCE class for $D$; BCE with flipped target ($-\log D_{\mathrm{adv}}(G)$) + CCE on the requested label for $G$. NS because the logit slope is $-(1-\sigma(h))\approx-1$ at $D\approx0$ versus $-\sigma(h)\approx0$ for minimax (e.g. $-0.99$ vs $-0.01$).
 
 ### 3.2(b) Role of $\lambda$
 
