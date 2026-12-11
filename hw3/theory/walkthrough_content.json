@@ -28,7 +28,7 @@
             "why": "Convexity of $-p\\log d-q\\log(1-d)$ in $d$ is the same reason logistic loss is convex."
           }
         ],
-        "corner": "If $p_{\\mathrm{data}}(x)=p_\\theta(x)=0$ the integrand is zero for every $d$; any value is optimal. If only one density is positive, $D^*$ hits $0$ or $1$ and the log terms need the usual conventions for $0\\log 0$.",
+        "corner": "If $p_{\\mathrm{data}}(x)=p_\\theta(x)=0$ the integrand is zero for every $d$; any value is optimal. If only one density is positive, $D^*$ hits $0$ or $1$ and the log terms need the usual conventions for $0\\log 0$. Further: Put $D^*$ back into $L_D$. With $m=\\tfrac12(p_{\\mathrm{data}}+p_\\theta)$ we have $D^*=p_{\\mathrm{data}}/(2m)$, so $-\\mathbb{E}_{p_{\\mathrm{data}}}[\\log D^*]=\\log 2-\\mathrm{KL}(p_{\\mathrm{data}}\\|m)$, and likewise $-\\mathbb{E}_{p_\\theta}[\\log(1-D^*)]=\\log 2-\\mathrm{KL}(p_\\theta\\|m)$. Adding, $L_D(D^*)=2\\log 2-2\\,\\mathrm{JS}(p_{\\mathrm{data}}\\|p_\\theta)$ with $\\mathrm{JS}(p\\|q)=\\tfrac12\\mathrm{KL}(p\\|m)+\\tfrac12\\mathrm{KL}(q\\|m)$. So the best achievable discriminator loss is largest ($2\\log 2\\approx 1.386$) exactly when the two densities coincide (I checked this numerically on two Gaussians). This is the minimax picture in the GAN lecture (Presentation 6).",
         "final": "$D^*(x)=\\dfrac{p_{\\mathrm{data}}(x)}{p_{\\mathrm{data}}(x)+p_\\theta(x)}$ pointwise minimizes $L_D$ for fixed $\\theta$."
       },
       {
@@ -57,7 +57,7 @@
         "label": "1.3 Gradient saturation",
         "q": "For $L_{\\mathrm{MM}}(\\theta;\\phi)=\\mathbb{E}_{z\\sim p(z)}[\\log(1-D_\\phi(G_\\theta(z)))]$ and $L_{\\mathrm{NS}}(\\theta;\\phi)=-\\mathbb{E}_{z\\sim p(z)}[\\log D_\\phi(G_\\theta(z))]$, fix $z$ and write $h=h_\\phi(G_\\theta(z))$. Compute per-sample derivatives w.r.t.\\ $h$. If $D_\\phi(G_\\theta(z))\\approx 0$, compare them and explain why the non-saturating objective is preferred.",
         "think": "I am differentiating the scalar losses as functions of the logit $h$, not yet back through $G_\\theta$. Saturation means the MM gradient vanishes when the discriminator is confident that a fake is fake.",
-        "example": "Warm-up: $D=\\sigma(h)$. If $h=-5$, then $D\\approx 0.0067$. MM loss $\\log(1-D)\\approx\\log 0.993\\approx -0.007$; NS loss $-\\log D\\approx 5.0$.",
+        "example": "Warm-up: take $h=-5$, so $D=\\sigma(-5)\\approx 0.0067$ (the discriminator is 99.3% sure the sample is fake). MM: loss $\\log(1-D)\\approx -0.0067$, slope $-\\sigma(h)\\approx -0.0067$. NS: loss $-\\log D\\approx 5.007$, slope $-(1-\\sigma(h))\\approx -0.993$. So right where the generator is losing, the MM slope is about 150 times smaller than the NS slope.",
         "steps": [
           {
             "title": "Express losses through $\\sigma$",
@@ -91,18 +91,18 @@
             "why": "Same ratio algebra as in 1.2, rearranged."
           },
           {
-            "title": "Take expectation under $p_\theta$",
+            "title": "Take expectation under $p_\\theta$",
             "body": "$$L_G(\\theta;D^*)=\\mathbb{E}_{x\\sim p_\\theta}\\Bigl[\\log\\frac{p_\\theta(x)}{p_{\\mathrm{data}}(x)}\\Bigr]=\\mathrm{KL}(p_\\theta\\|p_{\\mathrm{data}}).$$ Absolute continuity $p_\\theta\\ll p_{\\mathrm{data}}$ keeps the log density ratio finite $p_\\theta$-a.e.",
             "why": "Definition of KL as $\\mathbb{E}_{p_\\theta}[\\log(p_\\theta/p_{\\mathrm{data}})]$."
           }
         ],
-        "corner": "If $p_\\theta$ puts mass where $p_{\\mathrm{data}}=0$, KL is infinite and the substitution is not justified — matching the assumption in the handout.",
+        "corner": "If $p_\\theta$ puts mass where $p_{\\mathrm{data}}=0$, KL is infinite and the substitution is not justified — matching the assumption in the handout. Also remember this is an identity at $D=D^*$ for the current $\\theta$; during training $D$ is only an approximation, so the generator sees a noisy estimate of this reverse KL.",
         "final": "$L_G(\\theta;D^*)=\\mathrm{KL}(p_\\theta\\|p_{\\mathrm{data}})$."
       },
       {
         "n": "1.5",
         "label": "1.5 Comparison with VAEs",
-        "q": "Show $-\\mathbb{E}_{x\\sim p_{\\mathrm{data}}}[\\log p_\\theta(x)]=\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)+H(p_{\\mathrm{data}})$ with $H(p_{\\mathrm{data}})=-\\mathbb{E}_{p_{\\mathrm{data}}}[\\log p_{\\mathrm{data}}(x)]$ independent of $\\theta$. Does a VAE (ELBO) and a GAN with the part-4 generator objective optimize the same objective? Explain.",
+        "q": "Show $-\\mathbb{E}_{x\\sim p_{\\mathrm{data}}}[\\log p_\\theta(x)]=\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)+H(p_{\\mathrm{data}})$ with $H(p_{\\mathrm{data}})=-\\mathbb{E}_{p_{\\mathrm{data}}}[\\log p_{\\mathrm{data}}(x)]$ independent of $\\theta$. Does a VAE (ELBO) and a GAN with the combined generator objective of part 1.4 (the handout writes ``part 4'') optimize the same objective? Explain.",
         "think": "Expand the cross-entropy identity, then compare KL directions and the fact that VAEs optimize a bound, not the KL the GAN sees.",
         "example": "Warm-up: cross-entropy $H(p_{\\mathrm{data}},p_\\theta)=-\\mathbb{E}_{p_{\\mathrm{data}}}[\\log p_\\theta]=H(p_{\\mathrm{data}})+\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)$.",
         "steps": [
@@ -113,12 +113,12 @@
           },
           {
             "title": "Different objectives",
-            "body": "The GAN combined objective at $D^*$ is $\\mathrm{KL}(p_\\theta\\|p_{\\mathrm{data}})$ (reverse KL). Maximum-likelihood / NLL is $\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)$ up to the $\\theta$-free entropy. A VAE minimizes $-\\mathrm{ELBO}\\ge -\\log p_\\theta(x)$ in expectation, i.e.\\ it targets the forward KL / NLL only as an upper bound, with an extra variational gap. Even ignoring that gap, forward KL $\\neq$ reverse KL: they penalize different mismatches (mode-covering vs mode-seeking).",
+            "body": "The GAN combined objective at $D^*$ is $\\mathrm{KL}(p_\\theta\\|p_{\\mathrm{data}})$ (reverse KL). Maximum-likelihood / NLL is $\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)$ up to the $\\theta$-free entropy. A VAE minimizes $-\\mathrm{ELBO}\\ge -\\log p_\\theta(x)$ in expectation, i.e.\\ it targets the forward KL / NLL only as an upper bound, with an extra variational gap: $\\log p_\\theta(x)=\\mathrm{ELBO}(x)+\\mathrm{KL}(q_\\phi(z\\mid x)\\|p_\\theta(z\\mid x))$, and any KL is $\\ge 0$ because $-\\log u\\ge 1-u$ gives $\\mathrm{KL}(q\\|p)=\\mathbb{E}_q[-\\log(p/q)]\\ge\\mathbb{E}_q[1-p/q]\\ge 0$, so $-\\mathrm{ELBO}\\ge-\\log p_\\theta(x)$ and the gap is that second KL. Even ignoring that gap, forward KL $\\neq$ reverse KL: they penalize different mismatches (mode-covering vs mode-seeking).",
             "why": "Same family of distributions can have $\\mathrm{KL}(p\\|q)\\neq\\mathrm{KL}(q\\|p)$."
           }
         ],
         "corner": "If supports mismatch, one KL can be infinite while the other is finite — another reason the objectives disagree.",
-        "final": "NLL $=H(p_{\\mathrm{data}})+\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)$. No: VAE$\\approx$forward KL (upper bound); GAN part 4 $=$ reverse KL."
+        "final": "NLL $=H(p_{\\mathrm{data}})+\\mathrm{KL}(p_{\\mathrm{data}}\\|p_\\theta)$. No: VAE$\\approx$forward KL (upper bound); GAN objective of 1.4 $=$ reverse KL."
       }
     ]
   },
@@ -154,7 +154,7 @@
         "label": "2.2 Fenchel conjugate",
         "q": "From $f^*(t)=\\sup_{u>0}\\{ut-(u-1)^2\\}$, show $f^*(t)=t+t^2/4$ for $t\\ge -2$, and determine $f^*(t)$ for $t<-2$. Hint: respect $u>0$.",
         "think": "Unconstrained maximizer of the quadratic, then project onto $u>0$.",
-        "example": "Warm-up: $g(u)=ut-(u-1)^2$. Completing the square / derivative: $g'(u)=t-2(u-1)$.",
+        "example": "Warm-up: take $t=2$. The unconstrained best $u$ is $1+t/2=2>0$, giving $ut-(u-1)^2=4-1=3=t+t^2/4$. Now $t=-4$: the formula wants $u=1-2=-1<0$, which is illegal. At the legal point $u=0.01$ the value is $-0.04-0.98\\approx-1.02$, and it climbs to $-1$ as $u\\to 0^+$.",
         "steps": [
           {
             "title": "Critical point in $u$",
@@ -180,7 +180,7 @@
         "label": "2.3 Variational f-GAN objective",
         "q": "Restrict $T(x)\\ge -2$. Substitute $f^*(T)$ into the variational bound and show the f-GAN objective is $\\min_\\theta\\sup_{T\\ge -2}\\{\\mathbb{E}_P[T]-\\mathbb{E}_{Q_\\theta}[T]-\\tfrac14\\mathbb{E}_{Q_\\theta}[T^2]\\}$. Briefly explain the roles of the generator and of $T$.",
         "think": "Use the conjugate formula on the allowed set $T\\ge -2$, then rearrange signs into a saddle-point.",
-        "example": "Warm-up: $f^*(T)=T+T^2/4$ on that set, so $-f^*(T)=-T-T^2/4$.",
+        "example": "Warm-up: at $T=2$, $f^*(2)=2+1=3$; at the boundary $T=-2$, $f^*(-2)=-1$, where the two branches of 2.2 meet. So on $T\\ge -2$ the single formula $T+T^2/4$ covers every value we allow, and $-f^*(T)=-T-T^2/4$.",
         "steps": [
           {
             "title": "Substitute conjugate",
@@ -201,7 +201,7 @@
         "label": "2.4 Optimal variational function",
         "q": "By maximizing the part-2.3 objective pointwise, show $T^*(x)=2(p(x)/q_\\theta(x)-1)$, verify $T^*\\ge -2$, and show the optimal value equals $\\int(p-q_\\theta)^2/q_\\theta\\,dx$.",
         "think": "Write expectations as integrals and maximize the integrand in the scalar $T(x)$ at each $x$.",
-        "example": "Warm-up: integrand contribution at $x$ looks like $p\\,T-q(T+T^2/4)$ per unit measure.",
+        "example": "Warm-up: suppose at some $x$ the ratio is $p/q_\\theta=3$. The recipe gives $T^*=2(3-1)=4$, and per unit $q_\\theta$ the integrand is $3\\cdot 4-(4+4^2/4)=12-8=4=(3-1)^2$, the Pearson integrand there. Try $T=3$ instead: $9-(3+9/4)=3.75<4$.",
         "steps": [
           {
             "title": "Pointwise maximizer",
@@ -215,7 +215,7 @@
           },
           {
             "title": "Optimal value",
-            "body": "Substitute $T^*$: $$pT^*-q\\Bigl(T^*+\\frac{(T^*)^2}{4}\\Bigr)=q\\Bigl(\\frac{p}{q}-1\\Bigr)^2=\\frac{(p-q)^2}{q},$$ after algebra (or recognize $T^*=2(r-1)$, $r=p/q$). Integrating recovers $D_f(P\\|Q_\\theta)$.",
+            "body": "Write $r=p/q_\\theta$ and $T^*=2(r-1)$. Per unit $q_\\theta$ the integrand is $rT^*-T^*-\\tfrac14 (T^*)^2=(r-1)T^*-\\tfrac14(T^*)^2=2(r-1)^2-(r-1)^2=(r-1)^2.$ Multiply back by $q_\\theta$: $q_\\theta(r-1)^2=\\dfrac{(p-q_\\theta)^2}{q_\\theta}$. Integrating recovers $D_f(P\\|Q_\\theta)$.",
             "why": "The variational bound is tight at $T^*$, recovering Pearson $\\chi^2$."
           }
         ],
@@ -266,7 +266,7 @@
           {
             "title": "Why not saturating for $G$",
             "body": "The alternative $-\\log(1-D_{\\mathrm{adv}}(G))$ is the minimax generator term; as in 1.3, when $D_{\\mathrm{adv}}(G)\\approx 0$ its gradient in the logit vanishes. $-\\log D_{\\mathrm{adv}}(G)$ keeps a useful gradient.",
-            "why": "Cite the $d\\ell_{\\mathrm{MM}}/dh=-\\sigma(h)$ vs $d\\ell_{\\mathrm{NS}}/dh=-(1-\\sigma(h))$ comparison."
+            "why": "Same comparison as 1.3: $d\\ell_{\\mathrm{MM}}/dh=-\\sigma(h)$ versus $d\\ell_{\\mathrm{NS}}/dh=-(1-\\sigma(h))$."
           },
           {
             "title": "Classification CCE",
@@ -296,7 +296,7 @@
           },
           {
             "title": "Large $\\lambda$",
-            "body": "Class accuracy dominates: generator may emit easy-to-classify but low-diversity or artifacty samples; discriminator capacity is spent on labels rather than detecting fakes, weakening the adversarial signal.",
+            "body": "Class accuracy dominates: generator may emit easy-to-classify but low-diversity or artifacty samples; discriminator capacity is spent on labels rather than detecting fakes, weakening the adversarial signal. Since $D_{\\mathrm{class}}$ is trained only on real images, $G$ can also find unrealistic images that $D_{\\mathrm{class}}$ labels $c$ with high confidence (adversarial-example style).",
             "why": "Optimization focuses on CCE at the expense of image quality."
           }
         ],
@@ -342,7 +342,7 @@
             "why": "Class coverage $\\neq$ intra-class diversity."
           }
         ],
-        "corner": "Extra remedies (minibatch discrimination, unrolling, stronger $z$-conditioning, reconstruction terms) are outside this loss set.",
+        "corner": "Even the adversarial term does not fix this by itself: $D_{\\mathrm{adv}}(x)$ never sees $c$, so at best it forces the mixture $\\sum_c p(c)p_G(x\\mid c)$ to look like $p_{\\mathrm{data}}(x)$, not each class separately. Extra remedies (minibatch discrimination, unrolling, stronger $z$-conditioning, reconstruction terms) are outside this loss set.",
         "final": "No: classification can be small under within-class mode collapse to one prototype image per label."
       }
     ]
@@ -366,7 +366,7 @@
             "why": "The normalizing constants cancel."
           },
           {
-            "title": "Expectation under $p_\theta$",
+            "title": "Expectation under $p_\\theta$",
             "body": "$$\\mathrm{KL}=\\mathbb{E}_{p_\\theta}\\Bigl[\\frac{2X(\\theta-\\theta_0)-(\\theta^2-\\theta_0^2)}{2\\varepsilon^2}\\Bigr]=\\frac{2\\theta(\\theta-\\theta_0)-(\\theta^2-\\theta_0^2)}{2\\varepsilon^2}=\\frac{(\\theta-\\theta_0)^2}{2\\varepsilon^2},$$ using $\\mathbb{E}[X]=\\theta$.",
             "why": "Hint used exactly here."
           }
@@ -379,7 +379,7 @@
         "label": "4.2 Separation pathology",
         "q": "Differentiate the KL from 4.1 in $\\theta$. What happens to the divergence and $|\\partial_\\theta\\mathrm{KL}|$ as $\\varepsilon\\to 0^+$? Why does this make generator steps hard?",
         "think": "Polynomial blow-up of both value and gradient as supports concentrate and stay apart.",
-        "example": "Warm-up: $\\partial_\\theta\\mathrm{KL}=(\\theta-\\theta_0)/\\varepsilon^2$.",
+        "example": "Warm-up: take $\\theta-\\theta_0=1$. For $\\varepsilon=1$: KL $=0.5$, slope $1$. For $\\varepsilon=0.1$: KL $=50$, slope $100$. For $\\varepsilon=0.01$: KL $=5000$, slope $10^4$.",
         "steps": [
           {
             "title": "Gradient",
@@ -409,7 +409,7 @@
           },
           {
             "title": "Unbounded below",
-            "body": "For $D_a(x)=ax$, $L_D\\to a(\\theta-\\theta_0)$. If $\\theta>\\theta_0$, take $a\\to-\\infty$; if $\\theta<\\theta_0$, take $a\\to+\\infty$. In either case $L_D\\to-\\infty$. So an unrestricted real-valued critic can drive $L_D$ arbitrarily negative and never defines a useful distance.",
+            "body": "For $D_a(x)=ax$, $L_D\\to a(\\theta-\\theta_0)$. If $\\theta>\\theta_0$, take $a\\to-\\infty$; if $\\theta<\\theta_0$, take $a\\to+\\infty$. In either case $L_D\\to-\\infty$. So an unrestricted real-valued critic can drive $L_D$ arbitrarily negative and never defines a useful distance. (For linear critics this is even exact for every $\\varepsilon>0$, because $\\mathbb{E}[aX]=a\\,\\mathbb{E}[X]$ is just $a$ times the mean; no limit is needed.)",
             "why": "No Lipschitz / bounded-slope constraint is present yet."
           },
           {
@@ -426,7 +426,7 @@
         "label": "4.4(a) Wasserstein distance for point masses",
         "q": "Under $|D(x)-D(y)|\\le|x-y|$, show $L_D\\ge -|\\theta-\\theta_0|$ in the point-mass limit. Find a linear critic achieving the bound and conclude $W_1(\\delta_{\\theta_0},\\delta_\\theta)=|\\theta-\\theta_0|$.",
         "think": "1-Lipschitz bounds the critic gap; a slope-$\\pm 1$ line saturates it.",
-        "example": "Warm-up: $|D(\\theta)-D(\\theta_0)|\\le|\\theta-\\theta_0|$ by the Lipschitz condition with $x=\\theta$, $y=\\theta_0$.",
+        "example": "Warm-up: take $\\theta_0=0$, $\\theta=3$. The critic $D(x)=-x$ has slope $-1$ (so it is 1-Lipschitz) and gives $L_D=D(3)-D(0)=-3=-|\\theta-\\theta_0|$. The opposite critic $D(x)=x$ gives $+3$, which is the maximizer of $L_D$, not the minimizer.",
         "steps": [
           {
             "title": "Lower bound on $L_D$",
@@ -435,12 +435,17 @@
           },
           {
             "title": "Matching critic",
-            "body": "Take $D(x)=\\mathrm{sign}(\\theta-\\theta_0)\\,(x-\\theta_0)$ (or $D(x)=-x$ if $\\theta<\\theta_0$, $D(x)=x$ if $\\theta>\\theta_0$, up to constants). Then Lip constant $1$ and $D(\\theta)-D(\\theta_0)=|\\theta-\\theta_0|$, so $L_D=-|\\theta-\\theta_0|$ for the sign convention in $L_D=\\mathbb{E}_{p_\\theta}D-\\mathbb{E}_{p_{\\mathrm{data}}}D$ achieving the bound after aligning signs — equivalently the KR form $W_1=\\sup_{\\mathrm{Lip}\\le 1}(\\mathbb{E}_{p_{\\mathrm{data}}}D-\\mathbb{E}_{p_\\theta}D)$ equals $|\\theta-\\theta_0|$ with $D^*(x)=\\mathrm{sign}(\\theta_0-\\theta)(x)$ appropriately. Concretely, $W_1(\\delta_{\\theta_0},\\delta_\\theta)=|\\theta-\\theta_0|$.",
-            "why": "For two point masses, Earth-mover cost is exactly the distance between locations."
+            "body": "Let $s=\\mathrm{sign}(\\theta-\\theta_0)\\in\\{\\pm1\\}$ and take $D_s(x)=-s\\,x$. It is linear with $|D_s(x)-D_s(y)|=|x-y|$, so it is 1-Lipschitz. In the point-mass limit $$L_D=D_s(\\theta)-D_s(\\theta_0)=-s(\\theta-\\theta_0)=-|\\theta-\\theta_0|,$$ which is exactly the lower bound of step 1. So the minimizing critic has slope $-1$ if $\\theta>\\theta_0$ and $+1$ if $\\theta<\\theta_0$: it is low at the generator atom and high at the data atom.",
+            "why": "$L_D=\\mathbb{E}_{p_\\theta}D-\\mathbb{E}_{p_{\\mathrm{data}}}D$ is small when $D$ is small on the generator side and large on the data side."
+          },
+          {
+            "title": "Conclude $W_1$",
+            "body": "The Kantorovich--Rubinstein form quoted in the handout is $W_1(p_{\\mathrm{data}},p_\\theta)=\\sup_{\\mathrm{Lip}(D)\\le1}\\{\\mathbb{E}_{p_{\\mathrm{data}}}D-\\mathbb{E}_{p_\\theta}D\\}$. Inside the sup this is $-L_D$, so $W_1=-\\inf_{\\mathrm{Lip}\\le1}L_D$. Steps 1--2 give $\\inf L_D=-|\\theta-\\theta_0|$, hence $$W_1(\\delta_{\\theta_0},\\delta_\\theta)=|\\theta-\\theta_0|.$$",
+            "why": "The only fact about $W_1$ used here is that dual formula; its sign convention (data minus generator) is the negative of $L_D$."
           }
         ],
-        "corner": "Any 1-Lipschitz $D$ cannot exceed gap $|\\theta-\\theta_0|$ in absolute difference, so the bound is sharp.",
-        "final": "$L_D\\ge -|\\theta-\\theta_0|$, achieved by a slope-$\\pm 1$ line; $W_1(\\delta_{\\theta_0},\\delta_\\theta)=|\\theta-\\theta_0|$."
+        "corner": "Sign trap: with the handout's $L_D=\\mathbb{E}_{p_\\theta}D-\\mathbb{E}_{p_{\\mathrm{data}}}D$, the natural-looking critic $D(x)=\\mathrm{sign}(\\theta-\\theta_0)(x-\\theta_0)$ gives $L_D=+|\\theta-\\theta_0|$, the wrong end; the minimizer has the opposite slope. The bound is sharp because any 1-Lipschitz $D$ has $|D(\\theta)-D(\\theta_0)|\\le|\\theta-\\theta_0|$. For equal-width Gaussians $W_1=|\\theta-\\theta_0|$ for every $\\varepsilon$ (one is the other shifted), so the limit changes nothing.",
+        "final": "$L_D\\ge-|\\theta-\\theta_0|$, attained by the line $D(x)=-\\mathrm{sign}(\\theta-\\theta_0)\\,x$ (slope $\\mp1$); hence $W_1(\\delta_{\\theta_0},\\delta_\\theta)=|\\theta-\\theta_0|$."
       },
       {
         "n": "4.4b",
@@ -451,7 +456,7 @@
         "steps": [
           {
             "title": "Kantorovich--Rubinstein sign",
-            "body": "The Kantorovich--Rubinstein form is $W_1=\\sup_{\\mathrm{Lip}(D)\\le 1}\\bigl(\\mathbb{E}_{p_{\\mathrm{data}}}[D]-\\mathbb{E}_{p_\\theta}[D]\\bigr)$. With generator loss $L_G=-\\mathbb{E}_{p_\\theta}[D]$ and a frozen optimal critic, in the point-mass limit $L_G=-D(\\theta)$. An optimal $1$-Lipschitz critic that saturates $W_1=|\\bar\\theta-\\theta_0|$ is $D^*(x)=-\\mathrm{sign}(\\bar\\theta-\\theta_0)\\,x$ (affine shift irrelevant): it increases toward the data atom. Then $D^{*\\prime}=-\\mathrm{sign}(\\bar\\theta-\\theta_0)$, so $$\\frac{\\partial L_G}{\\partial\\theta}\\Big|_{\\theta=\\bar\\theta}=-D^{*\\prime}(\\bar\\theta)=\\mathrm{sign}(\\bar\\theta-\\theta_0).$$",
+            "body": "The Kantorovich--Rubinstein form is $W_1=\\sup_{\\mathrm{Lip}(D)\\le 1}\\bigl(\\mathbb{E}_{p_{\\mathrm{data}}}[D]-\\mathbb{E}_{p_\\theta}[D]\\bigr)$. With generator loss $L_G=-\\mathbb{E}_{p_\\theta}[D]$ and a frozen optimal critic, in the point-mass limit $L_G=-D(\\theta)$. An optimal $1$-Lipschitz critic that saturates $W_1=|\\bar\\theta-\\theta_0|$ is $D^*(x)=-\\mathrm{sign}(\\bar\\theta-\\theta_0)\\,x$ (this is exactly the critic $D_s$ of 4.4(a); an affine shift is irrelevant): it increases toward the data atom. Then $D^{*\\prime}=-\\mathrm{sign}(\\bar\\theta-\\theta_0)$, so $$\\frac{\\partial L_G}{\\partial\\theta}\\Big|_{\\theta=\\bar\\theta}=-D^{*\\prime}(\\bar\\theta)=\\mathrm{sign}(\\bar\\theta-\\theta_0).$$",
             "why": "Flip the critic sign so it increases toward the data atom; then $-D^{*\\prime}$ recovers the handout gradient $+\\mathrm{sign}(\\bar\\theta-\\theta_0)$."
           },
           {
@@ -461,11 +466,11 @@
           },
           {
             "title": "Compare with KL",
-            "body": "As $\\varepsilon\\to 0^+$, $W_1\\to|\\theta-\\theta_0|$ stays finite and $\\partial L_G/\\partial\\theta$ stays $\\pm 1$ (informative, non-exploding). KL and $|\\partial_\\theta\\mathrm{KL}|$ both diverge (4.1–4.2). Wasserstein therefore still provides a usable training signal when distributions are highly concentrated and separated.",
+            "body": "As $\\varepsilon\\to 0^+$, $W_1\\to|\\theta-\\theta_0|$ stays finite and $\\partial L_G/\\partial\\theta$ stays $\\pm 1$ (informative, non-exploding). In fact for equal-width Gaussians $W_1=|\\theta-\\theta_0|$ for every $\\varepsilon$. KL and $|\\partial_\\theta\\mathrm{KL}|$ both diverge (4.1–4.2). Wasserstein therefore still provides a usable training signal when distributions are highly concentrated and separated.",
             "why": "This is the punchline of WGAN motivation in 1-D."
           }
         ],
-        "corner": "If the critic is not re-optimized after $\\theta$ moves, the sign is correct only locally near $\\bar\\theta$; in practice one alternates critic and generator updates.",
+        "corner": "If the critic is not re-optimized after $\\theta$ moves, the sign is correct only locally near $\\bar\\theta$; in practice one alternates critic and generator updates. A constant-size gradient also means a fixed step $\\eta$ overshoots and bounces within $\\eta$ of $\\theta_0$ (e.g. $\\theta_0=0$, start $1$, $\\eta=0.3$: $0.7,\\,0.4,\\,0.1,\\,-0.2,\\,0.1,\\dots$), so in practice $\\eta$ is decayed.",
         "final": "$\\partial L_G/\\partial\\theta|_{\\bar\\theta}=\\mathrm{sign}(\\bar\\theta-\\theta_0)$; GD moves toward $\\theta_0$; $W_1$ and its gradient stay well-behaved unlike KL as $\\varepsilon\\to 0^+$."
       }
     ]

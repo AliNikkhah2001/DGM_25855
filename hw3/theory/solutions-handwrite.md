@@ -62,15 +62,15 @@ A GAN has generator $G_\theta$ and discriminator $D_\phi$. Let $p_\theta$ be the
 
 ### 1.5 Comparison with VAEs
 
-**Question.** Show $-\mathbb{E}_{x\sim p_{\mathrm{data}}}[\log p_\theta(x)]=\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)+H(p_{\mathrm{data}})$ with $H(p_{\mathrm{data}})=-\mathbb{E}_{p_{\mathrm{data}}}[\log p_{\mathrm{data}}(x)]$ independent of $\theta$. Does a VAE (ELBO) and a GAN with the part-4 generator objective optimize the same objective? Explain.
+**Question.** Show $-\mathbb{E}_{x\sim p_{\mathrm{data}}}[\log p_\theta(x)]=\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)+H(p_{\mathrm{data}})$ with $H(p_{\mathrm{data}})=-\mathbb{E}_{p_{\mathrm{data}}}[\log p_{\mathrm{data}}(x)]$ independent of $\theta$. Does a VAE (ELBO) and a GAN with the combined generator objective of part 1.4 (the handout writes ``part 4'') optimize the same objective? Explain.
 
 **Write.**
 
 1. $$-\mathbb{E}_{p_{\mathrm{data}}}[\log p_\theta]=-\mathbb{E}_{p_{\mathrm{data}}}[\log p_{\mathrm{data}}]+\mathbb{E}_{p_{\mathrm{data}}}\Bigl[\log\frac{p_{\mathrm{data}}}{p_\theta}\Bigr]=H(p_{\mathrm{data}})+\mathrm{KL}(p_{\mathrm{data}}\|p_\theta).$$
 
-2. The GAN combined objective at $D^*$ is $\mathrm{KL}(p_\theta\|p_{\mathrm{data}})$ (reverse KL). Maximum-likelihood / NLL is $\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)$ up to the $\theta$-free entropy. A VAE minimizes $-\mathrm{ELBO}\ge -\log p_\theta(x)$ in expectation, i.e.\ it targets the forward KL / NLL only as an upper bound, with an extra variational gap. Even ignoring that gap, forward KL $\neq$ reverse KL: they penalize different mismatches (mode-covering vs mode-seeking).
+2. The GAN combined objective at $D^*$ is $\mathrm{KL}(p_\theta\|p_{\mathrm{data}})$ (reverse KL, part 1.4). Maximum likelihood / NLL is $\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)$ up to the $\theta$-free entropy. A VAE minimizes $-\mathrm{ELBO}\ge-\log p_\theta(x)$, since $\log p_\theta(x)=\mathrm{ELBO}+\mathrm{KL}(q_\phi(z|x)\|p_\theta(z|x))$ and KL $\ge0$ (from $-\log u\ge1-u$): it targets the forward KL / NLL only through this upper bound. Even without the gap, forward KL $\neq$ reverse KL (mode-covering vs mode-seeking).
 
-**Answer.** NLL $=H(p_{\mathrm{data}})+\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)$. No: VAE$\approx$forward KL (upper bound); GAN part 4 $=$ reverse KL.
+**Answer.** NLL $=H(p_{\mathrm{data}})+\mathrm{KL}(p_{\mathrm{data}}\|p_\theta)$. No: VAE $\approx$ forward KL (via an upper bound); the GAN objective of 1.4 $=$ reverse KL.
 
 ## Problem 2. f-GAN and variational divergence estimation
 
@@ -124,7 +124,7 @@ For convex $f:(0,\infty)\to\mathbb{R}$ with $f(1)=0$, $D_f(P\|Q_\theta)=\mathbb{
 
 2. Since $p/q_\theta>0$, $T^*=2(p/q_\theta-1)>-2$, so $T^*$ is feasible under $T\ge -2$.
 
-3. Substitute $T^*$: $$pT^*-q\Bigl(T^*+\frac{(T^*)^2}{4}\Bigr)=q\Bigl(\frac{p}{q}-1\Bigr)^2=\frac{(p-q)^2}{q},$$ after algebra (or recognize $T^*=2(r-1)$, $r=p/q$). Integrating recovers $D_f(P\|Q_\theta)$.
+3. With $r=p/q_\theta$, $T^*=2(r-1)$: per unit $q_\theta$, $rT^*-T^*-\tfrac14(T^*)^2=(r-1)T^*-\tfrac14(T^*)^2=2(r-1)^2-(r-1)^2=(r-1)^2$. Multiply by $q_\theta$: $(p-q_\theta)^2/q_\theta$. Integrating gives $D_f(P\|Q_\theta)$.
 
 **Answer.** $T^*=2(p/q_\theta-1)\ge -2$, and $\sup_T=\int(p-q_\theta)^2/q_\theta\,dx=D_f$.
 
@@ -166,9 +166,9 @@ Labeled data $(x,c)\sim p_{\mathrm{data}}(x,c)$, $c\in\{1,\ldots,C\}$. Generator
 
 1. $\lambda>0$ weights how much the auxiliary classifier objective matters relative to the real/fake game.
 
-2. Classification signal is weak: generator may produce realistic images that ignore $c$ (class leakage / wrong class), and $D_{\mathrm{class}}$ may underfit.
+2. Small $\lambda$: classification signal is weak: generator may produce realistic images that ignore $c$ (class leakage / wrong class), and $D_{\mathrm{class}}$ may underfit.
 
-3. Class accuracy dominates: generator may emit easy-to-classify but low-diversity or artifacty samples; discriminator capacity is spent on labels rather than detecting fakes, weakening the adversarial signal.
+3. Large $\lambda$: class accuracy dominates: generator may emit easy-to-classify but low-diversity or artifacty samples; discriminator capacity is spent on labels rather than detecting fakes, weakening the adversarial signal. $D_{\mathrm{class}}$ sees only real images, so $G$ can also find unrealistic images it labels $c$ confidently.
 
 **Answer.** $\lambda$ trades realism vs class consistency; too small $\Rightarrow$ ignore labels; too large $\Rightarrow$ class-easy but poor/collapsed images.
 
@@ -192,7 +192,7 @@ Labeled data $(x,c)\sim p_{\mathrm{data}}(x,c)$, $c\in\{1,\ldots,C\}$. Generator
 
 1. $L_{\mathrm{class}}(G)$ depends on $(G(z,c),c)$ only through $D_{\mathrm{class}}(c\mid G(z,c))$. Any set of images that are confidently labeled $c$ can achieve small loss, including a Dirac mass on one good prototype.
 
-2. Yes: fix $c$ and set $G(z,c)=x_c^\star$ independent of $z$, with $x_c^\star$ a realistic class-$c$ image. Then $L_{\mathrm{class}}(G)$ can be near zero while within-class diversity is zero. Adversarial loss may still push for realism but need not restore within-class modes.
+2. Yes: fix $c$ and set $G(z,c)=x_c^\star$ independent of $z$, with $x_c^\star$ a realistic class-$c$ image. Then $L_{\mathrm{class}}(G)$ can be near zero while within-class diversity is zero. $D_{\mathrm{adv}}(x)$ does not see $c$, so it only constrains the mixture $\sum_c p(c)p_G(x\mid c)$, not each class.
 
 **Answer.** No: classification can be small under within-class mode collapse to one prototype image per label.
 
@@ -232,7 +232,7 @@ Let $p_\theta=\mathcal{N}(\theta,\varepsilon^2)$ and $p_{\mathrm{data}}=\mathcal
 
 1. As $\varepsilon\to 0^+$, $L_D\to D_\phi(\theta)-D_\phi(\theta_0)$.
 
-2. For $D_a(x)=ax$, $L_D\to a(\theta-\theta_0)$. If $\theta>\theta_0$, take $a\to-\infty$; if $\theta<\theta_0$, take $a\to+\infty$. In either case $L_D\to-\infty$. So an unrestricted real-valued critic can drive $L_D$ arbitrarily negative and never defines a useful distance.
+2. For $D_a(x)=ax$, $L_D\to a(\theta-\theta_0)$. If $\theta>\theta_0$, take $a\to-\infty$; if $\theta<\theta_0$, take $a\to+\infty$. In either case $L_D\to-\infty$. So an unrestricted real-valued critic can drive $L_D$ arbitrarily negative and never defines a useful distance. (Exact for every $\varepsilon$: $\mathbb{E}[aX]=a\,\mathbb{E}[X]$.)
 
 3. Removing the $(0,1)$ sigmoid constraint is not enough: without restricting the critic class, the ``max critic / min generator'' game is ill-posed. WGAN will add a Lipschitz constraint next.
 
@@ -244,11 +244,13 @@ Let $p_\theta=\mathcal{N}(\theta,\varepsilon^2)$ and $p_{\mathrm{data}}=\mathcal
 
 **Write.**
 
-1. In the limit $L_D=D(\theta)-D(\theta_0)\ge -|D(\theta)-D(\theta_0)|\ge -|\theta-\theta_0|$.
+1. In the limit $L_D=D(\theta)-D(\theta_0)\ge -|D(\theta)-D(\theta_0)|\ge -|\theta-\theta_0|$ (1-Lipschitz).
 
-2. Take $D(x)=\mathrm{sign}(\theta-\theta_0)\,(x-\theta_0)$ (or $D(x)=-x$ if $\theta<\theta_0$, $D(x)=x$ if $\theta>\theta_0$, up to constants). Then Lip constant $1$ and $D(\theta)-D(\theta_0)=|\theta-\theta_0|$, so $L_D=-|\theta-\theta_0|$ for the sign convention in $L_D=\mathbb{E}_{p_\theta}D-\mathbb{E}_{p_{\mathrm{data}}}D$ achieving the bound after aligning signs — equivalently the KR form $W_1=\sup_{\mathrm{Lip}\le 1}(\mathbb{E}_{p_{\mathrm{data}}}D-\mathbb{E}_{p_\theta}D)$ equals $|\theta-\theta_0|$ with $D^*(x)=\mathrm{sign}(\theta_0-\theta)(x)$ appropriately. Concretely, $W_1(\delta_{\theta_0},\delta_\theta)=|\theta-\theta_0|$.
+2. Take $D(x)=-s\,x$ with $s=\mathrm{sign}(\theta-\theta_0)$ (slope $\mp1$, so 1-Lipschitz). Then $L_D=D(\theta)-D(\theta_0)=-s(\theta-\theta_0)=-|\theta-\theta_0|$: the bound is attained.
 
-**Answer.** $L_D\ge -|\theta-\theta_0|$, achieved by a slope-$\pm 1$ line; $W_1(\delta_{\theta_0},\delta_\theta)=|\theta-\theta_0|$.
+3. KR dual: $W_1=\sup_{\mathrm{Lip}\le1}\{\mathbb{E}_{p_{\mathrm{data}}}D-\mathbb{E}_{p_\theta}D\}=-\inf_{\mathrm{Lip}\le1}L_D=|\theta-\theta_0|$.
+
+**Answer.** $L_D\ge-|\theta-\theta_0|$, attained by $D(x)=-\mathrm{sign}(\theta-\theta_0)\,x$; $W_1(\delta_{\theta_0},\delta_\theta)=|\theta-\theta_0|$.
 
 ### 4.4(b) Generator signal under an optimal critic
 
@@ -256,10 +258,10 @@ Let $p_\theta=\mathcal{N}(\theta,\varepsilon^2)$ and $p_{\mathrm{data}}=\mathcal
 
 **Write.**
 
-1. The Kantorovich--Rubinstein form is $W_1=\sup_{\mathrm{Lip}(D)\le 1}\bigl(\mathbb{E}_{p_{\mathrm{data}}}[D]-\mathbb{E}_{p_\theta}[D]\bigr)$. With generator loss $L_G=-\mathbb{E}_{p_\theta}[D]$ and a frozen optimal critic, in the point-mass limit $L_G=-D(\theta)$. An optimal $1$-Lipschitz critic that saturates $W_1=|\bar\theta-\theta_0|$ is $D^*(x)=-\mathrm{sign}(\bar\theta-\theta_0)\,x$ (affine shift irrelevant): it increases toward the data atom. Then $D^{*\prime}=-\mathrm{sign}(\bar\theta-\theta_0)$, so $$\frac{\partial L_G}{\partial\theta}\Big|_{\theta=\bar\theta}=-D^{*\prime}(\bar\theta)=\mathrm{sign}(\bar\theta-\theta_0).$$
+1. The Kantorovich--Rubinstein form is $W_1=\sup_{\mathrm{Lip}(D)\le 1}\bigl(\mathbb{E}_{p_{\mathrm{data}}}[D]-\mathbb{E}_{p_\theta}[D]\bigr)$. With generator loss $L_G=-\mathbb{E}_{p_\theta}[D]$ and a frozen optimal critic, in the point-mass limit $L_G=-D(\theta)$. An optimal $1$-Lipschitz critic that saturates $W_1=|\bar\theta-\theta_0|$ is $D^*(x)=-\mathrm{sign}(\bar\theta-\theta_0)\,x$ (the critic of 4.4(a) with $\theta\to\bar\theta$; affine shift irrelevant): it increases toward the data atom. Then $D^{*\prime}=-\mathrm{sign}(\bar\theta-\theta_0)$, so $$\frac{\partial L_G}{\partial\theta}\Big|_{\theta=\bar\theta}=-D^{*\prime}(\bar\theta)=\mathrm{sign}(\bar\theta-\theta_0).$$
 
 2. GD on $L_G$ updates $\theta\leftarrow\theta-\eta\,\mathrm{sign}(\bar\theta-\theta_0)$. If $\bar\theta>\theta_0$, the step decreases $\theta$; if $\bar\theta<\theta_0$, it increases $\theta$. So the parameter moves toward $\theta_0$.
 
-3. As $\varepsilon\to 0^+$, $W_1\to|\theta-\theta_0|$ stays finite and $\partial L_G/\partial\theta$ stays $\pm 1$ (informative, non-exploding). KL and $|\partial_\theta\mathrm{KL}|$ both diverge (4.1–4.2). Wasserstein therefore still provides a usable training signal when distributions are highly concentrated and separated.
+3. As $\varepsilon\to 0^+$, $W_1\to|\theta-\theta_0|$ stays finite and $\partial L_G/\partial\theta$ stays $\pm 1$ (informative, non-exploding); for equal-width Gaussians $W_1=|\theta-\theta_0|$ for every $\varepsilon$. KL and $|\partial_\theta\mathrm{KL}|$ both diverge (4.1–4.2). Wasserstein therefore still provides a usable training signal when distributions are highly concentrated and separated.
 
 **Answer.** $\partial L_G/\partial\theta|_{\bar\theta}=\mathrm{sign}(\bar\theta-\theta_0)$; GD moves toward $\theta_0$; $W_1$ and its gradient stay well-behaved unlike KL as $\varepsilon\to 0^+$.

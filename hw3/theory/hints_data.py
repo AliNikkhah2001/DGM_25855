@@ -16,7 +16,7 @@ HINTS = {
     "1.3": {
         "notation": "$L_{\\mathrm{MM}}$ is minimax / saturating; $L_{\\mathrm{NS}}$ is non-saturating. $h$ is the discriminator logit on a fake sample.",
         "watch": "Derivatives are w.r.t.\\ $h$, not yet $\\theta$. Saturation means MM gradient $\\approx 0$ when $D\\approx 0$ on fakes.",
-        "in_words": "When the discriminator is sure a fake is fake, telling the generator ``maximize $\\log(1-D)$'' gives almost no nudge. Telling it ``maximize $\\log D$'' still pulls hard toward looking real.",
+        "in_words": "When the discriminator is sure a fake is fake, telling the generator ``minimize $\\log(1-D)$'' (the minimax loss) gives almost no nudge. Telling it ``minimize $-\\log D$'' (i.e.\\ maximize $\\log D$) still pulls hard toward looking real.",
         "visual": "Think of a teacher who already gave a 0/100: the saturating loss shrugs; the non-saturating loss still says ``move toward looking like an A.''",
     },
     "1.4": {
