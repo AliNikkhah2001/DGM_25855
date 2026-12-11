@@ -26,3 +26,9 @@ hw3/theory/node_modules/
 hw3/simulation/node_modules/
 hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/_hf_tmp/
 hw2/simulation/dgm_flow_assignment/datasets/mvtec_ad/hazelnut_repaired_backup/
+
+# large Kaggle checkpoints (kept locally / on Kaggle)
+hw3/simulation/artifacts/checkpoints/*.pt
+
+# executed notebook with embedded PNGs is large; kept local / on Kaggle
+# hw3/simulation/DGM_CHW3.ipynb

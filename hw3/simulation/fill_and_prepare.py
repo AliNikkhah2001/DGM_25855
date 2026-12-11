@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Fill DGM_CHW3.ipynb student cells (PyTorch for Q1+Q2). Does not train."""
+"""Fill DGM_CHW3.ipynb student cells (PyTorch for Q1+Q2). Does not train.
+
+WARNING: re-running this script clears ALL saved cell outputs (set_src resets outputs). Do not run it on the
+executed notebook; it is kept only as provenance of the cell sources. Cell 51 / display_step in the notebook
+were further hand-adjusted, so this file is not a byte-exact source of the final notebook.
+"""
 from __future__ import annotations
 
 import json
@@ -7,6 +12,10 @@ from pathlib import Path
 
 NB = Path(__file__).resolve().parent / "DGM_CHW3.ipynb"
 ART = Path(__file__).resolve().parent / "artifacts"
+
+
+# Markdown answers (kept in sync with the executed notebook; TA-audit 2026-12-11).
+MD_TEXT = {12: '> **Why `tanh` on the Generator output?** The real pixels were rescaled to **[-1, 1]**, so the Generator must be able to produce exactly that range. `tanh` is bounded in (-1, 1) and zero-centred, so real and fake pixels live on the same scale and the Discriminator cannot separate them just by their range or mean. A sigmoid gives (0, 1) and fights the normalization; an unbounded linear output can leave the valid image range (and would need a clip). With small initial weights `tanh` starts near 0, i.e. mid-grey noise, which is what the pre-training grid shows.\n', 25: '> **Training dynamics.** The Discriminator loss printed here is the *average* of its real and fake BCE terms, so a completely confused D would give ln 2 ≈ 0.693 for **both** curves (D outputs logits; the sigmoid is folded into `BCEWithLogitsLoss`, the same function as Dense(1)+Sigmoid+BCE but numerically stabler). Printed values at epochs 1 / 25 / 50 / 100 / 150: G = 0.82 / 1.65 / 1.40 / 1.37 / 1.66, D = 0.45 / 0.48 / 0.53 / 0.56 / 0.44. G jumps to ≈2.15 around epoch 10 while D learns to reject the initial noise, then settles around 1.3–1.5 with D at ≈0.48–0.56: D is consistently *ahead* (G ≫ 0.69, D < 0.69) but not winning outright, and samples keep gaining structure (silhouettes, horizon bands) between the epoch-25, 75 and 150 grids, together with more colour speckle. From epoch 100 to 150 G creeps up (1.37 → 1.66) and D falls (0.56 → 0.44): the 3.8M-parameter MLP discriminator is slowly overpowering the generator, probably by fitting the only 5000 training airplanes, so training much longer is unlikely to help. No NaNs, no D → 0 collapse, and G never stayed at noise. GAN losses are not expected to converge to a number; they only show the game is balanced enough to keep learning.\n', 28: '> **Final image evaluation (airplanes; 5 samples from the reloaded checkpoint, plus the 5×5 grid).** **Sharpness:** low. The samples are blurry silhouettes; global layout (light sky-like background, a dark elongated fuselage/wing bar, a horizon band) is there, fine edges are not. **Diversity:** reasonable — different backgrounds (grey, white, blue, dark), orientations and body sizes, and no repeated sample in the 5×5 grid, so no obvious mode collapse. **Artifacts:** strong high-frequency colour speckle (an MLP generator has no spatial weight sharing to smooth neighbouring pixels) and a few frames with no clear object (near-blank white/blue). **Class resemblance:** by eye roughly half of the 25 grid samples read as a plane in the sky at a glance (dark elongated body on a light background); the rest are ambiguous scenes. So it has learned the class colour statistics and a rough ‘plane in sky’ layout, not photo-realistic detail; a convolutional (DCGAN-style) generator would be the next step. (Qualitative judgement from the saved PNGs; no FID/IS computed.)\n', 52: '> - **What does the class vector control?** The digit **identity** (0–9). With fixed noise, changing the one-hot class walks through different numerals in a consistent “handwriting”.\n> - **What does the noise vector control?** Within-class **style** (stroke thickness, slant, shape of the hook/crossbar). With fixed class, different $z$ yield varied samples of the same digit.\n> - **How does this compare to the unconditional GAN from Question 1?** Q1 has no class channel — one noise vector mixes identity and style, and we restricted data to one CIFAR class to make learning easier. The cGAN **factors** control: class selects what to draw, noise selects how it looks.\n'}
 
 
 def md(s: str) -> dict:
@@ -48,7 +57,7 @@ def main() -> None:
 
     set_src(
         cells[1],
-        "**Name:** `Ali Nikkhah` | **Student ID:** `____________` *(fill before course submit)*\n\n"
+        "**Name:** `Ali Nikkhah` | **Student ID:** `405207341` *(fill before course submit)*\n\n"
         "**Public artifacts:** see [`ARTIFACTS.md`](ARTIFACTS.md) and [`results.html`](results.html). "
         "Figures/checkpoints under `artifacts/`.\n\n---",
     )
@@ -122,10 +131,7 @@ assert X.min() >= -1.01 and X.max() <= 1.01
 
     set_src(
         cells[12],
-        "> **Why `tanh` on the Generator output?** We normalized pixels to **[-1, 1]**. "
-        "`tanh` also lands in (-1, 1), so the Generator’s last layer matches the data scale "
-        "without a post-hoc clip. A sigmoid would produce (0, 1) and fight the normalization; "
-        "an unbounded linear output could drift outside the valid image range.\n",
+        MD_TEXT[12],
     )
 
     set_src(
@@ -321,13 +327,7 @@ print(f"final G={g_losses[-1]:.4f} D={d_losses[-1]:.4f}")
 
     set_src(
         cells[25],
-        "> **Training dynamics.** Early on the Discriminator loss drops while the Generator "
-        "loss is high (easy real/fake separation on unstructured noise). As airplanes structure "
-        "appears, the two losses typically move closer and can oscillate — that is normal for "
-        "GAN saddle-point training, not automatic failure. We watch for **NaNs**, a Discriminator "
-        "stuck near zero (G collapse), or a Generator that never leaves noise. With one CIFAR class "
-        "and an MLP, samples become class-tinted blobs with airplane-ish silhouettes rather than "
-        "photo-real images; the curves + epoch grids document that progress.\n",
+        MD_TEXT[25],
     )
 
     set_src(
@@ -359,14 +359,7 @@ print("saved", FIG_DIR / "q1_final_5.png")
 
     set_src(
         cells[28],
-        "> **Final image evaluation (airplanes).** Compared with the pre-training noise grid, "
-        "final samples show more coherent color blocks and elongated airplane-like shapes, but "
-        "an MLP GAN on 32×32 RGB stays soft and artifacty (checker/blur). **Sharpness:** moderate "
-        "at best. **Diversity:** different poses/colors across the five samples (not a single mode "
-        "copy). **Artifacts:** blotchy textures typical of dense generators. **Class resemblance:** "
-        "plausible as the selected airplane class at a glance, not photo-realistic. A convolutional "
-        "GAN would sharpen further; the assignment’s suggested MLP already demonstrates adversarial "
-        "training dynamics.\n",
+        MD_TEXT[28],
     )
 
     # Q2 helpers
@@ -542,14 +535,7 @@ with torch.no_grad():
 
     set_src(
         cells[52],
-        "> - **What does the class vector control?** The digit **identity** (0–9). With fixed noise, "
-        "changing the one-hot class walks through different numerals in a consistent “handwriting”.\n"
-        "> - **What does the noise vector control?** Within-class **style** (thickness, slant, loop "
-        "size). With fixed class, different $z$ yield varied samples of the same digit.\n"
-        "> - **How does this compare to the unconditional GAN from Question 1?** Q1 has no class "
-        "channel — one noise vector mixes identity and style, and we restricted data to one CIFAR "
-        "class to make learning easier. The cGAN **factors** control: class selects what to draw, "
-        "noise selects how it looks.\n",
+        MD_TEXT[52],
     )
 
     # Reduce mid-train plotting frequency spam slightly? keep display_step=500 as handout.

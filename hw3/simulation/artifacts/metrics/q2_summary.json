@@ -1,0 +1,17 @@
+{
+  "epochs": 40,
+  "steps": 18760,
+  "batch_size": 128,
+  "lr": 0.0002,
+  "z_dim": 64,
+  "seed": 0,
+  "device": "cuda",
+  "display_step": 2000,
+  "last500_mean_G": 1.1233898000717164,
+  "last500_mean_D": 0.5862903015613556,
+  "last2000_mean_G": 1.0819764347076417,
+  "last2000_mean_D": 0.585377432897687,
+  "first500_mean_G": 2.151606283903122,
+  "first500_mean_D": 0.2502923287600279,
+  "equilibrium_loss_ln2": 0.6931471805599453
+}
