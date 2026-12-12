@@ -1,0 +1,13 @@
+{
+  "repo": "AliNikkhah2001/DGM_25855",
+  "commit": "bcd721e",
+  "path": "hw2/simulation/Flow.ipynb",
+  "inlined": [],
+  "removed": [
+    "public-artifacts (Drive) links",
+    "HF mirror foersben/mvtec-ad (replaced by the official MVTec AD archive)"
+  ],
+  "fixed": [
+    "savefig(): `if show:` had an empty (commented-out) body -> SyntaxError; now calls plt.show()"
+  ]
+}

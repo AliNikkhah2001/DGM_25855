@@ -1,0 +1,104 @@
+{
+  "brick_pixel_auroc": 0.9141047752114253,
+  "mvtec_archive": {
+    "url": "https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz",
+    "sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d",
+    "verified": true
+  },
+  "mvtec_tile_counts": {
+    "train_good": 230,
+    "test": 117
+  },
+  "mvtec_tile": {
+    "category": "tile",
+    "train_images": 230,
+    "test_images": 117,
+    "shallow pixel AUROC": 0.8365244361371842,
+    "deep pixel AUROC": 0.7557911350846133,
+    "fused pixel AUROC": 0.8426123811285506,
+    "fused pixel AUPRC": 0.29103256458822574,
+    "baseline pixel AUROC": 0.6574790847456894,
+    "image AUROC": 0.8917748917748918
+  },
+  "mvtec_hazelnut_counts": {
+    "train_good": 391,
+    "test": 110
+  },
+  "mvtec_hazelnut": {
+    "category": "hazelnut",
+    "train_images": 391,
+    "test_images": 110,
+    "shallow pixel AUROC": 0.9773157181406144,
+    "deep pixel AUROC": 0.9666899898201068,
+    "fused pixel AUROC": 0.9799897779136505,
+    "fused pixel AUPRC": 0.5016713678309745,
+    "baseline pixel AUROC": 0.9562883664077729,
+    "image AUROC": 0.8835714285714286
+  },
+  "mvtec_wood_counts": {
+    "train_good": 247,
+    "test": 79
+  },
+  "mvtec_wood": {
+    "category": "wood",
+    "train_images": 247,
+    "test_images": 79,
+    "shallow pixel AUROC": 0.9437486307165104,
+    "deep pixel AUROC": 0.9183670683188567,
+    "fused pixel AUROC": 0.9488402171585748,
+    "fused pixel AUPRC": 0.4780309766952073,
+    "baseline pixel AUROC": 0.8686478871515827,
+    "image AUROC": 0.9614035087719298
+  },
+  "mvtec_bottle_counts": {
+    "train_good": 209,
+    "test": 83
+  },
+  "mvtec_bottle": {
+    "category": "bottle",
+    "train_images": 209,
+    "test_images": 83,
+    "shallow pixel AUROC": 0.953804895998893,
+    "deep pixel AUROC": 0.9700601455544499,
+    "fused pixel AUROC": 0.9747462530788414,
+    "fused pixel AUPRC": 0.5917960928577614,
+    "baseline pixel AUROC": 0.6284074091945153,
+    "image AUROC": 0.9976190476190476
+  },
+  "stl10_archive": {
+    "url": "https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz",
+    "sha256": "f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866"
+  },
+  "colorization_final_val_nll_per_dim": -3.410660207271576,
+  "colorization_diagnostics": {
+    "luminance_mae_after_rgb_clipping": 0.00011424212425481528,
+    "mean_pairwise_chroma_difference_from_first": 0.02074606902897358,
+    "true_chroma_abs_mean": 0.036987561732530594,
+    "sampled_chroma_abs_mean": 0.01963086798787117,
+    "training_steps": 3500
+  },
+  "color_transfer": {
+    "controlled_compressed_frac": 0.0417578125,
+    "controlled_mean_abs_dL": 3.418479114770889e-05,
+    "palette_compressed_frac": 0.1348828125,
+    "palette_mean_abs_dL": 3.59954871237278e-05,
+    "rgb_lab_roundtrip_max_err": 4.088878631591797e-05
+  },
+  "total_wall_s": 1327.8,
+  "section_times_s": {
+    "setup": 11.75,
+    "partI_brick_data": 1.992,
+    "partI_flow_def": 0.115,
+    "partI_brick_flow": 15.45,
+    "partI_mvtec_setup": 0.799,
+    "partI_pca_def": 0.166,
+    "partI_mvtec_helpers": 0.014,
+    "partI_mvtec_run": 418.253,
+    "partII_stl10_data": 184.525,
+    "partII_yuv": 1.059,
+    "partII_model": 2.465,
+    "partII_colorization_train_sample": 634.323,
+    "partIII_setup": 0.562,
+    "partIII_color_transfer": 51.42
+  }
+}

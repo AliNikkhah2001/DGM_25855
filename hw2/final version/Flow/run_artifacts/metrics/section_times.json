@@ -1,0 +1,17 @@
+{
+  "setup": 11.75,
+  "partI_brick_data": 1.992,
+  "partI_flow_def": 0.115,
+  "partI_brick_flow": 15.45,
+  "partI_mvtec_setup": 0.799,
+  "partI_pca_def": 0.166,
+  "partI_mvtec_helpers": 0.014,
+  "partI_mvtec_run": 418.253,
+  "partII_stl10_data": 184.525,
+  "partII_yuv": 1.059,
+  "partII_model": 2.465,
+  "partII_colorization_train_sample": 634.323,
+  "partIII_setup": 0.562,
+  "partIII_color_transfer": 51.42,
+  "finalize": 0.869
+}

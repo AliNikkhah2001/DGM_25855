@@ -1,0 +1,86 @@
+{
+  "checkpoint": "dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt",
+  "sha256": "eadd769ecf3d00cb7d849279aff07fabacd2b184285281ba6a14a8373bfc868a",
+  "bytes": 1696645,
+  "config": {
+    "image_side": 192,
+    "flow_steps": 500,
+    "batch": 12,
+    "projected_dim": 32,
+    "fusion_weights": [
+      0.65,
+      0.35
+    ],
+    "feature_samples": 15000,
+    "backbone": "torchvision resnet18 IMAGENET1K_V1 (frozen)"
+  },
+  "seeds": {
+    "SEED": 314
+  },
+  "split": {
+    "dataset": "MVTec AD official",
+    "category": "tile",
+    "train_images": 230,
+    "test_images": 117
+  },
+  "metrics": {
+    "category": "tile",
+    "train_images": 230,
+    "test_images": 117,
+    "shallow pixel AUROC": 0.8365244361371842,
+    "deep pixel AUROC": 0.7557911350846133,
+    "fused pixel AUROC": 0.8426123811285506,
+    "fused pixel AUPRC": 0.29103256458822574,
+    "baseline pixel AUROC": 0.6574790847456894,
+    "image AUROC": 0.8917748917748918
+  },
+  "source": {
+    "repo": "AliNikkhah2001/DGM_25855",
+    "commit": "bcd721e",
+    "path": "hw2/simulation/Flow.ipynb",
+    "inlined": [],
+    "removed": [
+      "public-artifacts (Drive) links",
+      "HF mirror foersben/mvtec-ad (replaced by the official MVTec AD archive)"
+    ],
+    "fixed": [
+      "savefig(): `if show:` had an empty (commented-out) body -> SyntaxError; now calls plt.show()"
+    ]
+  },
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "torchvision": "0.26.0+cu130",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "scikit-image": "0.25.2",
+      "matplotlib": "3.10.0",
+      "pandas": "2.3.3",
+      "seaborn": "0.13.2",
+      "huggingface_hub": "1.33.0",
+      "Pillow": "13.0.0",
+      "tqdm": "4.67.3"
+    },
+    "cuda_available": true,
+    "cuda": "13.0",
+    "cudnn": 92700,
+    "gpu": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "kaggle_kernel_run_type": "Batch"
+  },
+  "section_times_s": {
+    "setup": 11.75,
+    "partI_brick_data": 1.992,
+    "partI_flow_def": 0.115,
+    "partI_brick_flow": 15.45,
+    "partI_mvtec_setup": 0.799,
+    "partI_pca_def": 0.166,
+    "partI_mvtec_helpers": 0.014
+  },
+  "created_utc": "2026-12-04T12:00:57+00:00"
+}

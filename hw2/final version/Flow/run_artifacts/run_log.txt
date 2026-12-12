@@ -1,0 +1,78 @@
+[2026-12-04T11:56:37+00:00] saved metrics/environment.json
+[2026-12-04T11:56:37+00:00] saved metrics/source.json
+[2026-12-04T11:56:37+00:00] run start: dgm-hw2-flow | GPU: ['Tesla T4', 'Tesla T4'] | outputs -> /kaggle/working | data -> /tmp/hw_data
+[2026-12-04T11:56:37+00:00] SECTION setup
+[2026-12-04T11:56:49+00:00] SECTION partI_brick_data
+[2026-12-04T11:56:51+00:00] figure saved: figures/001_partI_brick_data.png
+[2026-12-04T11:56:51+00:00] SECTION partI_flow_def
+[2026-12-04T11:56:51+00:00] SECTION partI_brick_flow
+[2026-12-04T11:57:04+00:00] figure saved: figures/002_partI_brick_flow.png
+[2026-12-04T11:57:06+00:00] figure saved: figures/003_partI_brick_flow.png
+[2026-12-04T11:57:07+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/brick_flow.pt (81141 bytes, sha256 cda41ff40cf2...)
+[2026-12-04T11:57:07+00:00] saved metrics/metrics.json
+[2026-12-04T11:57:07+00:00] metric brick_pixel_auroc = 0.9141047752114253
+[2026-12-04T11:57:07+00:00] SECTION partI_mvtec_setup
+[2026-12-04T11:57:08+00:00] SECTION partI_pca_def
+[2026-12-04T11:57:08+00:00] SECTION partI_mvtec_helpers
+[2026-12-04T11:57:08+00:00] SECTION partI_mvtec_run
+[2026-12-04T11:57:08+00:00] stream-extracting https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz
+[2026-12-04T12:00:08+00:00] extracted https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz in 180.2 s; archive sha256=cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d
+[2026-12-04T12:00:08+00:00] saved metrics/metrics.json
+[2026-12-04T12:00:08+00:00] metric mvtec_archive = {"url": "https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz", "sha256": "cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d", "verified": true}
+[2026-12-04T12:00:08+00:00] saved metrics/metrics.json
+[2026-12-04T12:00:08+00:00] metric mvtec_tile_counts = {"train_good": 230, "test": 117}
+[2026-12-04T12:00:57+00:00] saved metrics/metrics.json
+[2026-12-04T12:00:57+00:00] metric mvtec_tile = {"category": "tile", "train_images": 230, "test_images": 117, "shallow pixel AUROC": 0.8365244361371842, "deep pixel AUROC": 0.7557911350846133, "fused pixel AUROC": 0.8426123811285506, "fused pixel AUPRC": 0.29103256458822574, "baseline pixel AUROC": 0.6574790847456894, "image AUROC": 0.89177489177
+[2026-12-04T12:00:57+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt (1696645 bytes, sha256 eadd769ecf3d...)
+[2026-12-04T12:01:04+00:00] figure saved: figures/004_partI_mvtec_run.png
+[2026-12-04T12:01:05+00:00] saved metrics/metrics.json
+[2026-12-04T12:01:05+00:00] metric mvtec_hazelnut_counts = {"train_good": 391, "test": 110}
+[2026-12-04T12:02:14+00:00] saved metrics/metrics.json
+[2026-12-04T12:02:14+00:00] metric mvtec_hazelnut = {"category": "hazelnut", "train_images": 391, "test_images": 110, "shallow pixel AUROC": 0.9773157181406144, "deep pixel AUROC": 0.9666899898201068, "fused pixel AUROC": 0.9799897779136505, "fused pixel AUPRC": 0.5016713678309745, "baseline pixel AUROC": 0.9562883664077729, "image AUROC": 0.88357142
+[2026-12-04T12:02:14+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt (1696997 bytes, sha256 d3966f56ac16...)
+[2026-12-04T12:02:21+00:00] figure saved: figures/005_partI_mvtec_run.png
+[2026-12-04T12:02:21+00:00] saved metrics/metrics.json
+[2026-12-04T12:02:21+00:00] metric mvtec_wood_counts = {"train_good": 247, "test": 79}
+[2026-12-04T12:03:14+00:00] saved metrics/metrics.json
+[2026-12-04T12:03:14+00:00] metric mvtec_wood = {"category": "wood", "train_images": 247, "test_images": 79, "shallow pixel AUROC": 0.9437486307165104, "deep pixel AUROC": 0.9183670683188567, "fused pixel AUROC": 0.9488402171585748, "fused pixel AUPRC": 0.4780309766952073, "baseline pixel AUROC": 0.8686478871515827, "image AUROC": 0.9614035087719
+[2026-12-04T12:03:14+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt (1696645 bytes, sha256 e342cd9d33d9...)
+[2026-12-04T12:03:20+00:00] figure saved: figures/006_partI_mvtec_run.png
+[2026-12-04T12:03:20+00:00] saved metrics/metrics.json
+[2026-12-04T12:03:20+00:00] metric mvtec_bottle_counts = {"train_good": 209, "test": 83}
+[2026-12-04T12:04:00+00:00] saved metrics/metrics.json
+[2026-12-04T12:04:00+00:00] metric mvtec_bottle = {"category": "bottle", "train_images": 209, "test_images": 83, "shallow pixel AUROC": 0.953804895998893, "deep pixel AUROC": 0.9700601455544499, "fused pixel AUROC": 0.9747462530788414, "fused pixel AUPRC": 0.5917960928577614, "baseline pixel AUROC": 0.6284074091945153, "image AUROC": 0.997619047619
+[2026-12-04T12:04:00+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt (1696853 bytes, sha256 62ee4848defc...)
+[2026-12-04T12:04:06+00:00] figure saved: figures/007_partI_mvtec_run.png
+[2026-12-04T12:04:07+00:00] SECTION partII_stl10_data
+[2026-12-04T12:04:07+00:00] stream-extracting https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz
+[2026-12-04T12:07:11+00:00] extracted https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz in 184.3 s; archive sha256=f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866
+[2026-12-04T12:07:11+00:00] saved metrics/metrics.json
+[2026-12-04T12:07:11+00:00] metric stl10_archive = {"url": "https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz", "sha256": "f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866"}
+[2026-12-04T12:07:11+00:00] SECTION partII_yuv
+[2026-12-04T12:07:12+00:00] figure saved: figures/008_partII_yuv.png
+[2026-12-04T12:07:12+00:00] SECTION partII_model
+[2026-12-04T12:07:15+00:00] SECTION partII_colorization_train_sample
+[2026-12-04T12:17:41+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt (35311147 bytes, sha256 8f821ef5dbf8...)
+[2026-12-04T12:17:41+00:00] saved metrics/metrics.json
+[2026-12-04T12:17:41+00:00] metric colorization_final_val_nll_per_dim = -3.410660207271576
+[2026-12-04T12:17:42+00:00] figure saved: figures/009_partII_colorization_train_sample.png
+[2026-12-04T12:17:45+00:00] figure saved: figures/010_partII_colorization_train_sample.png
+[2026-12-04T12:17:48+00:00] figure saved: figures/011_partII_colorization_train_sample.png
+[2026-12-04T12:17:49+00:00] saved metrics/metrics.json
+[2026-12-04T12:17:49+00:00] metric colorization_diagnostics = {"luminance_mae_after_rgb_clipping": 0.00011424212425481528, "mean_pairwise_chroma_difference_from_first": 0.02074606902897358, "true_chroma_abs_mean": 0.036987561732530594, "sampled_chroma_abs_mean": 0.01963086798787117, "training_steps": 3500}
+[2026-12-04T12:17:50+00:00] SECTION partIII_setup
+[2026-12-04T12:17:51+00:00] SECTION partIII_color_transfer
+[2026-12-04T12:18:39+00:00] figure saved: figures/012_partIII_color_transfer.png
+[2026-12-04T12:18:41+00:00] figure saved: figures/013_partIII_color_transfer.png
+[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_cold.pt (237179 bytes, sha256 d85686e1c1f7...)
+[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_warm.pt (237179 bytes, sha256 b611c30eded6...)
+[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_ref.pt (236670 bytes, sha256 eb6e8b7c3603...)
+[2026-12-04T12:18:42+00:00] saved metrics/metrics.json
+[2026-12-04T12:18:42+00:00] metric color_transfer = {"controlled_compressed_frac": 0.0417578125, "controlled_mean_abs_dL": 3.418479114770889e-05, "palette_compressed_frac": 0.1348828125, "palette_mean_abs_dL": 3.59954871237278e-05, "rgb_lab_roundtrip_max_err": 4.088878631591797e-05}
+[2026-12-04T12:18:43+00:00] SECTION finalize
+[2026-12-04T12:18:43+00:00] saved metrics/metrics.json
+[2026-12-04T12:18:43+00:00] metric total_wall_s = 1327.8
+[2026-12-04T12:18:43+00:00] saved metrics/metrics.json
+[2026-12-04T12:18:43+00:00] metric section_times_s = {"setup": 11.75, "partI_brick_data": 1.992, "partI_flow_def": 0.115, "partI_brick_flow": 15.45, "partI_mvtec_setup": 0.799, "partI_pca_def": 0.166, "partI_mvtec_helpers": 0.014, "partI_mvtec_run": 418.253, "partII_stl10_data": 184.525, "partII_yuv": 1.059, "partII_model": 2.465, "partII_colorization
+[2026-12-04T12:18:43+00:00] saved metrics/environment.json
+[2026-12-04T12:18:44+00:00] manifest written: 70 files, 280.4 MiB

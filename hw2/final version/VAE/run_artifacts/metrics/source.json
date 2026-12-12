@@ -1,0 +1,10 @@
+{
+  "repo": "AliNikkhah2001/DGM_25855",
+  "commit": "bcd721e",
+  "path": "hw2/simulation/VAE.ipynb",
+  "inlined": [],
+  "removed": [
+    "public-artifacts (Drive) links",
+    "checkpoint-resume/log-replay path is never taken (fresh run, trains from epoch 1)"
+  ]
+}

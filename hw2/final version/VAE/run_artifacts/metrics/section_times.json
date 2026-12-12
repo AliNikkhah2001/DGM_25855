@@ -1,0 +1,18 @@
+{
+  "partI_setup": 0.93,
+  "partI_data": 12.86,
+  "partI_train": 120.952,
+  "partI_prior_samples": 2.371,
+  "partI_interpolation": 1.707,
+  "partI_results": 1.116,
+  "partII_setup": 0.664,
+  "partII_train": 44.121,
+  "partII_samples": 1.084,
+  "partIII_setup": 0.003,
+  "partIII_data": 0.579,
+  "partIII_train": 92.177,
+  "partIII_clean_eval": 1.281,
+  "partIII_restoration": 3.29,
+  "partIII_missing_mse": 1.781,
+  "finalize": 0.146
+}

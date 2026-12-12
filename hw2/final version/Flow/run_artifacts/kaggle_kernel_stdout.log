@@ -1,0 +1,360 @@
+[{"stream_name":"stderr","time":12.100199404,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.100257078,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.100261995,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.100264863,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.84404346,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.844087956,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.84410317,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.844108714,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":29.268613174,"data":"[2026-12-04T11:56:37+00:00] saved metrics/environment.json\n"}
+,{"stream_name":"stdout","time":29.269688814,"data":"[2026-12-04T11:56:37+00:00] saved metrics/source.json\n"}
+,{"stream_name":"stdout","time":29.291550613,"data":"[2026-12-04T11:56:37+00:00] run start: dgm-hw2-flow | GPU: ['Tesla T4', 'Tesla T4'] | outputs -\u003e /kaggle/working | data -\u003e /tmp/hw_data\n"}
+,{"stream_name":"stdout","time":29.31839651,"data":"[2026-12-04T11:56:37+00:00] SECTION setup\n"}
+,{"stream_name":"stdout","time":41.067272331,"data":"Device: cuda\n"}
+,{"stream_name":"stdout","time":41.067293737,"data":"Output directory: /kaggle/working/dgm_flow_assignment\n"}
+,{"stream_name":"stdout","time":41.105658953,"data":"[2026-12-04T11:56:49+00:00] SECTION partI_brick_data\n"}
+,{"stream_name":"stdout","time":42.668915343,"data":"Healthy brick feature stack: (320, 4, 32, 32)\n"}
+,{"stream_name":"stdout","time":42.940683045,"data":"[2026-12-04T11:56:51+00:00] figure saved: figures/001_partI_brick_data.png\n"}
+,{"stream_name":"stdout","time":43.123787951,"data":"[2026-12-04T11:56:51+00:00] SECTION partI_flow_def\n"}
+,{"stream_name":"stdout","time":43.236867161,"data":"Part I shape and finiteness checks passed.\n"}
+,{"stream_name":"stdout","time":43.262647516,"data":"[2026-12-04T11:56:51+00:00] SECTION partI_brick_flow\n"}
+,{"stream_name":"stdout","time":51.603219063,"data":"brick step 1/450 | NLL 5.597\n"}
+,{"stream_name":"stdout","time":56.063730038,"data":"brick step 450/450 | NLL -2.893\n"}
+,{"stream_name":"stdout","time":56.116192104,"data":"[2026-12-04T11:57:04+00:00] figure saved: figures/002_partI_brick_flow.png\n"}
+,{"stream_name":"stdout","time":57.481637778,"data":"Brick pixel AUROC: 0.9141\n"}
+,{"stream_name":"stdout","time":58.232010668,"data":"[2026-12-04T11:57:06+00:00] figure saved: figures/003_partI_brick_flow.png\n"}
+,{"stream_name":"stdout","time":58.649464788,"data":"[2026-12-04T11:57:07+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/brick_flow.pt (81141 bytes, sha256 cda41ff40cf2...)\n"}
+,{"stream_name":"stdout","time":58.706719061,"data":"[2026-12-04T11:57:07+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":58.707718057,"data":"[2026-12-04T11:57:07+00:00] metric brick_pixel_auroc = 0.9141047752114253\n"}
+,{"stream_name":"stdout","time":58.770858562,"data":"[2026-12-04T11:57:07+00:00] SECTION partI_mvtec_setup\n"}
+,{"stream_name":"stdout","time":58.971257776,"data":"Downloading: \"https://download.pytorch.org/models/resnet18-f37072fd.pth\" to /root/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth\n"}
+,{"stream_name":"stderr","time":59.131629859,"data":"\r  0%|          | 0.00/44.7M [00:00\u003c?, ?B/s]\n"}
+,{"stream_name":"stderr","time":59.233669946,"data":"\r  0%|          | 0.00/44.7M [00:00\u003c?, ?B/s]\r 17%|█▋        | 7.62M/44.7M [00:00\u003c00:00, 79.4MB/s]\n"}
+,{"stream_name":"stderr","time":59.333308142,"data":"\r 17%|█▋        | 7.62M/44.7M [00:00\u003c00:00, 79.4MB/s]\r 63%|██████▎   | 28.2M/44.7M [00:00\u003c00:00, 159MB/s] \n"}
+,{"stream_name":"stderr","time":59.408492302,"data":"\r 63%|██████▎   | 28.2M/44.7M [00:00\u003c00:00, 159MB/s] \r100%|██████████| 44.7M/44.7M [00:00\u003c00:00, 170MB/s]\n"}
+,{"stream_name":"stderr","time":59.433389279,"data":"\r100%|██████████| 44.7M/44.7M [00:00\u003c00:00, 170MB/s]\n"}
+,{"stream_name":"stderr","time":59.433420816,"data":"\n"}
+,{"stream_name":"stderr","time":59.433425574,"data":"\n"}
+,{"stream_name":"stdout","time":59.567453829,"data":"MVTec ResNet scales: {'shallow': (1, 64, 48, 48), 'deep': (1, 128, 24, 24)}\n"}
+,{"stream_name":"stdout","time":59.592013955,"data":"[2026-12-04T11:57:08+00:00] SECTION partI_pca_def\n"}
+,{"stream_name":"stdout","time":59.756662146,"data":"Part I PCA checks passed.\n"}
+,{"stream_name":"stdout","time":59.898276698,"data":"[2026-12-04T11:57:08+00:00] SECTION partI_mvtec_helpers\n"}
+,{"stream_name":"stdout","time":59.90764506,"data":"Healthy-score calibration check passed.\n"}
+,{"stream_name":"stdout","time":59.942813308,"data":"[2026-12-04T11:57:08+00:00] SECTION partI_mvtec_run\n"}
+,{"stream_name":"stdout","time":59.945675927,"data":"\n"}
+,{"stream_name":"stdout","time":59.94569535,"data":"================== tile ==================\n"}
+,{"stream_name":"stdout","time":59.945701145,"data":"[2026-12-04T11:57:08+00:00] stream-extracting https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz\n"}
+,{"stream_name":"stdout","time":240.153208722,"data":"[2026-12-04T12:00:08+00:00] extracted https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz in 180.2 s; archive sha256=cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d\n"}
+,{"stream_name":"stdout","time":240.154257494,"data":"[2026-12-04T12:00:08+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":240.155207867,"data":"[2026-12-04T12:00:08+00:00] metric mvtec_archive = {\"url\": \"https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz\", \"sha256\": \"cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d\", \"verified\": true}\n"}
+,{"stream_name":"stdout","time":240.15615548,"data":"MVTec category: /tmp/hw_data/dgm_flow/mvtec_ad/tile {'train_good': 230, 'test': 117}\n"}
+,{"stream_name":"stdout","time":240.156168698,"data":"[2026-12-04T12:00:08+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":240.157143373,"data":"[2026-12-04T12:00:08+00:00] metric mvtec_tile_counts = {\"train_good\": 230, \"test\": 117}\n"}
+,{"stream_name":"stdout","time":288.853155239,"data":"[2026-12-04T12:00:57+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":288.854212875,"data":"[2026-12-04T12:00:57+00:00] metric mvtec_tile = {\"category\": \"tile\", \"train_images\": 230, \"test_images\": 117, \"shallow pixel AUROC\": 0.8365244361371842, \"deep pixel AUROC\": 0.7557911350846133, \"fused pixel AUROC\": 0.8426123811285506, \"fused pixel AUPRC\": 0.29103256458822574, \"baseline pixel AUROC\": 0.6574790847456894, \"image AUROC\": 0.89177489177\n"}
+,{"stream_name":"stdout","time":288.882455124,"data":"[2026-12-04T12:00:57+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt (1696645 bytes, sha256 eadd769ecf3d...)\n"}
+,{"stream_name":"stdout","time":295.945178776,"data":"[2026-12-04T12:01:04+00:00] figure saved: figures/004_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":296.862961334,"data":"Evaluated all test images; displayed subset is for illustration only.\n"}
+,{"stream_name":"stdout","time":296.86298609,"data":"\n"}
+,{"stream_name":"stdout","time":296.862990446,"data":"================== hazelnut ==================\n"}
+,{"stream_name":"stdout","time":296.862994312,"data":"MVTec category: /tmp/hw_data/dgm_flow/mvtec_ad/hazelnut {'train_good': 391, 'test': 110}\n"}
+,{"stream_name":"stdout","time":296.862998038,"data":"[2026-12-04T12:01:05+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":296.863689602,"data":"[2026-12-04T12:01:05+00:00] metric mvtec_hazelnut_counts = {\"train_good\": 391, \"test\": 110}\n"}
+,{"stream_name":"stdout","time":366.171399196,"data":"[2026-12-04T12:02:14+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":366.172456786,"data":"[2026-12-04T12:02:14+00:00] metric mvtec_hazelnut = {\"category\": \"hazelnut\", \"train_images\": 391, \"test_images\": 110, \"shallow pixel AUROC\": 0.9773157181406144, \"deep pixel AUROC\": 0.9666899898201068, \"fused pixel AUROC\": 0.9799897779136505, \"fused pixel AUPRC\": 0.5016713678309745, \"baseline pixel AUROC\": 0.9562883664077729, \"image AUROC\": 0.88357142\n"}
+,{"stream_name":"stdout","time":366.186676893,"data":"[2026-12-04T12:02:14+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt (1696997 bytes, sha256 d3966f56ac16...)\n"}
+,{"stream_name":"stdout","time":372.678859341,"data":"[2026-12-04T12:02:21+00:00] figure saved: figures/005_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":373.217565243,"data":"Evaluated all test images; displayed subset is for illustration only.\n"}
+,{"stream_name":"stdout","time":373.21759492,"data":"\n"}
+,{"stream_name":"stdout","time":373.217606278,"data":"================== wood ==================\n"}
+,{"stream_name":"stdout","time":373.217611872,"data":"MVTec category: /tmp/hw_data/dgm_flow/mvtec_ad/wood {'train_good': 247, 'test': 79}\n"}
+,{"stream_name":"stdout","time":373.217617257,"data":"[2026-12-04T12:02:21+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":373.218424491,"data":"[2026-12-04T12:02:21+00:00] metric mvtec_wood_counts = {\"train_good\": 247, \"test\": 79}\n"}
+,{"stream_name":"stdout","time":425.853081771,"data":"[2026-12-04T12:03:14+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":425.853963826,"data":"[2026-12-04T12:03:14+00:00] metric mvtec_wood = {\"category\": \"wood\", \"train_images\": 247, \"test_images\": 79, \"shallow pixel AUROC\": 0.9437486307165104, \"deep pixel AUROC\": 0.9183670683188567, \"fused pixel AUROC\": 0.9488402171585748, \"fused pixel AUPRC\": 0.4780309766952073, \"baseline pixel AUROC\": 0.8686478871515827, \"image AUROC\": 0.9614035087719\n"}
+,{"stream_name":"stdout","time":425.865449486,"data":"[2026-12-04T12:03:14+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt (1696645 bytes, sha256 e342cd9d33d9...)\n"}
+,{"stream_name":"stdout","time":431.42160804,"data":"[2026-12-04T12:03:20+00:00] figure saved: figures/006_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":432.047060292,"data":"Evaluated all test images; displayed subset is for illustration only.\n"}
+,{"stream_name":"stdout","time":432.047087983,"data":"\n"}
+,{"stream_name":"stdout","time":432.047094588,"data":"================== bottle ==================\n"}
+,{"stream_name":"stdout","time":432.047099682,"data":"MVTec category: /tmp/hw_data/dgm_flow/mvtec_ad/bottle {'train_good': 209, 'test': 83}\n"}
+,{"stream_name":"stdout","time":432.047116368,"data":"[2026-12-04T12:03:20+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":432.047936345,"data":"[2026-12-04T12:03:20+00:00] metric mvtec_bottle_counts = {\"train_good\": 209, \"test\": 83}\n"}
+,{"stream_name":"stdout","time":472.243443759,"data":"[2026-12-04T12:04:00+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":472.244716951,"data":"[2026-12-04T12:04:00+00:00] metric mvtec_bottle = {\"category\": \"bottle\", \"train_images\": 209, \"test_images\": 83, \"shallow pixel AUROC\": 0.953804895998893, \"deep pixel AUROC\": 0.9700601455544499, \"fused pixel AUROC\": 0.9747462530788414, \"fused pixel AUPRC\": 0.5917960928577614, \"baseline pixel AUROC\": 0.6284074091945153, \"image AUROC\": 0.997619047619\n"}
+,{"stream_name":"stdout","time":472.245639179,"data":"[2026-12-04T12:04:00+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt (1696853 bytes, sha256 62ee4848defc...)\n"}
+,{"stream_name":"stdout","time":477.620133779,"data":"[2026-12-04T12:04:06+00:00] figure saved: figures/007_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":478.190943563,"data":"Evaluated all test images; displayed subset is for illustration only.\n"}
+,{"stream_name":"stdout","time":478.193273236,"data":"MVTec results saved to: /kaggle/working/dgm_flow_assignment/mvtec_results.csv\n"}
+,{"stream_name":"stdout","time":478.43320205,"data":"[2026-12-04T12:04:07+00:00] SECTION partII_stl10_data\n"}
+,{"stream_name":"stdout","time":478.434055374,"data":"[2026-12-04T12:04:07+00:00] stream-extracting https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz\n"}
+,{"stream_name":"stdout","time":662.820524558,"data":"[2026-12-04T12:07:11+00:00] extracted https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz in 184.3 s; archive sha256=f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866\n"}
+,{"stream_name":"stdout","time":662.821777216,"data":"[2026-12-04T12:07:11+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":662.822751295,"data":"[2026-12-04T12:07:11+00:00] metric stl10_archive = {\"url\": \"https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz\", \"sha256\": \"f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866\"}\n"}
+,{"stream_name":"stdout","time":662.953038583,"data":"Using Stanford binary in /tmp/hw_data/dgm_flow/stl10_binary\n"}
+,{"stream_name":"stdout","time":662.953068004,"data":"STL-10 sizes | train: 4500 | valid: 500 | test: 8000\n"}
+,{"stream_name":"stdout","time":663.035770161,"data":"[2026-12-04T12:07:11+00:00] SECTION partII_yuv\n"}
+,{"stream_name":"stdout","time":663.723466794,"data":"[2026-12-04T12:07:12+00:00] figure saved: figures/008_partII_yuv.png\n"}
+,{"stream_name":"stdout","time":664.237486169,"data":"[2026-12-04T12:07:12+00:00] SECTION partII_model\n"}
+,{"stream_name":"stdout","time":666.697660837,"data":"Part II invertibility and gradient checks passed. Parameters: 2.92M\n"}
+,{"stream_name":"stdout","time":666.818686025,"data":"[2026-12-04T12:07:15+00:00] SECTION partII_colorization_train_sample\n"}
+,{"stream_name":"stdout","time":667.020183118,"data":"Conditional NLL per dimension check passed.\n"}
+,{"stream_name":"stdout","time":667.407715273,"data":"step 1/3500 | train NLL/dim -1.3434\n"}
+,{"stream_name":"stdout","time":684.921435516,"data":"step 100/3500 | train NLL/dim -2.5099\n"}
+,{"stream_name":"stdout","time":702.816504163,"data":"step 200/3500 | train NLL/dim -2.3209\n"}
+,{"stream_name":"stdout","time":720.74593693,"data":"step 300/3500 | train NLL/dim -2.7488\n"}
+,{"stream_name":"stdout","time":738.628033634,"data":"step 400/3500 | train NLL/dim -2.6083\n"}
+,{"stream_name":"stdout","time":756.352573993,"data":"step 500/3500 | train NLL/dim -2.8007\n"}
+,{"stream_name":"stdout","time":756.622025144,"data":"       held-out NLL/dim -2.8927\n"}
+,{"stream_name":"stdout","time":774.491890471,"data":"step 600/3500 | train NLL/dim -2.7937\n"}
+,{"stream_name":"stdout","time":792.241863217,"data":"step 700/3500 | train NLL/dim -3.0243\n"}
+,{"stream_name":"stdout","time":810.117897904,"data":"step 800/3500 | train NLL/dim -3.1282\n"}
+,{"stream_name":"stdout","time":827.869603842,"data":"step 900/3500 | train NLL/dim -2.8854\n"}
+,{"stream_name":"stdout","time":845.728107667,"data":"step 1000/3500 | train NLL/dim -2.9899\n"}
+,{"stream_name":"stdout","time":845.938845712,"data":"       held-out NLL/dim -3.0658\n"}
+,{"stream_name":"stdout","time":863.818219263,"data":"step 1100/3500 | train NLL/dim -3.0318\n"}
+,{"stream_name":"stdout","time":881.68231327,"data":"step 1200/3500 | train NLL/dim -3.0964\n"}
+,{"stream_name":"stdout","time":899.453390657,"data":"step 1300/3500 | train NLL/dim -3.1945\n"}
+,{"stream_name":"stdout","time":917.318562206,"data":"step 1400/3500 | train NLL/dim -3.3121\n"}
+,{"stream_name":"stdout","time":935.105136325,"data":"step 1500/3500 | train NLL/dim -3.0020\n"}
+,{"stream_name":"stdout","time":935.374127878,"data":"       held-out NLL/dim -3.2089\n"}
+,{"stream_name":"stdout","time":953.275516718,"data":"step 1600/3500 | train NLL/dim -3.3422\n"}
+,{"stream_name":"stdout","time":971.03120383,"data":"step 1700/3500 | train NLL/dim -3.2401\n"}
+,{"stream_name":"stdout","time":988.919873617,"data":"step 1800/3500 | train NLL/dim -3.2253\n"}
+,{"stream_name":"stdout","time":1006.714804874,"data":"step 1900/3500 | train NLL/dim -3.3455\n"}
+,{"stream_name":"stdout","time":1024.603763941,"data":"step 2000/3500 | train NLL/dim -3.3427\n"}
+,{"stream_name":"stdout","time":1024.808079807,"data":"       held-out NLL/dim -3.2882\n"}
+,{"stream_name":"stdout","time":1042.724781357,"data":"step 2100/3500 | train NLL/dim -3.0758\n"}
+,{"stream_name":"stdout","time":1060.615044274,"data":"step 2200/3500 | train NLL/dim -2.9452\n"}
+,{"stream_name":"stdout","time":1078.371361714,"data":"step 2300/3500 | train NLL/dim -3.5147\n"}
+,{"stream_name":"stdout","time":1096.242893741,"data":"step 2400/3500 | train NLL/dim -3.3383\n"}
+,{"stream_name":"stdout","time":1113.992416618,"data":"step 2500/3500 | train NLL/dim -3.1860\n"}
+,{"stream_name":"stdout","time":1114.260877044,"data":"       held-out NLL/dim -3.3256\n"}
+,{"stream_name":"stdout","time":1132.111637623,"data":"step 2600/3500 | train NLL/dim -3.1660\n"}
+,{"stream_name":"stdout","time":1149.878504507,"data":"step 2700/3500 | train NLL/dim -3.1951\n"}
+,{"stream_name":"stdout","time":1167.768193202,"data":"step 2800/3500 | train NLL/dim -3.2885\n"}
+,{"stream_name":"stdout","time":1185.552456749,"data":"step 2900/3500 | train NLL/dim -3.3971\n"}
+,{"stream_name":"stdout","time":1203.464278634,"data":"step 3000/3500 | train NLL/dim -3.1524\n"}
+,{"stream_name":"stdout","time":1203.664402488,"data":"       held-out NLL/dim -3.3407\n"}
+,{"stream_name":"stdout","time":1221.604584113,"data":"step 3100/3500 | train NLL/dim -3.4299\n"}
+,{"stream_name":"stdout","time":1239.470840722,"data":"step 3200/3500 | train NLL/dim -3.1949\n"}
+,{"stream_name":"stdout","time":1257.255920456,"data":"step 3300/3500 | train NLL/dim -3.1780\n"}
+,{"stream_name":"stdout","time":1275.122841889,"data":"step 3400/3500 | train NLL/dim -3.2066\n"}
+,{"stream_name":"stdout","time":1292.895422797,"data":"step 3500/3500 | train NLL/dim -3.5124\n"}
+,{"stream_name":"stdout","time":1293.162968826,"data":"       held-out NLL/dim -3.4107\n"}
+,{"stream_name":"stdout","time":1293.162998543,"data":"Training duration (minutes): 10.44\n"}
+,{"stream_name":"stdout","time":1293.189331212,"data":"[2026-12-04T12:17:41+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt (35311147 bytes, sha256 8f821ef5dbf8...)\n"}
+,{"stream_name":"stdout","time":1293.190417688,"data":"[2026-12-04T12:17:41+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1293.191169162,"data":"[2026-12-04T12:17:41+00:00] metric colorization_final_val_nll_per_dim = -3.410660207271576\n"}
+,{"stream_name":"stdout","time":1293.62157269,"data":"[2026-12-04T12:17:42+00:00] figure saved: figures/009_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1296.486586208,"data":"[2026-12-04T12:17:45+00:00] figure saved: figures/010_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1299.978024141,"data":"[2026-12-04T12:17:48+00:00] figure saved: figures/011_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1301.16366276,"data":"{\n"}
+,{"stream_name":"stdout","time":1301.163690225,"data":"  \"luminance_mae_after_rgb_clipping\": 0.00011424212425481528,\n"}
+,{"stream_name":"stdout","time":1301.163695262,"data":"  \"mean_pairwise_chroma_difference_from_first\": 0.02074606902897358,\n"}
+,{"stream_name":"stdout","time":1301.16369911,"data":"  \"true_chroma_abs_mean\": 0.036987561732530594,\n"}
+,{"stream_name":"stdout","time":1301.163702748,"data":"  \"sampled_chroma_abs_mean\": 0.01963086798787117,\n"}
+,{"stream_name":"stdout","time":1301.163706476,"data":"  \"training_steps\": 3500\n"}
+,{"stream_name":"stdout","time":1301.163710001,"data":"}\n"}
+,{"stream_name":"stdout","time":1301.163713318,"data":"[2026-12-04T12:17:49+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1301.165011019,"data":"[2026-12-04T12:17:49+00:00] metric colorization_diagnostics = {\"luminance_mae_after_rgb_clipping\": 0.00011424212425481528, \"mean_pairwise_chroma_difference_from_first\": 0.02074606902897358, \"true_chroma_abs_mean\": 0.036987561732530594, \"sampled_chroma_abs_mean\": 0.01963086798787117, \"training_steps\": 3500}\n"}
+,{"stream_name":"stdout","time":1301.767509461,"data":"[2026-12-04T12:17:50+00:00] SECTION partIII_setup\n"}
+,{"stream_name":"stdout","time":1302.327511253,"data":"Part III inverse and gradient checks passed.\n"}
+,{"stream_name":"stdout","time":1302.54508034,"data":"[2026-12-04T12:17:51+00:00] SECTION partIII_color_transfer\n"}
+,{"stream_name":"stdout","time":1349.602627027,"data":"RGB/Lab valid-color round-trip max error: 4e-05\n"}
+,{"stream_name":"stdout","time":1351.030350597,"data":"[2026-12-04T12:18:39+00:00] figure saved: figures/012_partIII_color_transfer.png\n"}
+,{"stream_name":"stdout","time":1351.555873451,"data":"Out-of-gamut chroma compressed in 4.2% of pixels; mean |ΔL*|=0.000.\n"}
+,{"stream_name":"stdout","time":1353.207109758,"data":"[2026-12-04T12:18:41+00:00] figure saved: figures/013_partIII_color_transfer.png\n"}
+,{"stream_name":"stdout","time":1353.567458033,"data":"Cross-photo transfer: 13.5% gamut compression, mean |ΔL*|=0.000.\n"}
+,{"stream_name":"stdout","time":1353.567487635,"data":"[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_cold.pt (237179 bytes, sha256 d85686e1c1f7...)\n"}
+,{"stream_name":"stdout","time":1353.599381018,"data":"[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_warm.pt (237179 bytes, sha256 b611c30eded6...)\n"}
+,{"stream_name":"stdout","time":1353.630420205,"data":"[2026-12-04T12:18:42+00:00] checkpoint saved: dgm_flow_assignment/checkpoints/maf_ref.pt (236670 bytes, sha256 eb6e8b7c3603...)\n"}
+,{"stream_name":"stdout","time":1353.957870037,"data":"[2026-12-04T12:18:42+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1353.958967994,"data":"[2026-12-04T12:18:42+00:00] metric color_transfer = {\"controlled_compressed_frac\": 0.0417578125, \"controlled_mean_abs_dL\": 3.418479114770889e-05, \"palette_compressed_frac\": 0.1348828125, \"palette_mean_abs_dL\": 3.59954871237278e-05, \"rgb_lab_roundtrip_max_err\": 4.088878631591797e-05}\n"}
+,{"stream_name":"stdout","time":1354.691828678,"data":"[2026-12-04T12:18:43+00:00] SECTION finalize\n"}
+,{"stream_name":"stdout","time":1354.69331371,"data":"{\n"}
+,{"stream_name":"stdout","time":1354.693617286,"data":"  \"brick_pixel_auroc\": 0.9141047752114253,\n"}
+,{"stream_name":"stdout","time":1354.69362929,"data":"  \"mvtec_archive\": {\n"}
+,{"stream_name":"stdout","time":1354.693633974,"data":"    \"url\": \"https://www.mydrive.ch/shares/163178/c8212c2166a9e4dfe22dd1bed476a345/download/420938113-1629960298/mvtec_anomaly_detection.tar.xz\",\n"}
+,{"stream_name":"stdout","time":1354.693639367,"data":"    \"sha256\": \"cf4313b13603bec67abb49ca959488f7eedce2a9f7795ec54446c649ac98cd3d\",\n"}
+,{"stream_name":"stdout","time":1354.693643386,"data":"    \"verified\": true\n"}
+,{"stream_name":"stdout","time":1354.693646942,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693650585,"data":"  \"mvtec_tile_counts\": {\n"}
+,{"stream_name":"stdout","time":1354.693654523,"data":"    \"train_good\": 230,\n"}
+,{"stream_name":"stdout","time":1354.693658428,"data":"    \"test\": 117\n"}
+,{"stream_name":"stdout","time":1354.693661685,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693665197,"data":"  \"mvtec_tile\": {\n"}
+,{"stream_name":"stdout","time":1354.69366876,"data":"    \"category\": \"tile\",\n"}
+,{"stream_name":"stdout","time":1354.693672665,"data":"    \"train_images\": 230,\n"}
+,{"stream_name":"stdout","time":1354.693676353,"data":"    \"test_images\": 117,\n"}
+,{"stream_name":"stdout","time":1354.693680477,"data":"    \"shallow pixel AUROC\": 0.8365244361371842,\n"}
+,{"stream_name":"stdout","time":1354.693684108,"data":"    \"deep pixel AUROC\": 0.7557911350846133,\n"}
+,{"stream_name":"stdout","time":1354.693687899,"data":"    \"fused pixel AUROC\": 0.8426123811285506,\n"}
+,{"stream_name":"stdout","time":1354.693691649,"data":"    \"fused pixel AUPRC\": 0.29103256458822574,\n"}
+,{"stream_name":"stdout","time":1354.693695588,"data":"    \"baseline pixel AUROC\": 0.6574790847456894,\n"}
+,{"stream_name":"stdout","time":1354.693699177,"data":"    \"image AUROC\": 0.8917748917748918\n"}
+,{"stream_name":"stdout","time":1354.693703051,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693706535,"data":"  \"mvtec_hazelnut_counts\": {\n"}
+,{"stream_name":"stdout","time":1354.693710349,"data":"    \"train_good\": 391,\n"}
+,{"stream_name":"stdout","time":1354.693714037,"data":"    \"test\": 110\n"}
+,{"stream_name":"stdout","time":1354.69371767,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693721589,"data":"  \"mvtec_hazelnut\": {\n"}
+,{"stream_name":"stdout","time":1354.693725375,"data":"    \"category\": \"hazelnut\",\n"}
+,{"stream_name":"stdout","time":1354.693728976,"data":"    \"train_images\": 391,\n"}
+,{"stream_name":"stdout","time":1354.693733157,"data":"    \"test_images\": 110,\n"}
+,{"stream_name":"stdout","time":1354.693736772,"data":"    \"shallow pixel AUROC\": 0.9773157181406144,\n"}
+,{"stream_name":"stdout","time":1354.693740497,"data":"    \"deep pixel AUROC\": 0.9666899898201068,\n"}
+,{"stream_name":"stdout","time":1354.693744167,"data":"    \"fused pixel AUROC\": 0.9799897779136505,\n"}
+,{"stream_name":"stdout","time":1354.693747969,"data":"    \"fused pixel AUPRC\": 0.5016713678309745,\n"}
+,{"stream_name":"stdout","time":1354.693751828,"data":"    \"baseline pixel AUROC\": 0.9562883664077729,\n"}
+,{"stream_name":"stdout","time":1354.693766968,"data":"    \"image AUROC\": 0.8835714285714286\n"}
+,{"stream_name":"stdout","time":1354.693771212,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693774521,"data":"  \"mvtec_wood_counts\": {\n"}
+,{"stream_name":"stdout","time":1354.693777987,"data":"    \"train_good\": 247,\n"}
+,{"stream_name":"stdout","time":1354.693781779,"data":"    \"test\": 79\n"}
+,{"stream_name":"stdout","time":1354.693785531,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693788794,"data":"  \"mvtec_wood\": {\n"}
+,{"stream_name":"stdout","time":1354.693792385,"data":"    \"category\": \"wood\",\n"}
+,{"stream_name":"stdout","time":1354.693796671,"data":"    \"train_images\": 247,\n"}
+,{"stream_name":"stdout","time":1354.693800569,"data":"    \"test_images\": 79,\n"}
+,{"stream_name":"stdout","time":1354.693804452,"data":"    \"shallow pixel AUROC\": 0.9437486307165104,\n"}
+,{"stream_name":"stdout","time":1354.693807893,"data":"    \"deep pixel AUROC\": 0.9183670683188567,\n"}
+,{"stream_name":"stdout","time":1354.693811705,"data":"    \"fused pixel AUROC\": 0.9488402171585748,\n"}
+,{"stream_name":"stdout","time":1354.693815481,"data":"    \"fused pixel AUPRC\": 0.4780309766952073,\n"}
+,{"stream_name":"stdout","time":1354.693819016,"data":"    \"baseline pixel AUROC\": 0.8686478871515827,\n"}
+,{"stream_name":"stdout","time":1354.693822775,"data":"    \"image AUROC\": 0.9614035087719298\n"}
+,{"stream_name":"stdout","time":1354.69382652,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693830065,"data":"  \"mvtec_bottle_counts\": {\n"}
+,{"stream_name":"stdout","time":1354.693833709,"data":"    \"train_good\": 209,\n"}
+,{"stream_name":"stdout","time":1354.693837882,"data":"    \"test\": 83\n"}
+,{"stream_name":"stdout","time":1354.693841814,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693845275,"data":"  \"mvtec_bottle\": {\n"}
+,{"stream_name":"stdout","time":1354.693849074,"data":"    \"category\": \"bottle\",\n"}
+,{"stream_name":"stdout","time":1354.693852707,"data":"    \"train_images\": 209,\n"}
+,{"stream_name":"stdout","time":1354.69385698,"data":"    \"test_images\": 83,\n"}
+,{"stream_name":"stdout","time":1354.693860662,"data":"    \"shallow pixel AUROC\": 0.953804895998893,\n"}
+,{"stream_name":"stdout","time":1354.693864316,"data":"    \"deep pixel AUROC\": 0.9700601455544499,\n"}
+,{"stream_name":"stdout","time":1354.693868713,"data":"    \"fused pixel AUROC\": 0.9747462530788414,\n"}
+,{"stream_name":"stdout","time":1354.693872392,"data":"    \"fused pixel AUPRC\": 0.5917960928577614,\n"}
+,{"stream_name":"stdout","time":1354.693876002,"data":"    \"baseline pixel AUROC\": 0.6284074091945153,\n"}
+,{"stream_name":"stdout","time":1354.693882763,"data":"    \"image AUROC\": 0.9976190476190476\n"}
+,{"stream_name":"stdout","time":1354.693886503,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693889945,"data":"  \"stl10_archive\": {\n"}
+,{"stream_name":"stdout","time":1354.693893725,"data":"    \"url\": \"https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz\",\n"}
+,{"stream_name":"stdout","time":1354.693897789,"data":"    \"sha256\": \"f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866\"\n"}
+,{"stream_name":"stdout","time":1354.693902187,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693906231,"data":"  \"colorization_final_val_nll_per_dim\": -3.410660207271576,\n"}
+,{"stream_name":"stdout","time":1354.693909759,"data":"  \"colorization_diagnostics\": {\n"}
+,{"stream_name":"stdout","time":1354.693913475,"data":"    \"luminance_mae_after_rgb_clipping\": 0.00011424212425481528,\n"}
+,{"stream_name":"stdout","time":1354.693917317,"data":"    \"mean_pairwise_chroma_difference_from_first\": 0.02074606902897358,\n"}
+,{"stream_name":"stdout","time":1354.693925562,"data":"    \"true_chroma_abs_mean\": 0.036987561732530594,\n"}
+,{"stream_name":"stdout","time":1354.693929529,"data":"    \"sampled_chroma_abs_mean\": 0.01963086798787117,\n"}
+,{"stream_name":"stdout","time":1354.693933706,"data":"    \"training_steps\": 3500\n"}
+,{"stream_name":"stdout","time":1354.693937398,"data":"  },\n"}
+,{"stream_name":"stdout","time":1354.693940685,"data":"  \"color_transfer\": {\n"}
+,{"stream_name":"stdout","time":1354.693944056,"data":"    \"controlled_compressed_frac\": 0.0417578125,\n"}
+,{"stream_name":"stdout","time":1354.693947545,"data":"    \"controlled_mean_abs_dL\": 3.418479114770889e-05,\n"}
+,{"stream_name":"stdout","time":1354.693951065,"data":"    \"palette_compressed_frac\": 0.1348828125,\n"}
+,{"stream_name":"stdout","time":1354.693955001,"data":"    \"palette_mean_abs_dL\": 3.59954871237278e-05,\n"}
+,{"stream_name":"stdout","time":1354.693958929,"data":"    \"rgb_lab_roundtrip_max_err\": 4.088878631591797e-05\n"}
+,{"stream_name":"stdout","time":1354.693962875,"data":"  }\n"}
+,{"stream_name":"stdout","time":1354.693966578,"data":"}\n"}
+,{"stream_name":"stdout","time":1354.693970471,"data":"[2026-12-04T12:18:43+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1354.694451456,"data":"[2026-12-04T12:18:43+00:00] metric total_wall_s = 1327.8\n"}
+,{"stream_name":"stdout","time":1354.695330799,"data":"[2026-12-04T12:18:43+00:00] saved metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1354.696454545,"data":"[2026-12-04T12:18:43+00:00] metric section_times_s = {\"setup\": 11.75, \"partI_brick_data\": 1.992, \"partI_flow_def\": 0.115, \"partI_brick_flow\": 15.45, \"partI_mvtec_setup\": 0.799, \"partI_pca_def\": 0.166, \"partI_mvtec_helpers\": 0.014, \"partI_mvtec_run\": 418.253, \"partII_stl10_data\": 184.525, \"partII_yuv\": 1.059, \"partII_model\": 2.465, \"partII_colorization\n"}
+,{"stream_name":"stdout","time":1354.718476489,"data":"[2026-12-04T12:18:43+00:00] saved metrics/environment.json\n"}
+,{"stream_name":"stdout","time":1355.557800438,"data":"[2026-12-04T12:18:44+00:00] manifest written: 70 files, 280.4 MiB\n"}
+,{"stream_name":"stdout","time":1355.559343763,"data":"    14106019  __notebook__.ipynb\n"}
+,{"stream_name":"stdout","time":1355.559375869,"data":"       81141  dgm_flow_assignment/checkpoints/brick_flow.pt\n"}
+,{"stream_name":"stdout","time":1355.559381449,"data":"        1728  dgm_flow_assignment/checkpoints/brick_flow.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559385148,"data":"      237179  dgm_flow_assignment/checkpoints/maf_cold.pt\n"}
+,{"stream_name":"stdout","time":1355.55938874,"data":"        1847  dgm_flow_assignment/checkpoints/maf_cold.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559392114,"data":"      236670  dgm_flow_assignment/checkpoints/maf_ref.pt\n"}
+,{"stream_name":"stdout","time":1355.559395563,"data":"        1846  dgm_flow_assignment/checkpoints/maf_ref.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559398865,"data":"      237179  dgm_flow_assignment/checkpoints/maf_warm.pt\n"}
+,{"stream_name":"stdout","time":1355.559402324,"data":"        1847  dgm_flow_assignment/checkpoints/maf_warm.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559405678,"data":"     1696853  dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt\n"}
+,{"stream_name":"stdout","time":1355.559409569,"data":"        2270  dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559413083,"data":"     1696997  dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt\n"}
+,{"stream_name":"stdout","time":1355.559418124,"data":"        2279  dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559431271,"data":"     1696645  dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt\n"}
+,{"stream_name":"stdout","time":1355.559438434,"data":"        2268  dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559456521,"data":"     1696645  dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt\n"}
+,{"stream_name":"stdout","time":1355.55946024,"data":"        2265  dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559464228,"data":"    35311147  dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt\n"}
+,{"stream_name":"stdout","time":1355.559468071,"data":"        2143  dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt.meta.json\n"}
+,{"stream_name":"stdout","time":1355.559471954,"data":"     1112585  dgm_flow_assignment/figures/part1_bottle_examples.png\n"}
+,{"stream_name":"stdout","time":1355.559475713,"data":"      104482  dgm_flow_assignment/figures/part1_brick_results.png\n"}
+,{"stream_name":"stdout","time":1355.559479174,"data":"     1006837  dgm_flow_assignment/figures/part1_hazelnut_examples.png\n"}
+,{"stream_name":"stdout","time":1355.559482478,"data":"       48131  dgm_flow_assignment/figures/part1_healthy_preview.png\n"}
+,{"stream_name":"stdout","time":1355.559485781,"data":"     2524751  dgm_flow_assignment/figures/part1_tile_examples.png\n"}
+,{"stream_name":"stdout","time":1355.559489098,"data":"       39713  dgm_flow_assignment/figures/part1_training_curve.png\n"}
+,{"stream_name":"stdout","time":1355.559492417,"data":"     1355243  dgm_flow_assignment/figures/part1_wood_examples.png\n"}
+,{"stream_name":"stdout","time":1355.559495659,"data":"     1187824  dgm_flow_assignment/figures/part3_colorization_samples.png\n"}
+,{"stream_name":"stdout","time":1355.559499013,"data":"       91083  dgm_flow_assignment/figures/part3_nll_curve.png\n"}
+,{"stream_name":"stdout","time":1355.559502285,"data":"      316480  dgm_flow_assignment/figures/part3_stl_preview.png\n"}
+,{"stream_name":"stdout","time":1355.55950718,"data":"      700950  dgm_flow_assignment/figures/part3_temperature_comparison.png\n"}
+,{"stream_name":"stdout","time":1355.559510537,"data":"     1046059  dgm_flow_assignment/figures/part4_controlled_transfer.png\n"}
+,{"stream_name":"stdout","time":1355.559513836,"data":"     1352526  dgm_flow_assignment/figures/part4_cross_palette_transfer.png\n"}
+,{"stream_name":"stdout","time":1355.559517455,"data":"         249  dgm_flow_assignment/mvtec_bottle_display_selection.csv\n"}
+,{"stream_name":"stdout","time":1355.559520876,"data":"    44879122  dgm_flow_assignment/mvtec_bottle_test_scores.npz\n"}
+,{"stream_name":"stdout","time":1355.559524186,"data":"         236  dgm_flow_assignment/mvtec_hazelnut_display_selection.csv\n"}
+,{"stream_name":"stdout","time":1355.559527463,"data":"    58355696  dgm_flow_assignment/mvtec_hazelnut_test_scores.npz\n"}
+,{"stream_name":"stdout","time":1355.559530864,"data":"         652  dgm_flow_assignment/mvtec_results.csv\n"}
+,{"stream_name":"stdout","time":1355.559539452,"data":"         325  dgm_flow_assignment/mvtec_tile_display_selection.csv\n"}
+,{"stream_name":"stdout","time":1355.559554161,"data":"    63602991  dgm_flow_assignment/mvtec_tile_test_scores.npz\n"}
+,{"stream_name":"stdout","time":1355.559557987,"data":"         230  dgm_flow_assignment/mvtec_wood_display_selection.csv\n"}
+,{"stream_name":"stdout","time":1355.559561973,"data":"    42756684  dgm_flow_assignment/mvtec_wood_test_scores.npz\n"}
+,{"stream_name":"stdout","time":1355.559565517,"data":"         257  dgm_flow_assignment/part3_diagnostics.json\n"}
+,{"stream_name":"stdout","time":1355.559577014,"data":"       48436  figures/001_partI_brick_data.png\n"}
+,{"stream_name":"stdout","time":1355.559580544,"data":"       36829  figures/002_partI_brick_flow.png\n"}
+,{"stream_name":"stdout","time":1355.559583821,"data":"       96879  figures/003_partI_brick_flow.png\n"}
+,{"stream_name":"stdout","time":1355.559586975,"data":"     2288279  figures/004_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":1355.559590179,"data":"      914737  figures/005_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":1355.559593641,"data":"     1227196  figures/006_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":1355.559596823,"data":"     1005740  figures/007_partI_mvtec_run.png\n"}
+,{"stream_name":"stdout","time":1355.559600036,"data":"      308315  figures/008_partII_yuv.png\n"}
+,{"stream_name":"stdout","time":1355.559603251,"data":"       83290  figures/009_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1355.559606534,"data":"     1187824  figures/010_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1355.559609818,"data":"      682009  figures/011_partII_colorization_train_sample.png\n"}
+,{"stream_name":"stdout","time":1355.559613178,"data":"      910610  figures/012_partIII_color_transfer.png\n"}
+,{"stream_name":"stdout","time":1355.559616417,"data":"     1176948  figures/013_partIII_color_transfer.png\n"}
+,{"stream_name":"stdout","time":1355.559619549,"data":"       10479  logs/flow_brick_history.csv\n"}
+,{"stream_name":"stdout","time":1355.559622763,"data":"       84621  logs/flow_colorization_train_history.csv\n"}
+,{"stream_name":"stdout","time":1355.559627734,"data":"         193  logs/flow_colorization_val_history.csv\n"}
+,{"stream_name":"stdout","time":1355.559634284,"data":"       25884  logs/flow_maf_cold_history.csv\n"}
+,{"stream_name":"stdout","time":1355.55963696,"data":"       26180  logs/flow_maf_ref_history.csv\n"}
+,{"stream_name":"stdout","time":1355.55965139,"data":"       25879  logs/flow_maf_warm_history.csv\n"}
+,{"stream_name":"stdout","time":1355.559655469,"data":"         568  metrics/environment.json\n"}
+,{"stream_name":"stdout","time":1355.559659085,"data":"         652  metrics/flow_mvtec_results.csv\n"}
+,{"stream_name":"stdout","time":1355.559662587,"data":"        3369  metrics/metrics.json\n"}
+,{"stream_name":"stdout","time":1355.559666514,"data":"         411  metrics/section_times.json\n"}
+,{"stream_name":"stdout","time":1355.559669952,"data":"         372  metrics/source.json\n"}
+,{"stream_name":"stdout","time":1355.559673094,"data":"        8385  run_log.txt\n"}
+,{"stream_name":"stdout","time":1355.559676265,"data":"      643340  samples/flow_brick_eval.npz\n"}
+,{"stream_name":"stdout","time":1355.559679953,"data":"     4951123  samples/flow_color_transfer_results.npz\n"}
+,{"stream_name":"stdout","time":1355.559683276,"data":"      776579  samples/flow_colorization_samples.pt\n"}
+,{"stream_name":"stderr","time":1361.926970797,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1361.92701712,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1362.174936773,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1362.174960126,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1363.13520781,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1363.474572153,"data":"[NbConvertApp] Writing 14106430 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1366.167131407,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1367.31957648,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1367.319612934,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.319822746,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.320009143,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.320274869,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.320927294,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.321298588,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.321746227,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.322116047,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.322567459,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.32276339,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.324074904,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.324950454,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.32527661,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1367.325779935,"data":"[NbConvertApp] Writing 761499 bytes to __results__.html\n"}
+]

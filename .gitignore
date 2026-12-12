@@ -32,3 +32,10 @@ hw3/simulation/artifacts/checkpoints/*.pt
 
 # executed notebook with embedded PNGs is large; kept local / on Kaggle
 # hw3/simulation/DGM_CHW3.ipynb
+
+# Large local-only files (>20MB; 2026-12-12 cleanup) - kept on disk, not committed
+/handouts/telegram-DGM-HW1/405207341_CHW1.zip
+/hw2/final version/Flow/DGM_HW2_405207341_SIM_FLOW.zip
+/hw2/final version/Flow/checkpoints/stl10_conditional_flow_latest.pt
+/hw2/final version/VAE/DGM_HW2_405207341_SIM_VAE.zip
+/hw2/final version/VAE/run_artifacts/vae_homework_2026_fashion/fashion_vae_checkpoint.pt

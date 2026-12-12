@@ -1,0 +1,91 @@
+\contentsline {section}{\numberline {1}How the slides connect to the problems}{4}{section.1}%
+\contentsline {section}{\numberline {2}Probability the way Lecture 2 sets it up}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Random variables, PMFs, PDFs}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Several variables}{5}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Expectation, variance, and the moment generating function}{5}{section.3}%
+\contentsline {section}{\numberline {4}Gaussians: the calculations Problem 1 is made of}{6}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Affine images}{6}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Conditioning without inverting a block matrix}{6}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Product of two Gaussian densities}{7}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Mixture moments, kurtosis, modes}{7}{subsection.4.4}%
+\contentsline {section}{\numberline {5}Entropy, KL, and Jensen--Shannon}{8}{section.5}%
+\contentsline {section}{\numberline {6}Autoregressive models}{10}{section.6}%
+\contentsline {subsection}{\numberline {6.1}The factorization}{10}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Markov tables}{10}{subsection.6.2}%
+\contentsline {section}{\numberline {7}Bayesian networks and valid orders}{11}{section.7}%
+\contentsline {section}{\numberline {8}FVSBN, NADE, and MADE}{12}{section.8}%
+\contentsline {subsection}{\numberline {8.1}FVSBN}{12}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}NADE}{12}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}MADE masks}{13}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Real-valued autoregression}{14}{section.9}%
+\contentsline {section}{\numberline {10}Generative and discriminative classifiers}{15}{section.10}%
+\contentsline {section}{\numberline {11}Problem 1, step by step}{16}{section.11}%
+\contentsline {subsection}{1.1 Law of y = Ax + b}{16}{section*.2}%
+\contentsline {subsection}{1.1(a) Scalar combinations, and a bound on correlation}{16}{section*.3}%
+\contentsline {subsection}{1.1(b) A tall thin linear image}{16}{section*.4}%
+\contentsline {subsection}{1.2 Product identity}{17}{section*.5}%
+\contentsline {subsection}{1.2(a) Gaussian posterior, marginal, MLE, MAP}{17}{section*.6}%
+\contentsline {subsection}{1.3 Conditional law}{17}{section*.7}%
+\contentsline {subsection}{1.3(a) Linear-Gaussian model, two forms of the posterior}{17}{section*.8}%
+\contentsline {subsection}{1.4 Mixture moments}{18}{section*.9}%
+\contentsline {subsection}{1.4(a) Two components on the line}{18}{section*.10}%
+\contentsline {subsection}{1.4(b) Gaussian KL, Pythagoras, maximum entropy}{19}{section*.11}%
+\contentsline {subsection}{1.5 Autoregressive factorization of a Gaussian}{19}{section*.12}%
+\contentsline {subsection}{1.5(a) The AR(1) covariance}{19}{section*.13}%
+\contentsline {subsection}{1.5(b) Hub and leaves}{20}{section*.14}%
+\contentsline {subsection}{1.5(c) A conditional variance that depends on the value}{20}{section*.15}%
+\contentsline {section}{\numberline {12}Problem 2, step by step}{21}{section.12}%
+\contentsline {subsection}{2.1 Monte Carlo}{21}{section*.16}%
+\contentsline {subsection}{2.1(a) Three sample sizes for the same tail}{21}{section*.17}%
+\contentsline {subsection}{2.1(b) Importance sampling}{21}{section*.18}%
+\contentsline {subsection}{2.2 Perplexity}{22}{section*.19}%
+\contentsline {subsection}{2.2(a) The 1/N bias}{23}{section*.20}%
+\contentsline {subsection}{2.2(b) Gaussian closed form}{23}{section*.21}%
+\contentsline {subsection}{2.3 Jensen--Shannon}{23}{section*.22}%
+\contentsline {subsection}{2.3(a) A pointwise bound, and an infinite KL}{23}{section*.23}%
+\contentsline {subsection}{2.4 Bernoulli KL at the boundary}{24}{section*.24}%
+\contentsline {subsection}{2.4(a) No triangle inequality}{24}{section*.25}%
+\contentsline {section}{\numberline {13}Problem 3, step by step}{25}{section.13}%
+\contentsline {subsection}{3.1 Two families of Markov models}{25}{section*.26}%
+\contentsline {subsection}{3.1(a) Mixture transition model}{25}{section*.27}%
+\contentsline {subsection}{3.2 Closest autoregressive tables}{25}{section*.28}%
+\contentsline {subsection}{3.2(a) The gap is a sum of conditional mutual informations}{25}{section*.29}%
+\contentsline {subsection}{3.2(b) Maximum likelihood tables}{26}{section*.30}%
+\contentsline {subsection}{3.2(c) Best homogeneous model}{26}{section*.31}%
+\contentsline {subsection}{3.3 The graph in Figure 1}{26}{section*.32}%
+\contentsline {subsection}{3.3(a) Valid orderings}{27}{section*.33}%
+\contentsline {subsection}{3.3(b) The same count from a rooted forest}{27}{section*.34}%
+\contentsline {subsection}{3.3(c) A directed cycle does not normalize}{27}{section*.35}%
+\contentsline {section}{\numberline {14}Problem 4, step by step}{28}{section.14}%
+\contentsline {subsection}{4.1 Parameter counts}{28}{section*.36}%
+\contentsline {subsection}{4.1(a) Scalar multiplications}{28}{section*.37}%
+\contentsline {subsection}{4.1(b) Sampling stays sequential}{28}{section*.38}%
+\contentsline {subsection}{4.2 NADE gradients}{28}{section*.39}%
+\contentsline {subsection}{4.2(a) One backward pass, MAP, tanh symmetry}{29}{section*.40}%
+\contentsline {subsection}{4.3 What an FVSBN can represent}{29}{section*.41}%
+\contentsline {subsection}{4.3(a) Parity is not an FVSBN}{29}{section*.42}%
+\contentsline {subsection}{4.3(b) Parity with a ReLU NADE of width D-1}{29}{section*.43}%
+\contentsline {subsection}{4.4 Masks for Figure 2}{30}{section*.44}%
+\contentsline {subsection}{4.4(a) Any depth, and the non-strict output rule}{30}{section*.45}%
+\contentsline {subsection}{4.4(b) Random hidden degrees}{31}{section*.46}%
+\contentsline {section}{\numberline {15}Problem 5, step by step}{32}{section.15}%
+\contentsline {subsection}{5.1 Gradients}{32}{section*.47}%
+\contentsline {subsection}{5.1(a) A constant Gaussian fit}{32}{section*.48}%
+\contentsline {subsection}{5.2 Hessian}{32}{section*.49}%
+\contentsline {subsection}{5.2(a) Natural parameters}{32}{section*.50}%
+\contentsline {subsection}{5.2(b) Separate convexity, and the network parameters}{33}{section*.51}%
+\contentsline {subsection}{5.3 One dimension}{33}{section*.52}%
+\contentsline {subsection}{5.3(a) A two-dimensional conditional has no floor}{33}{section*.53}%
+\contentsline {subsection}{5.3(b) A variance floor restores a bound}{33}{section*.54}%
+\contentsline {subsection}{5.4(a) Mixture responsibilities}{34}{section*.55}%
+\contentsline {subsection}{5.4(b) The mixture likelihood is unbounded}{34}{section*.56}%
+\contentsline {subsection}{5.4(c) The mixture NLL is not convex}{34}{section*.57}%
+\contentsline {section}{\numberline {16}Problem 6, step by step}{35}{section.16}%
+\contentsline {subsection}{6.1 Bayes classifier for class-conditional Gaussians}{35}{section*.58}%
+\contentsline {subsection}{6.1(a) Parameter counts and the fiber}{35}{section*.59}%
+\contentsline {subsection}{6.2 The classifier on the observed coordinates}{35}{section*.60}%
+\contentsline {subsection}{6.2(a) Mean imputation is a different coefficient}{36}{section*.61}%
+\contentsline {subsection}{6.3 Shared-covariance MLE}{36}{section*.62}%
+\contentsline {subsection}{6.3(a) Logistic NLL, convexity, separation}{36}{section*.63}%
+\contentsline {subsection}{6.3(b) An l2 penalty}{37}{section*.64}%
+\contentsline {section}{\numberline {17}A short route through a new problem}{38}{section.17}%

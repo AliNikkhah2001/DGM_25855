@@ -1,0 +1,56 @@
+[2026-12-04T11:56:17+00:00] saved metrics/environment.json
+[2026-12-04T11:56:17+00:00] saved metrics/source.json
+[2026-12-04T11:56:17+00:00] run start: dgm-hw2-vae | GPU: ['Tesla T4', 'Tesla T4'] | outputs -> /kaggle/working | data -> /tmp/hw_data
+[2026-12-04T11:56:17+00:00] SECTION partI_setup
+[2026-12-04T11:56:18+00:00] SECTION partI_data
+[2026-12-04T11:56:21+00:00] figure saved: figures/001_partI_data.png
+[2026-12-04T11:56:32+00:00] SECTION partI_train
+[2026-12-04T11:58:32+00:00] figure saved: figures/002_partI_train.png
+[2026-12-04T11:58:32+00:00] checkpoint saved: vae_homework_2026_fashion/fashion_vae_checkpoint.pt (20738237 bytes, sha256 345f03ba3b10...)
+[2026-12-04T11:58:32+00:00] checkpoint saved: checkpoints/vae_partI_fashion_weights.pt (6809629 bytes, sha256 7b4bb703509e...)
+[2026-12-04T11:58:33+00:00] SECTION partI_prior_samples
+[2026-12-04T11:58:34+00:00] figure saved: figures/003_partI_prior_samples.png
+[2026-12-04T11:58:35+00:00] figure saved: figures/004_partI_prior_samples.png
+[2026-12-04T11:58:35+00:00] SECTION partI_interpolation
+[2026-12-04T11:58:36+00:00] figure saved: figures/005_partI_interpolation.png
+[2026-12-04T11:58:36+00:00] figure saved: figures/006_partI_interpolation.png
+[2026-12-04T11:58:37+00:00] figure saved: figures/007_partI_interpolation.png
+[2026-12-04T11:58:37+00:00] SECTION partI_results
+[2026-12-04T11:58:38+00:00] figure saved: figures/008_partI_results.png
+[2026-12-04T11:58:38+00:00] saved metrics/metrics.json
+[2026-12-04T11:58:38+00:00] metric partI_test = {"bce": 221.606304296875, "kl": 15.198618510437012, "eval_seed": 2026}
+[2026-12-04T11:58:38+00:00] SECTION partII_setup
+[2026-12-04T11:58:39+00:00] figure saved: figures/009_partII_setup.png
+[2026-12-04T11:58:39+00:00] SECTION partII_train
+[2026-12-04T11:59:23+00:00] checkpoint saved: vae_homework_2026_prior/toy_vae_normal.pt (84741 bytes, sha256 f786683d4c0a...)
+[2026-12-04T11:59:23+00:00] checkpoint saved: vae_homework_2026_prior/toy_vae_mixture.pt (85086 bytes, sha256 7c29a31e68da...)
+[2026-12-04T11:59:23+00:00] SECTION partII_samples
+[2026-12-04T11:59:24+00:00] figure saved: figures/010_partII_samples.png
+[2026-12-04T11:59:25+00:00] saved metrics/metrics.json
+[2026-12-04T11:59:25+00:00] metric partII_mode_diagnostics = {"Reference: real observations": {"off_mode_fraction": 0.006, "covered_modes": 8, "mean_nearest_distance": 0.17356326979996528}, "Generated: Normal prior": {"off_mode_fraction": 0.2842, "covered_modes": 8, "mean_nearest_distance": 0.37812304273215686}, "Generated: mixture prior": {"off_mode_fraction
+[2026-12-04T11:59:25+00:00] SECTION partIII_setup
+[2026-12-04T11:59:25+00:00] SECTION partIII_data
+[2026-12-04T11:59:25+00:00] saved metrics/metrics.json
+[2026-12-04T11:59:25+00:00] metric partIII_mnist_npz_sha256 = "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+[2026-12-04T11:59:26+00:00] SECTION partIII_train
+[2026-12-04T12:00:58+00:00] checkpoint saved: vae_homework_2026_restoration/checkpoints/clean_beta025.pt (3908871 bytes, sha256 4f104f1afb26...)
+[2026-12-04T12:00:58+00:00] checkpoint saved: vae_homework_2026_restoration/checkpoints/denoising_beta025.pt (3909151 bytes, sha256 1a1adb2c0553...)
+[2026-12-04T12:00:58+00:00] SECTION partIII_clean_eval
+[2026-12-04T12:00:58+00:00] saved metrics/metrics.json
+[2026-12-04T12:00:58+00:00] metric partIII_clean_test = {"Clean VAE": {"bce": 63.8435461730957, "kl": 44.0871647644043}, "Denoising VAE": {"bce": 68.65011584472656, "kl": 40.77734164428711}}
+[2026-12-04T12:00:59+00:00] figure saved: figures/011_partIII_clean_eval.png
+[2026-12-04T12:01:00+00:00] SECTION partIII_restoration
+[2026-12-04T12:01:01+00:00] figure saved: figures/012_partIII_restoration.png
+[2026-12-04T12:01:03+00:00] figure saved: figures/013_partIII_restoration.png
+[2026-12-04T12:01:03+00:00] SECTION partIII_missing_mse
+[2026-12-04T12:01:05+00:00] figure saved: figures/014_partIII_missing_mse.png
+[2026-12-04T12:01:05+00:00] saved metrics/vae_partIII_missing_pixel_mse.json
+[2026-12-04T12:01:05+00:00] saved metrics/metrics.json
+[2026-12-04T12:01:05+00:00] metric partIII_missing_mse_headline = {"dropout": {"Clean VAE": [0.03332825005054474, 0.00020037686446688395], "Denoising VAE": [0.010686352538565794, 7.349186863290008e-05]}, "square": {"Clean VAE": [0.12218714505434036, 0.0017679725282947686], "Denoising VAE": [0.05475948999325434, 0.0005536611997692228]}}
+[2026-12-04T12:01:05+00:00] SECTION finalize
+[2026-12-04T12:01:05+00:00] saved metrics/metrics.json
+[2026-12-04T12:01:05+00:00] metric total_wall_s = 289.2
+[2026-12-04T12:01:05+00:00] saved metrics/metrics.json
+[2026-12-04T12:01:05+00:00] metric section_times_s = {"partI_setup": 0.93, "partI_data": 12.86, "partI_train": 120.952, "partI_prior_samples": 2.371, "partI_interpolation": 1.707, "partI_results": 1.116, "partII_setup": 0.664, "partII_train": 44.121, "partII_samples": 1.084, "partIII_setup": 0.003, "partIII_data": 0.579, "partIII_train": 92.177, "part
+[2026-12-04T12:01:05+00:00] saved metrics/environment.json
+[2026-12-04T12:01:05+00:00] manifest written: 57 files, 39.0 MiB

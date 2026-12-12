@@ -1,0 +1,5 @@
+# Files of this run kept only in the public Kaggle dataset (too large for this folder):
+dgm_flow_assignment/mvtec_tile_test_scores.npz
+dgm_flow_assignment/mvtec_hazelnut_test_scores.npz
+dgm_flow_assignment/mvtec_wood_test_scores.npz
+dgm_flow_assignment/mvtec_bottle_test_scores.npz

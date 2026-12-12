@@ -1,0 +1,73 @@
+{
+  "checkpoint": "checkpoints/vae_partI_fashion_weights.pt",
+  "sha256": "7b4bb703509efa893ce682d74560b7c7a39bb30ad539df04e04601c06fc85227",
+  "bytes": 6809629,
+  "config": {
+    "model": "ConvVAE",
+    "latent_dim": 32,
+    "beta": 1.0,
+    "epochs": 60,
+    "batch_size": 256,
+    "lr": 0.001,
+    "amp": true,
+    "max_train": 60000
+  },
+  "seeds": {
+    "SEED": 2026,
+    "fixed_z_seed": 31415
+  },
+  "split": {
+    "train_split_seed": 2026,
+    "note": "split defined in the I.1 loader cell"
+  },
+  "metrics": {
+    "final_epoch": {
+      "epoch": 60,
+      "train_bce": 218.7571131410952,
+      "train_kl": 15.211055071795428,
+      "val_bce": 220.37429740397135,
+      "val_kl": 15.196802805582683
+    }
+  },
+  "source": {
+    "repo": "AliNikkhah2001/DGM_25855",
+    "commit": "bcd721e",
+    "path": "hw2/simulation/VAE.ipynb",
+    "inlined": [],
+    "removed": [
+      "public-artifacts (Drive) links",
+      "checkpoint-resume/log-replay path is never taken (fresh run, trains from epoch 1)"
+    ]
+  },
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "packages": {
+      "torch": "2.11.0+cu130",
+      "torchvision": "0.26.0+cu130",
+      "numpy": "2.1.3",
+      "scipy": "1.16.3",
+      "scikit-learn": "1.6.1",
+      "scikit-image": "0.25.2",
+      "matplotlib": "3.10.0",
+      "pandas": "2.3.3",
+      "seaborn": "0.13.2",
+      "huggingface_hub": "1.33.0",
+      "Pillow": "13.0.0",
+      "tqdm": "4.67.3"
+    },
+    "cuda_available": true,
+    "cuda": "13.0",
+    "cudnn": 92700,
+    "gpu": [
+      "Tesla T4",
+      "Tesla T4"
+    ],
+    "kaggle_kernel_run_type": "Batch"
+  },
+  "section_times_s": {
+    "partI_setup": 0.93,
+    "partI_data": 12.86
+  },
+  "created_utc": "2026-12-04T11:58:32+00:00"
+}

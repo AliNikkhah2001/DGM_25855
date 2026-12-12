@@ -1,0 +1,352 @@
+[
+  {
+    "path": "__notebook__.ipynb",
+    "bytes": 14106019,
+    "sha256": "8cdf372c56124a046c615b6f4ef6364c3ff2ed5485bb46d6d84e89ca0263bbe4"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/brick_flow.pt",
+    "bytes": 81141,
+    "sha256": "cda41ff40cf20ec3e86ce6d01943d5bbcf62031cf38dc639bea18440ebbed7cc"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/brick_flow.pt.meta.json",
+    "bytes": 1728,
+    "sha256": "027233f40627a369e89b886bdb6564a8904368ff648e19334dcc1bca415cb4b4"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_cold.pt",
+    "bytes": 237179,
+    "sha256": "d85686e1c1f7e691b8b04c34717c7054865c5c8e9f9db99ff90ed4c38352b6fe"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_cold.pt.meta.json",
+    "bytes": 1847,
+    "sha256": "c55c9d6827935ed9b838acad2085cadfcfa0e3dc26fe9a9326e3b9beae5d1372"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_ref.pt",
+    "bytes": 236670,
+    "sha256": "eb6e8b7c3603e5b4ad9b1ee395bde7a437b266c69610510975f96c85abc02b35"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_ref.pt.meta.json",
+    "bytes": 1846,
+    "sha256": "5c0247f7b78c8fa23bd20b82a14be649f921711e0c179b47a1f25dede19e72ff"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_warm.pt",
+    "bytes": 237179,
+    "sha256": "b611c30eded67ec6067939c6348938dbc9b3a0b6309179f0e3c795fb9e66fcf3"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/maf_warm.pt.meta.json",
+    "bytes": 1847,
+    "sha256": "069562dd37d28b7e87f93f85851bcabcc35fdcb7c78ff150c7c53117bc6ae2d2"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt",
+    "bytes": 1696853,
+    "sha256": "62ee4848defcddc573984353d32ce0640ec4ac2469bfdeafc40a97f7457e68f2"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_bottle_flows_pca.pt.meta.json",
+    "bytes": 2270,
+    "sha256": "6e690a3bf190e069a77f522aaa81e48ae8b28d87edd8fca5b43e485b585f08f7"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt",
+    "bytes": 1696997,
+    "sha256": "d3966f56ac16b80d77f18aa799208f82ff60e8b9687aec7e94b95032c56abe1e"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_hazelnut_flows_pca.pt.meta.json",
+    "bytes": 2279,
+    "sha256": "9c6204a529b2aedd2f5239724b00cdb02d618f2af02c100689d1d6109f19e077"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt",
+    "bytes": 1696645,
+    "sha256": "eadd769ecf3d00cb7d849279aff07fabacd2b184285281ba6a14a8373bfc868a"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_tile_flows_pca.pt.meta.json",
+    "bytes": 2268,
+    "sha256": "c03643509f2641e3ee794df1971d1315a0983c3b76734c53e9db26d934c616f0"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt",
+    "bytes": 1696645,
+    "sha256": "e342cd9d33d9fbe8dc46c5de94008b655678715865174e59b28bf480dec461b2"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/mvtec_wood_flows_pca.pt.meta.json",
+    "bytes": 2265,
+    "sha256": "6ad8be11165b8ab91b8902c337d45ba198426c571ea300923cb01d459814cec5"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt",
+    "bytes": 35311147,
+    "sha256": "8f821ef5dbf8bd997b6ab3915e824a3fdfa8cf361e7aa63d149b1fe10a2bca59"
+  },
+  {
+    "path": "dgm_flow_assignment/checkpoints/stl10_conditional_flow_latest.pt.meta.json",
+    "bytes": 2143,
+    "sha256": "a6c84043291f5f9847e16d6e49f47f79a68441dd67ca59993813ef5753bc5293"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_bottle_examples.png",
+    "bytes": 1112585,
+    "sha256": "6a2fc7da3dd479a234d1d4b919f6349996743247f73185de11b76da464348f05"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_brick_results.png",
+    "bytes": 104482,
+    "sha256": "e21b132e370c765cd266cc524dc401b223efc0a9574850e6295b36947276835c"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_hazelnut_examples.png",
+    "bytes": 1006837,
+    "sha256": "842605f22f1dbbaf5f294a3b6cab8236d5926aa6998b2d1df5517ef35b561f37"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_healthy_preview.png",
+    "bytes": 48131,
+    "sha256": "71ef4570818270f9b2eff53e543eb29a37e0bb4b9a93e068ad9ade90e677b1b9"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_tile_examples.png",
+    "bytes": 2524751,
+    "sha256": "aac4c40dd254540cd0174bf3294b28e86a99aa6496260e7371dec66c0d6d7ad1"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_training_curve.png",
+    "bytes": 39713,
+    "sha256": "190534b0b3169c96c39452ddf21cc86077b7d00ef372e2731c04fc6785a15e84"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part1_wood_examples.png",
+    "bytes": 1355243,
+    "sha256": "c0944cde1bedf53fd6b7096b893bef27f8f11ef80d7aa03acdf462173d98afe2"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part3_colorization_samples.png",
+    "bytes": 1187824,
+    "sha256": "d2940e6295b60cd634d37d89be033763c781f4a9726d9e0168566c8d816f7d5f"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part3_nll_curve.png",
+    "bytes": 91083,
+    "sha256": "5250a6b317005270a7d826acb98476778bd09feed4c992fe7ff8d0e49301fbd9"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part3_stl_preview.png",
+    "bytes": 316480,
+    "sha256": "b9851cb5ec0555458a5b2116c2443663925085183f165a06354f7fa022dd1102"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part3_temperature_comparison.png",
+    "bytes": 700950,
+    "sha256": "013ab5ade15988532e27392dc77bad0827e6801e2fddfe1cc53af4a97f6c30bd"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part4_controlled_transfer.png",
+    "bytes": 1046059,
+    "sha256": "11596ac4293d9966def94d32e6cc62a7577d6fdccdd33b45aff944bf38117743"
+  },
+  {
+    "path": "dgm_flow_assignment/figures/part4_cross_palette_transfer.png",
+    "bytes": 1352526,
+    "sha256": "183e932eca9b8f2539f84c39dcac5d2d184ec6878bf0cae9a7257b4977c2335a"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_bottle_display_selection.csv",
+    "bytes": 249,
+    "sha256": "4ac89020a99b32f44a8b4ade7b7e46430ab039f3644e7d62ecbff63012c2a517"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_bottle_test_scores.npz",
+    "bytes": 44879122,
+    "sha256": "59dc059313c6773eb59850c86b58e09cfe200d5e32b982f01a2a8a20f89ea159"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_hazelnut_display_selection.csv",
+    "bytes": 236,
+    "sha256": "f5c96210094da87e50f765aa748c6679052edd6221b98862aa0bc15b29781129"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_hazelnut_test_scores.npz",
+    "bytes": 58355696,
+    "sha256": "d78292f86c3c304d8054e6c66747f592714609794a4f76feb19f561ae7597ccb"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_results.csv",
+    "bytes": 652,
+    "sha256": "52b703dec47a8c5ce039796d3bb2c6fb31a66cf3a80b67126ce614d67e64784f"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_tile_display_selection.csv",
+    "bytes": 325,
+    "sha256": "e50436996352754556e62df35fde3d4b0f02423084efc50eb44e27d17598f4ad"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_tile_test_scores.npz",
+    "bytes": 63602991,
+    "sha256": "219c6f9108a1ad2dfaae09a39397fa1a64e457e99bbacc2bdc886e99c9f338f7"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_wood_display_selection.csv",
+    "bytes": 230,
+    "sha256": "7919b4f7eed4a68aec48eb60a8c94c016c251821513ea88cf998293327e27166"
+  },
+  {
+    "path": "dgm_flow_assignment/mvtec_wood_test_scores.npz",
+    "bytes": 42756684,
+    "sha256": "454d6bfb3a5f64dc5ae71b0cdf1ecb2f6d8674fd92889ba5c85b890b7e3fb1c9"
+  },
+  {
+    "path": "dgm_flow_assignment/part3_diagnostics.json",
+    "bytes": 257,
+    "sha256": "ce8599a2414c16b9f4129f317eb3246ffe35cbe584c98e771c412ec5f42b6a62"
+  },
+  {
+    "path": "figures/001_partI_brick_data.png",
+    "bytes": 48436,
+    "sha256": "ec36c60cdd19268c3f398d89bfe531589af0dc9d8ebab0e2d2e64f28b9846a13"
+  },
+  {
+    "path": "figures/002_partI_brick_flow.png",
+    "bytes": 36829,
+    "sha256": "5b6353482268976a6f4743950c8f535ec98cb8b8b7a0999446b6cb07a438772d"
+  },
+  {
+    "path": "figures/003_partI_brick_flow.png",
+    "bytes": 96879,
+    "sha256": "c6a8a9aa0fb4de75371f0b49a06ecea6909360583928883e430fb46ee007f2c1"
+  },
+  {
+    "path": "figures/004_partI_mvtec_run.png",
+    "bytes": 2288279,
+    "sha256": "52e861adcacd48dd009b8947fd3691c9fb5267a601fa9f36d22053b2629cf156"
+  },
+  {
+    "path": "figures/005_partI_mvtec_run.png",
+    "bytes": 914737,
+    "sha256": "0659dff2e13f411669caf256d85ba90abea04287aa448f32220393c62ceb0efb"
+  },
+  {
+    "path": "figures/006_partI_mvtec_run.png",
+    "bytes": 1227196,
+    "sha256": "da59a2c0fed080e2ea047d6b7c625c2a8a765c2ffe007519d0bf00b545f8a59d"
+  },
+  {
+    "path": "figures/007_partI_mvtec_run.png",
+    "bytes": 1005740,
+    "sha256": "f80567ec6e7b14d8175e4443867a94514dc884b9603117b3875ecd47ae1c229b"
+  },
+  {
+    "path": "figures/008_partII_yuv.png",
+    "bytes": 308315,
+    "sha256": "2fbafdab9fa1882b8057c4129f86ad39a6bdd3320c4fd433948202918966b12d"
+  },
+  {
+    "path": "figures/009_partII_colorization_train_sample.png",
+    "bytes": 83290,
+    "sha256": "a8f5ff3e6233cc2ffaf950b7f57443b6fb901591873102461cc3716043f4ae87"
+  },
+  {
+    "path": "figures/010_partII_colorization_train_sample.png",
+    "bytes": 1187824,
+    "sha256": "d2940e6295b60cd634d37d89be033763c781f4a9726d9e0168566c8d816f7d5f"
+  },
+  {
+    "path": "figures/011_partII_colorization_train_sample.png",
+    "bytes": 682009,
+    "sha256": "e8f077569999b2931277847daa0bdac2aa2c0365c8963b56206ae0287e7bfed8"
+  },
+  {
+    "path": "figures/012_partIII_color_transfer.png",
+    "bytes": 910610,
+    "sha256": "b49cbcc992195bbb494a5694545f91853ea9b6f8cf7cbb1b0c5429ac97674cb5"
+  },
+  {
+    "path": "figures/013_partIII_color_transfer.png",
+    "bytes": 1176948,
+    "sha256": "4dd21af383b052ff2a0da972b6ad297f88ad4750c9460020a3a142094d771b3e"
+  },
+  {
+    "path": "logs/flow_brick_history.csv",
+    "bytes": 10479,
+    "sha256": "4615fadd043ce60fa14733fefac38ec52ed25b95be33140acc5e680de7551063"
+  },
+  {
+    "path": "logs/flow_colorization_train_history.csv",
+    "bytes": 84621,
+    "sha256": "a8947ce767cd0a31d9e60d76c9928c9804e5f1aaa1a9b6f5f98444d923820801"
+  },
+  {
+    "path": "logs/flow_colorization_val_history.csv",
+    "bytes": 193,
+    "sha256": "8c82d2b7458f9714bd3c22b2c8ff8232757c400f62316a9d9da9e3c402269c7b"
+  },
+  {
+    "path": "logs/flow_maf_cold_history.csv",
+    "bytes": 25884,
+    "sha256": "b2337bfe798a85d64c4733509c9f22da2a4fabcb0bf2a6350b214caa59343efd"
+  },
+  {
+    "path": "logs/flow_maf_ref_history.csv",
+    "bytes": 26180,
+    "sha256": "ebf0dca155f5880be8aed7bdaa1c7f76447417de9f0d4d0e07b645987a0b9f94"
+  },
+  {
+    "path": "logs/flow_maf_warm_history.csv",
+    "bytes": 25879,
+    "sha256": "96f26825d45397cead77e55d2e81c19c4af4f9661f9f924afcc2797d4204e013"
+  },
+  {
+    "path": "metrics/environment.json",
+    "bytes": 568,
+    "sha256": "12c7304990f793157cac3d4bb66db258dda39f75ffbaf8be86f5c629816ec912"
+  },
+  {
+    "path": "metrics/flow_mvtec_results.csv",
+    "bytes": 652,
+    "sha256": "52b703dec47a8c5ce039796d3bb2c6fb31a66cf3a80b67126ce614d67e64784f"
+  },
+  {
+    "path": "metrics/metrics.json",
+    "bytes": 3369,
+    "sha256": "1f8dd23cd09a07642a6813433d026f7be4fa00d2c1b7ea61127bd62bc96cc5bf"
+  },
+  {
+    "path": "metrics/section_times.json",
+    "bytes": 411,
+    "sha256": "7b7ba8fc0a37a4d771d97d86590b8740295327fc1d6e375493d3c8da0e9da06e"
+  },
+  {
+    "path": "metrics/source.json",
+    "bytes": 372,
+    "sha256": "c2efc92de73dcb0d50f49d7d294b9774bbd7bf97547f3e78d081537f40f9bee4"
+  },
+  {
+    "path": "run_log.txt",
+    "bytes": 8385,
+    "sha256": "59544b54ccbc4e25dd71bcce738f7855e60de4a076d15694450360b2e38eec15"
+  },
+  {
+    "path": "samples/flow_brick_eval.npz",
+    "bytes": 643340,
+    "sha256": "71807149ebc0e3ad173c551d6974644e8b6238c62dcb597b137ad20ab39abe20"
+  },
+  {
+    "path": "samples/flow_color_transfer_results.npz",
+    "bytes": 4951123,
+    "sha256": "994c65ee4b994cf75da2e78b7b1fee5bd8c2f731f40ea741bf6f0a0963d9a794"
+  },
+  {
+    "path": "samples/flow_colorization_samples.pt",
+    "bytes": 776579,
+    "sha256": "13b9943b0a3a5603a2b6a6f6acce845cea978bd58e7086bb50c08b560f86ccd0"
+  }
+]

@@ -1,0 +1,617 @@
+% ============================================================================
+%  Sharif University of Technology — Homework Question Sheet
+%  Deep Generative Models (25732-1) — Homework 2
+%  Fall 2026  |  Department of Electrical Engineering
+%  Instructor: Dr. Sajjad Amini
+%
+%  Based on the reusable template:  sharif_homework_template.tex
+%  (Same preamble, same commands, same look — only the CONFIGURATION and
+%   the BODY below change between homeworks.)
+%
+%  Compile:  tectonic  DGM-HW2.tex
+% ============================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ====================== CONFIGURATION ======================================
+\newif\ifpersianmode
+\persianmodefalse
+
+\newcommand{\universityname}{Sharif University of Technology}
+\newcommand{\universitydept}{Department of Electrical Engineering}
+\newcommand{\coursename}{Deep Generative Models (25732-1)}
+\newcommand{\homeworknum}{Homework 2}
+\newcommand{\semesteryear}{Fall 2026}
+\newcommand{\logofile}{assets/sharif_logo.png}
+
+% Student information (pre-filled)
+\newcommand{\studentname}{Ali Nikkhah}
+\newcommand{\studentnumber}{405207341}
+% ===========================================================================
+
+% ------- Packages (same as template) -------
+\usepackage[margin=2cm,top=1.8cm,headheight=15pt,footskip=1.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{lastpage}
+
+% ------- Colours -------
+\definecolor{sharifblue}{HTML}{1F3A68}
+\definecolor{sharifgray}{HTML}{555555}
+\definecolor{answerborder}{HTML}{555555}
+\definecolor{infobg}{HTML}{F7F7F7}
+\definecolor{rulegray}{HTML}{BBBBBB}
+
+% hyperref BEFORE xepersian/bidi (Persian mode loads bidi last)
+\usepackage[colorlinks=true,linkcolor=sharifblue!80!black,
+            urlcolor=sharifblue!80!black,bookmarks=true,unicode=true]{hyperref}
+
+\ifpersianmode
+  \usepackage{xepersian}
+  \settextfont{Vazirmatn}[
+    Path=./assets/fonts/, Extension=.ttf,
+    UprightFont=*-Regular, BoldFont=*-Bold,
+    ItalicFont=*-Regular, BoldItalicFont=*-Bold,
+  ]
+  \setdigitfont{Vazirmatn}[
+    Path=./assets/fonts/, Extension=.ttf,
+    UprightFont=*-Regular, BoldFont=*-Bold,
+  ]
+\fi
+
+% ------- Page style -------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize\color{sharifgray}\thepage\ / \pageref{LastPage}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em}
+\setlength{\hfuzz}{2pt}
+\setlength{\vfuzz}{2pt}
+
+% ------- Problem / sub-question / answer-space commands -------
+% Every problem after the first starts on a new page.
+\newcounter{problem}
+\newcommand{\problem}[2]{%
+  \ifnum\value{problem}>0\newpage\fi
+  \refstepcounter{problem}%
+  \par\vspace{0.7em}%
+  {\large\bfseries\color{sharifblue}%
+    \ifpersianmode مسئلهٔ\else Problem\fi\ \theproblem.\ #1%
+    \ifx&#2&\else\hfill{\normalfont\color{sharifgray}\footnotesize(#2)}\fi%
+  }\par
+  \vspace{0.15em}\hrule height 0.3pt\vspace{0.45em}%
+}
+\newcounter{subquestion}[problem]
+\renewcommand{\thesubquestion}{\alph{subquestion}}
+\newcommand{\subq}{%
+  \refstepcounter{subquestion}%
+  \par\vspace{0.35em}%
+  \textbf{(\thesubquestion)}\quad%
+}
+% Sub-part label that takes a manual label (for "1.1", "1.2", ... style)
+\newcommand{\subpart}[1]{\par\vspace{0.35em}\textbf{#1}\quad}
+% Boxed blank answer space — uses \vspace inside so breakable boxes split
+% cleanly across pages without "Overfull \vbox" warnings.
+\newcommand{\answerspace}[1]{%
+  \vspace{0.4em}%
+  \begin{tcolorbox}[
+    enhanced, breakable,
+    colback=white, colframe=answerborder,
+    boxrule=0.6pt, arc=2pt,
+    valign=top,
+    left=3pt, right=3pt, top=3pt, bottom=3pt,
+  ]\vspace*{#1}\end{tcolorbox}%
+  \vspace{0.2em}%
+}
+% Doubled sizes (breakable across pages).
+\newcommand{\halfpage}{\answerspace{0.84\textheight}}
+\newcommand{\fullpage}{\answerspace{1.56\textheight}}
+
+% ------- Sharif header (logo + university / dept / course only) -------
+\newcommand{\sharifheader}{%
+  \noindent
+  \begin{minipage}[c]{0.18\textwidth}
+    \centering
+    \IfFileExists{\logofile}{%
+      \includegraphics[width=0.85\linewidth,keepaspectratio]{\logofile}%
+    }{}%
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.78\textwidth}
+    \centering
+    {\footnotesize\itshape \ifpersianmode به نام خدا\else In the Name of God\fi}\\[2pt]
+    {\large\bfseries\color{sharifblue}\universityname}\\[1pt]
+    {\small\color{sharifgray}\universitydept}\\[4pt]
+    {\normalsize\bfseries \coursename}\\
+    {\small \homeworknum\ \ifx\\\semesteryear\\\else\,\textbar\,\semesteryear\fi}
+  \end{minipage}
+  \par\vspace{0.4em}
+  \hrule height 0.4pt
+  \vspace{0.5em}
+}
+
+% ------- Student info box (pre-filled, single row) -------
+\newcommand{\studentinfo}{%
+  \vspace{0.2em}
+  \begin{tcolorbox}[
+    enhanced, colback=infobg, colframe=sharifblue!50,
+    boxrule=0.6pt, arc=2pt,
+    left=6pt, right=6pt, top=5pt, bottom=5pt,
+  ]
+    \renewcommand{\arraystretch}{1.6}
+    \ifpersianmode
+      \begin{tabularx}{\linewidth}{|>{\bfseries\raggedleft\arraybackslash}p{2.6cm}|X|>{\bfseries\raggedleft\arraybackslash}p{2.6cm}|X|}
+        \hline
+        نام و نام خانوادگی & \studentname & شماره دانشجو & \studentnumber \\ \hline
+      \end{tabularx}
+    \else
+      \begin{tabularx}{\linewidth}{|>{\bfseries}p{3.4cm}|X|>{\bfseries}p{3.4cm}|X|}
+        \hline
+        Name & \studentname & Student Number & \studentnumber \\ \hline
+      \end{tabularx}
+    \fi
+  \end{tcolorbox}
+  \vspace{0.4em}
+}
+
+\hypersetup{
+  pdftitle={\coursename\ --- \homeworknum},
+  pdfauthor={\universityname\ --- \universitydept},
+  pdfsubject={Homework question sheet},
+  pdfkeywords={Sharif University of Technology, DGM, VAE, normalizing flows},
+}
+
+% ===========================  BODY  ========================================
+\begin{document}
+
+\sharifheader
+\studentinfo
+
+% ---------------------------------------------------------------------------
+% Problem 1 — Conditional Variational Autoencoders
+% ---------------------------------------------------------------------------
+\problem{Conditional Variational Autoencoders}{}
+
+Consider a Conditional Variational Autoencoder (CVAE) with an observed variable
+\(x\), a conditioning variable \(u\), and a latent variable \(z\). For example,
+\(u\) may represent a digit label and \(x\) a corresponding handwritten digit
+image.
+
+The model is defined as
+\[
+  p_\theta(x,z\mid u)=p_\theta(x\mid z,u)\,p_\theta(z\mid u).
+\]
+Our goal is to learn the conditional distribution of observations given \(u\)
+by maximizing \(\log p_\theta(x\mid u)\). However, the exact posterior
+\(p_\theta(z\mid x,u)\) is generally intractable. We therefore use a variational
+distribution \(q_\phi(z\mid x,u)\) to approximate it.
+
+\subpart{1.1.} Deriving the Conditional ELBO. Using Jensen's inequality,
+prove that
+\[
+  \log p_\theta(x\mid u)\;\geq\;
+  \underbrace{\mathbb{E}_{q_\phi(z\mid x,u)}\!\left[\log
+  \frac{p_\theta(x,z\mid u)}{q_\phi(z\mid x,u)}\right]}_{\displaystyle
+  \mathcal{L}(\theta,\phi;x,u)}.
+\]
+Now give a second, independent proof of the same lower bound. Starting from
+the definition of KL divergence between \(q_\phi(z\mid x,u)\) and
+\(p_\theta(z\mid x,u)\), prove that
+\[
+  \log p_\theta(x\mid u)=\mathcal{L}(\theta,\phi;x,u)
+  +\mathrm{KL}\!\bigl(q_\phi(z\mid x,u)\,\|\,p_\theta(z\mid x,u)\bigr),
+\]
+where
+\[
+  \mathcal{L}(\theta,\phi;x,u)=
+  \mathbb{E}_{q_\phi(z\mid x,u)}\!\left[\log
+  \frac{p_\theta(x,z\mid u)}{q_\phi(z\mid x,u)}\right].
+\]
+Then, show that
+\(\mathcal{L}(\theta,\phi;x,u)\leq\log p_\theta(x\mid u)\), and prove that
+equality holds if and only if
+\(q_\phi(z\mid x,u)=p_\theta(z\mid x,u)\) almost everywhere.
+
+\subpart{1.2.} Decomposing the ELBO. Prove that the ELBO can be decomposed as
+\[
+  \mathcal{L}(\theta,\phi;x,u)=
+  \underbrace{\mathbb{E}_{q_\phi(z\mid x,u)}\!\bigl[\log p_\theta(x\mid z,u)\bigr]}_{\text{Reconstruction}}
+  -\underbrace{\mathrm{KL}\!\bigl(q_\phi(z\mid x,u)\,\|\,p_\theta(z\mid u)\bigr)}_{\text{Regularization}}.
+\]
+Briefly explain the role of each term.
+
+Suppose the variational posterior matches the conditional prior:
+\(q_\phi(z\mid x,u)=p_\theta(z\mid u)\). Prove that the regularization term
+vanishes, while the ELBO gap becomes
+\[
+  \log p_\theta(x\mid u)-\mathcal{L}
+  =\log\mathbb{E}_{p_\theta(z\mid u)}\!\bigl[p_\theta(x\mid z,u)\bigr]
+  -\mathbb{E}_{p_\theta(z\mid u)}\!\bigl[\log p_\theta(x\mid z,u)\bigr].
+\]
+Show that this gap is strictly positive whenever \(p_\theta(x\mid z,u)\) is
+not constant with respect to \(z\).
+
+Now suppose the decoder ignores the latent variable, so that
+\(p_\theta(x\mid z,u)=p_\theta(x\mid u)\). Prove that
+\(p_\theta(z\mid x,u)=p_\theta(z\mid u)\). Show that if the variational
+posterior also matches the conditional prior, both the regularization term and
+the ELBO gap vanish. Explain how this corresponds to posterior collapse.
+
+\subpart{1.3.} Closed-Form KL Divergence. Assume that the approximate
+posterior and conditional prior are Gaussian distributions with diagonal
+covariance matrices:
+\[
+  q_\phi(z\mid x,u)=\mathcal{N}(\mu_q,\operatorname{diag}(\sigma_q^2)),
+  \qquad
+  p_\theta(z\mid u)=\mathcal{N}(\mu_p,\operatorname{diag}(\sigma_p^2)),
+\]
+where \(z\in\mathbb{R}^d\). Derive a closed-form expression for
+\(\mathrm{KL}\bigl(q_\phi(z\mid x,u)\,\|\,p_\theta(z\mid u)\bigr)\) for the
+general diagonal Gaussian prior and for the standard Gaussian prior
+\(p_\theta(z\mid u)=\mathcal{N}(0,I)\).
+
+\subpart{1.4.} Reparameterization Trick. While the KL term in 1.3 admits a
+closed-form expression, the reconstruction term generally does not. Construct
+a Monte Carlo estimator of the reconstruction gradient with respect to
+\(\phi\) using the reparameterization trick. Give the deterministic
+transformation of \(\epsilon\sim\mathcal{N}(0,I)\), justify that it produces
+the desired Gaussian distribution, and state the noise-based reconstruction
+objective and its chain-rule gradient.
+
+\fullpage
+
+% ---------------------------------------------------------------------------
+% Problem 2 — Hierarchical VAEs
+% ---------------------------------------------------------------------------
+\problem{Hierarchical VAEs}{}
+
+In a standard VAE, a single latent variable is used to model the observed
+data. Hierarchical VAEs extend this framework by introducing multiple
+dependent latent variables.
+
+Consider a two-layer hierarchical VAE with latent variables \(z_1\) and
+\(z_2\). We assume that \(x\) is conditionally independent of \(z_2\) given
+\(z_1\), i.e.\ \(x\perp\!\!\!\perp z_2\mid z_1\).
+
+The model is defined as
+\[
+  p_\theta(x,z_1,z_2)=p_\theta(z_2)\,p_\theta(z_1\mid z_2)\,p_\theta(x\mid z_1).
+\]
+To approximate the intractable posterior, we use the variational distribution
+\[
+  q_\phi(z_1,z_2\mid x)=q_\phi(z_2\mid x)\,q_\phi(z_1\mid z_2,x).
+\]
+
+\subpart{2.1.} Hierarchical ELBO. Starting from the KL divergence between
+the approximate posterior and the true posterior, prove that
+\[
+  \log p_\theta(x)=\mathcal{L}_H(x)
+  +\mathrm{KL}\!\bigl(q_\phi(z_1,z_2\mid x)\,\|\,p_\theta(z_1,z_2\mid x)\bigr).
+\]
+Derive the hierarchical ELBO
+\[
+  \mathcal{L}_H(x)=
+  \mathbb{E}_{q_\phi(z_1,z_2\mid x)}\!\left[\log
+  \frac{p_\theta(x,z_1,z_2)}{q_\phi(z_1,z_2\mid x)}\right]
+\]
+in the following decomposed form:
+\[
+  \mathcal{L}_H(x)=
+  \mathbb{E}_{q_\phi(z_1,z_2\mid x)}\!\bigl[\log p_\theta(x\mid z_1)\bigr]
+  -\mathrm{KL}\!\bigl(q_\phi(z_2\mid x)\,\|\,p_\theta(z_2)\bigr)
+  -\mathbb{E}_{q_\phi(z_2\mid x)}\!\bigl[\mathrm{KL}\!\bigl(q_\phi(z_1\mid z_2,x)\,\|\,p_\theta(z_1\mid z_2)\bigr)\bigr].
+\]
+Express \(\log p_\theta(x)-\mathcal{L}_H(x)\) as the KL divergence between
+the approximate and true posteriors, and briefly explain why the final KL
+term is averaged over \(q_\phi(z_2\mid x)\).
+
+\subpart{2.2.} Marginal Priors. Prove that the hierarchical ELBO satisfies
+\[
+  \mathcal{L}_H(x)=\mathcal{L}_M(x)
+  -\mathbb{E}_{q_\phi(z_1\mid x)}\!\bigl[\mathrm{KL}\!\bigl(q_\phi(z_2\mid z_1,x)\,\|\,p_\theta(z_2\mid z_1)\bigr)\bigr],
+\]
+where
+\[
+  \mathcal{L}_M(x)=
+  \mathbb{E}_{q_\phi(z_1\mid x)}\!\bigl[\log p_\theta(x\mid z_1)\bigr]
+  -\mathrm{KL}\!\bigl(q_\phi(z_1\mid x)\,\|\,p_\theta(z_1)\bigr).
+\]
+Prove that \(\mathcal{L}_H(x)\leq\mathcal{L}_M(x)\).
+
+Determine the necessary and sufficient condition for equality. For a fixed
+marginal variational distribution \(q_\phi(z_1\mid x)\), characterize the
+conditional distribution \(q(z_2\mid z_1,x)\) that maximizes the hierarchical
+ELBO.
+
+The marginal prior \(p_\theta(z_1)\) may be intractable to evaluate
+explicitly. For an arbitrary auxiliary distribution \(r(z_2\mid z_1)\), prove
+that
+\[
+  \log p_\theta(z_1)
+  =\mathbb{E}_{r(z_2\mid z_1)}\!\bigl[\log p_\theta(z_1\mid z_2)\bigr]
+  -\mathrm{KL}\!\bigl(r(z_2\mid z_1)\,\|\,p_\theta(z_2)\bigr)
+  +\mathrm{KL}\!\bigl(r(z_2\mid z_1)\,\|\,p_\theta(z_2\mid z_1)\bigr).
+\]
+Hence, prove the variational representation
+\[
+  \log p_\theta(z_1)=\sup_{r}
+  \Bigl\{\mathbb{E}_{r(z_2\mid z_1)}\!\bigl[\log p_\theta(z_1\mid z_2)\bigr]
+  -\mathrm{KL}\!\bigl(r(z_2\mid z_1)\,\|\,p_\theta(z_2)\bigr)\Bigr\}.
+\]
+Determine when the supremum is attained.
+
+\fullpage
+
+% ---------------------------------------------------------------------------
+% Problem 3 — Flow-Based Priors in VAEs
+% ---------------------------------------------------------------------------
+\problem{Flow-Based Priors in VAEs}{}
+
+Consider a VAE with a prior defined by an invertible flow:
+\[
+  u\sim p_0(u)=\mathcal{N}(u;0,I_d),\qquad z=f_\psi(u),\qquad
+  x\sim p_\theta(x\mid z).
+\]
+Assume that \(f_\psi\) and its inverse are continuously differentiable with
+nonsingular Jacobians. Let \(p_\psi(z)\) be the induced prior and
+\(q_\phi(z\mid x)\) the variational posterior. Assume all expressions below
+are finite.
+
+\subpart{3.1.} Flow Prior and ELBO. Using change of variables, derive the
+ELBO for the flow-based prior and show that
+\[
+  \mathcal{L}_{\theta,\psi}(x)=
+  \mathbb{E}_{q_\phi(z\mid x)}\!\bigl[\log p_\theta(x\mid z)\bigr]
+  -\mathrm{KL}\!\bigl(q_\phi(z\mid x)\,\|\,p_\psi(z)\bigr),
+\]
+where
+\[
+  \mathrm{KL}\!\bigl(q_\phi(z\mid x)\,\|\,p_\psi(z)\bigr)
+  =\mathbb{E}_{q_\phi(z\mid x)}\!\left[
+  \log q_\phi(z\mid x)-\log p_0\bigl(f_\psi^{-1}(z)\bigr)
+  +\log\!\left|\det J_{f_\psi^{-1}}(z)\right|
+  \right].
+\]
+
+\subpart{3.2.} Equivalent Models. Define a model with the standard Gaussian
+prior \(p_0(u)\) and decoder
+\[
+  \tilde{p}_{\theta,\psi}(x\mid u)=p_\theta\bigl(x\mid f_\psi(u)\bigr).
+\]
+Prove that
+\[
+  \tilde{p}_{\theta,\psi}(x)=\int p_\theta\bigl(x\mid f_\psi(u)\bigr)\,p_0(u)\,du.
+\]
+For \(z\sim q_\phi(z\mid x)\), define \(u=f_\psi^{-1}(z)\). Derive its
+density
+\[
+  r_{\phi,\psi}(u\mid x)=q_\phi\bigl(f_\psi(u)\mid x\bigr)\,\bigl|\det J_{f_\psi}(u)\bigr|.
+\]
+Then prove that
+\(\mathrm{KL}\!\bigl(q_\phi(z\mid x)\,\|\,p_\psi(z)\bigr)
+=\mathrm{KL}\!\bigl(r_{\phi,\psi}(u\mid x)\,\|\,p_0(u)\bigr)\).
+
+Hence, show that the ELBOs of the two representations are equal when their
+variational distributions are related by this transformation.
+
+Now suppose the variational family is restricted to diagonal Gaussian
+distributions in each representation. Consider
+\[
+  f(u_1,u_2)=(u_1,\,u_2+u_1^2),\qquad q(z\mid x)=\mathcal{N}(z;0,I).
+\]
+Find the induced density \(r(u\mid x)\) and prove that it is not a diagonal
+Gaussian. Use this example to explain why the equivalence of ELBO
+optimization can break down under this restriction, even though the two
+generative models are theoretically equivalent.
+
+\fullpage
+
+% ---------------------------------------------------------------------------
+% Problem 4 — Normalizing Flows
+% ---------------------------------------------------------------------------
+\problem{Normalizing Flows}{}
+
+Normalizing flows model continuous probability densities using invertible
+transformations. However, many datasets, such as digital images, consist of
+discrete observations.
+
+In this problem, we investigate how normalizing flows can be used to model
+discrete data through dequantization, following the ideas of Flow++.
+
+\subpart{4.1.} Affine Coupling Layers. Let
+\(h=(h_A,h_B)\in\mathbb{R}^D\) be partitioned into two vectors of dimensions
+\(d_A\) and \(d_B\), with \(d_A+d_B=D\). Consider the affine coupling
+transformation \(f_\theta:\mathbb{R}^D\to\mathbb{R}^D\), defined by
+\[
+  y_A=h_A,\qquad
+  y_B=h_B\odot\exp\!\bigl(s_\theta(h_A)\bigr)+t_\theta(h_A),
+\]
+where \(s_\theta,t_\theta:\mathbb{R}^{d_A}\to\mathbb{R}^{d_B}\) are
+differentiable functions, and \(\odot\) denotes elementwise multiplication.
+
+Let \(p_0\) be a base probability density on \(\mathbb{R}^D\), let
+\(h\sim p_0\) and \(y=f_\theta(h)\), and denote the density of \(y\) by
+\(p_\theta\). Prove that \(f_\theta\) is invertible and that
+\[
+  \log p_\theta(y)=\log p_0\bigl(f_\theta^{-1}(y)\bigr)
+  -\sum_{j=1}^{d_B}s_{\theta,j}(y_A).
+\]
+Give the inverse. Explain why the determinant remains tractable even when
+\(s_\theta\) and \(t_\theta\) are neural networks.
+
+\subpart{4.2.} From Continuous Densities to Discrete Probabilities. A
+normalizing flow defines a continuous density \(p_\theta(y)\) on
+\(\mathbb{R}^D\). However, an image consists of integer-valued pixel
+intensities.
+
+For simplicity, let \(x\in\mathbb{Z}^D\) denote a discrete observation.
+Define its corresponding quantization bin as
+\[
+  B_x=x+[0,1)^D.
+\]
+The bins \(\{B_x:x\in\mathbb{Z}^D\}\) form a partition of \(\mathbb{R}^D\) up
+to their boundaries.
+
+Let \(y\) be distributed according to \(p_\theta(y)\), and define the
+quantization operation \(x=\lfloor y\rfloor\), applied elementwise. Prove
+that the probability mass assigned to \(x\) is
+\[
+  P_\theta(x)=\int_{[0,1)^D}p_\theta(x+u)\,du.
+\]
+Prove that \(P_\theta\) defines a valid probability mass function on
+\(\mathbb{Z}^D\), i.e.\
+\[
+  P_\theta(x)\geq 0,\qquad\sum_{x\in\mathbb{Z}^D}P_\theta(x)=1.
+\]
+Explain the distinction between the density \(p_\theta(x)\) and the
+probability mass \(P_\theta(x)\).
+
+\subpart{4.3.} Variational Dequantization. Computing the discrete likelihood
+\(P_\theta(x)\) requires integrating the continuous density over the entire
+quantization bin, which is generally intractable for a neural normalizing
+flow.
+
+To construct a tractable lower bound, introduce a dequantization distribution
+\(q_\phi(u\mid x)\), supported on \([0,1)^D\). Assume that \(q_\phi\) is
+strictly positive almost everywhere in this bin and that all relevant
+expectations are finite. Using importance sampling and Jensen's inequality,
+prove that
+\[
+  \log P_\theta(x)\;\geq\;
+  \mathbb{E}_{q_\phi(u\mid x)}\!\left[\log
+  \frac{p_\theta(x+u)}{q_\phi(u\mid x)}\right].
+\]
+Denote the right-hand side by \(\mathcal{L}_{DQ}(\theta,\phi;x)\).
+
+Let the differential entropy of the dequantization distribution be defined
+as
+\[
+  H\bigl(q_\phi(\cdot\mid x)\bigr)
+  =-\mathbb{E}_{q_\phi(u\mid x)}\!\bigl[\log q_\phi(u\mid x)\bigr].
+\]
+Prove that the dequantization objective can be written as
+\[
+  \mathcal{L}_{DQ}(\theta,\phi;x)
+  =\mathbb{E}_{q_\phi(u\mid x)}\!\bigl[\log p_\theta(x+u)\bigr]
+  +H\bigl(q_\phi(\cdot\mid x)\bigr).
+\]
+Identify the roles of the likelihood and entropy terms.
+
+\subpart{4.4.} Uniform Dequantization. We now investigate how the choice of
+\(q_\phi(u\mid x)\) affects the tightness of the bound.
+
+Define the normalized density
+\[
+  r_\theta(u\mid x)=\frac{p_\theta(x+u)}{P_\theta(x)},
+  \qquad u\in[0,1)^D,
+\]
+assuming \(P_\theta(x)>0\). Starting from the definition of KL divergence,
+prove the exact identity
+\[
+  \log P_\theta(x)-\mathcal{L}_{DQ}(\theta,\phi;x)
+  =\mathrm{KL}\!\bigl(q_\phi(u\mid x)\,\|\,r_\theta(u\mid x)\bigr).
+\]
+Hence, determine the distribution \(q_\phi\) for which the dequantization
+bound is tight.
+
+Consider the uniform dequantization distribution
+\[
+  q_U(u\mid x)=
+  \begin{cases}
+    1, & u\in[0,1)^D,\\
+    0, & \text{otherwise}.
+  \end{cases}
+\]
+Show that the variational objective reduces to
+\[
+  \mathcal{L}_U(\theta;x)=\int_{[0,1)^D}\log p_\theta(x+u)\,du.
+\]
+Prove that this bound is tight if and only if \(p_\theta(x+u)\) is constant
+almost everywhere within the quantization bin.
+
+Instead of fixing \(q_\phi\) to be uniform, suppose it is parameterized by a
+conditional normalizing flow:
+\[
+  \epsilon\sim p_0(\epsilon),\qquad u=g_\phi(\epsilon;x),
+\]
+where, for each fixed \(x\), \(g_\phi\) is a differentiable bijection from
+\(\mathbb{R}^D\) to \((0,1)^D\), with a differentiable inverse and nonzero
+Jacobian determinant.
+
+Show that the dequantization objective becomes
+\[
+  \mathcal{L}_{DQ}(\theta,\phi;x)
+  =\mathbb{E}_{\epsilon\sim p_0}\!\left[
+  \log p_\theta\bigl(x+g_\phi(\epsilon;x)\bigr)
+  +\log\!\bigl|\det J_{g_\phi}(\epsilon;x)\bigr|
+  -\log p_0(\epsilon)
+  \right].
+\]
+Explain why a learned flow-based dequantization distribution can yield a
+tighter bound than uniform dequantization.
+
+\fullpage
+
+% ---------------------------------------------------------------------------
+% Problem 5 — Invertible 1×1 Convolutions in Glow
+% ---------------------------------------------------------------------------
+\problem{Invertible \(1\times 1\) Convolutions in Glow}{}
+
+In Glow, invertible \(1\times 1\) convolutions replace fixed channel
+permutations with learnable linear transformations. This allows information
+to be mixed across channels while preserving invertibility and a tractable
+Jacobian determinant.
+
+Let \(X\in\mathbb{R}^{C\times H\times W}\) be an input tensor with \(C\)
+channels and spatial dimensions \(H\times W\). Consider the transformation
+\[
+  Y_{:,i,j}=W\,X_{:,i,j},\qquad W\in\mathbb{R}^{C\times C},
+\]
+where the same matrix \(W\) is applied independently at every spatial
+location \((i,j)\).
+
+\subpart{5.1.} Invertibility and Jacobian Determinant.
+\begin{enumerate}[label=(\alph*),leftmargin=2.4em,itemsep=0.3em]
+  \item Prove that the transformation is invertible if and only if
+        \(\det(W)\neq 0\), and show that its inverse is given by
+        \(X_{:,i,j}=W^{-1}Y_{:,i,j}\).
+  \item Derive the Jacobian matrix \(J\) of the complete transformation and
+        prove that
+        \[
+          \log|\det J|=HW\log|\det W|.
+        \]
+\end{enumerate}
+
+\subpart{5.2.} LU Parameterization. To make the computation of the
+log-determinant more efficient, Glow parameterizes the weight matrix as
+\[
+  W=PL\bigl(U+\operatorname{diag}(s)\bigr),
+\]
+where \(P\) is a fixed permutation matrix, \(L\) is lower triangular with
+ones on its diagonal, \(U\) is strictly upper triangular, and
+\(s\in\mathbb{R}^C\) has nonzero entries.
+
+Using the properties of determinants and triangular matrices, prove that
+\[
+  \log|\det W|=\sum_{i=1}^{C}\log|s_i|.
+\]
+Hence, show that
+\[
+  \log|\det J|=HW\sum_{i=1}^{C}\log|s_i|.
+\]
+
+\fullpage
+
+\end{document}

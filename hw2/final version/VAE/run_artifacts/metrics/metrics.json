@@ -1,0 +1,75 @@
+{
+  "partI_test": {
+    "bce": 221.606304296875,
+    "kl": 15.198618510437012,
+    "eval_seed": 2026
+  },
+  "partII_mode_diagnostics": {
+    "Reference: real observations": {
+      "off_mode_fraction": 0.006,
+      "covered_modes": 8,
+      "mean_nearest_distance": 0.17356326979996528
+    },
+    "Generated: Normal prior": {
+      "off_mode_fraction": 0.2842,
+      "covered_modes": 8,
+      "mean_nearest_distance": 0.37812304273215686
+    },
+    "Generated: mixture prior": {
+      "off_mode_fraction": 0.0322,
+      "covered_modes": 8,
+      "mean_nearest_distance": 0.19844419129206095
+    }
+  },
+  "partIII_mnist_npz_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+  "partIII_clean_test": {
+    "Clean VAE": {
+      "bce": 63.8435461730957,
+      "kl": 44.0871647644043
+    },
+    "Denoising VAE": {
+      "bce": 68.65011584472656,
+      "kl": 40.77734164428711
+    }
+  },
+  "partIII_missing_mse_headline": {
+    "dropout": {
+      "Clean VAE": [
+        0.03332825005054474,
+        0.00020037686446688395
+      ],
+      "Denoising VAE": [
+        0.010686352538565794,
+        7.349186863290008e-05
+      ]
+    },
+    "square": {
+      "Clean VAE": [
+        0.12218714505434036,
+        0.0017679725282947686
+      ],
+      "Denoising VAE": [
+        0.05475948999325434,
+        0.0005536611997692228
+      ]
+    }
+  },
+  "total_wall_s": 289.2,
+  "section_times_s": {
+    "partI_setup": 0.93,
+    "partI_data": 12.86,
+    "partI_train": 120.952,
+    "partI_prior_samples": 2.371,
+    "partI_interpolation": 1.707,
+    "partI_results": 1.116,
+    "partII_setup": 0.664,
+    "partII_train": 44.121,
+    "partII_samples": 1.084,
+    "partIII_setup": 0.003,
+    "partIII_data": 0.579,
+    "partIII_train": 92.177,
+    "partIII_clean_eval": 1.281,
+    "partIII_restoration": 3.29,
+    "partIII_missing_mse": 1.781
+  }
+}
